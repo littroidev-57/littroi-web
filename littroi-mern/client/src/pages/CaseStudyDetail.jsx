@@ -1,18 +1,52 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
 import { useParams, Link, Navigate } from "react-router-dom";
 import { ArrowLeft, CheckCircle2, Quote } from "lucide-react";
 import { SEO } from "../utils/seo";
 import { FadeIn } from "../components/animations/FadeIn";
 import { Badge } from "../components/ui/Badge";
 import { BookCallButton } from "../components/shared/BookCallButton";
-import { caseStudies } from "../data/caseStudies";
+import { caseStudiesAPI } from "../services/api";
+import { caseStudies as fallbackCaseStudies } from "../data/caseStudies";
 
 export function CaseStudyDetail() {
   const { slug } = useParams();
-  const study = caseStudies.find((s) => s.slug === slug);
+  const [remoteState, setRemoteState] = useState({ slug: null, data: null, loaded: false });
+
+  useEffect(() => {
+    let isMounted = true;
+    caseStudiesAPI
+      .getBySlug(slug)
+      .then((data) => {
+        if (isMounted) {
+          setRemoteState({ slug, data, loaded: true });
+        }
+      })
+      .catch((err) => {
+        console.error("Failed to load case study detail:", err);
+        if (isMounted) {
+          setRemoteState({
+            slug,
+            data: fallbackCaseStudies.find((s) => s.slug === slug) || null,
+            loaded: true
+          });
+        }
+      });
+    return () => {
+      isMounted = false;
+    };
+  }, [slug]);
+
+  const isLoading = !remoteState.loaded || remoteState.slug !== slug;
+  const study = remoteState.slug === slug && remoteState.loaded
+    ? remoteState.data
+    : fallbackCaseStudies.find((s) => s.slug === slug) || null;
+
+  if (!isLoading && !study) {
+    return <Navigate to="/case-studies" replace />;
+  }
 
   if (!study) {
-    return <Navigate to="/case-studies" replace />;
+    return <div className="pt-32 pb-24 bg-brand-bg min-h-screen" />;
   }
 
   return (
@@ -62,22 +96,26 @@ export function CaseStudyDetail() {
           </FadeIn>
 
           {/* Metrics Highlight Banner */}
-          <FadeIn delay={0.3}>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 p-8 rounded-3xl bg-brand-surface border border-white/10">
-              {study.metrics.map((m, idx) => (
-                <div key={idx} className="text-center sm:text-left space-y-1">
-                  <p className="text-3xl sm:text-4xl font-display font-extrabold text-brand-lime">{m.value}</p>
-                  <p className="text-xs font-mono text-brand-muted uppercase tracking-wider">{m.label}</p>
-                </div>
-              ))}
-            </div>
-          </FadeIn>
+          {(study.metrics || study.stats || []).length > 0 && (
+            <FadeIn delay={0.3}>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 p-8 rounded-3xl bg-brand-surface border border-white/10">
+                {(study.metrics || study.stats || []).map((m, idx) => (
+                  <div key={idx} className="text-center sm:text-left space-y-1">
+                    <p className="text-3xl sm:text-4xl font-display font-extrabold text-brand-lime">{m.value ?? m.num}</p>
+                    <p className="text-xs font-mono text-brand-muted uppercase tracking-wider">{m.label}</p>
+                  </div>
+                ))}
+              </div>
+            </FadeIn>
+          )}
 
           {/* Before & After Growth Comparison */}
-          {/* Before & After Growth Comparison */}
           {(() => {
-            const baList = (study.beforeAfter && study.beforeAfter.length > 0)
-              ? study.beforeAfter
+            const validBaPairs = Array.isArray(study.beforeAfter)
+              ? study.beforeAfter.filter((p) => p && (p.beforeImage || p.afterImage))
+              : [];
+            const baList = validBaPairs.length > 0
+              ? validBaPairs
               : ((study.beforeImage && study.afterImage)
                 ? [{
                     beforeImage: study.beforeImage,
@@ -166,25 +204,27 @@ export function CaseStudyDetail() {
               </span>
               <h3 className="text-2xl font-bold font-display text-white">The Execution</h3>
               <p className="text-brand-muted text-base leading-relaxed">
-                {study.solution}
+                {study.solution || study.approach}
               </p>
             </FadeIn>
           </div>
 
           {/* Deliverables List */}
-          <FadeIn delay={0.45}>
-            <div className="glass-card p-8 sm:p-10 rounded-3xl border border-white/10 space-y-6">
-              <h3 className="text-xl font-bold font-display text-white">Production Deliverables</h3>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                {study.deliverables.map((item, idx) => (
-                  <div key={idx} className="flex items-center gap-3 text-sm text-brand-text">
-                    <CheckCircle2 size={18} className="text-brand-accent shrink-0" />
-                    <span>{item}</span>
-                  </div>
-                ))}
+          {(study.deliverables || []).length > 0 && (
+            <FadeIn delay={0.45}>
+              <div className="glass-card p-8 sm:p-10 rounded-3xl border border-white/10 space-y-6">
+                <h3 className="text-xl font-bold font-display text-white">Production Deliverables</h3>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  {study.deliverables.map((item, idx) => (
+                    <div key={idx} className="flex items-center gap-3 text-sm text-brand-text">
+                      <CheckCircle2 size={18} className="text-brand-accent shrink-0" />
+                      <span>{item}</span>
+                    </div>
+                  ))}
+                </div>
               </div>
-            </div>
-          </FadeIn>
+            </FadeIn>
+          )}
 
           {/* Client Testimonial Quote */}
           {study.testimonial && (

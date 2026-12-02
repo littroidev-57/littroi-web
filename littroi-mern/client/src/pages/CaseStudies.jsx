@@ -51,7 +51,7 @@ export function CaseStudies() {
       try {
         const data = await caseStudiesAPI.getAll();
         if (isMounted) {
-          if (data && data.length) {
+          if (Array.isArray(data)) {
             setStudies(data);
           }
         }
@@ -1099,16 +1099,22 @@ export function CaseStudies() {
 
                   {/* Hover Detail Overlay (above the bar) */}
                   <div className="cs-card-detail">
-                    {((study.beforeAfter && study.beforeAfter.length > 0) || (study.beforeImage && study.afterImage)) && (
-                      <div className="cs-card-ba-pill">
-                        <span className="dot" />
-                        <span>
-                          {(study.beforeAfter && study.beforeAfter.length > 1)
-                            ? `${study.beforeAfter.length} Before & After Proofs`
-                            : "Before & After Proof"}
-                        </span>
-                      </div>
-                    )}
+                    {(() => {
+                      const validPairs = Array.isArray(study.beforeAfter)
+                        ? study.beforeAfter.filter((p) => p && (p.beforeImage || p.afterImage))
+                        : [];
+                      const hasBeforeAfter = validPairs.length > 0 || (study.beforeImage && study.afterImage);
+                      if (!hasBeforeAfter) return null;
+                      const count = validPairs.length > 0 ? validPairs.length : 1;
+                      return (
+                        <div className="cs-card-ba-pill">
+                          <span className="dot" />
+                          <span>
+                            {count > 1 ? `${count} Before & After Proofs` : "Before & After Proof"}
+                          </span>
+                        </div>
+                      );
+                    })()}
 
                     {stats.length > 0 && (
                       <div className="cs-detail-stats">
@@ -1252,8 +1258,11 @@ export function CaseStudies() {
               <div className="cs-modal-right">
                 {/* Before & After Growth Proof Showcase */}
                 {(() => {
-                  const baList = (activeModalStudy.beforeAfter && activeModalStudy.beforeAfter.length > 0)
-                    ? activeModalStudy.beforeAfter
+                  const validBaPairs = Array.isArray(activeModalStudy.beforeAfter)
+                    ? activeModalStudy.beforeAfter.filter((p) => p && (p.beforeImage || p.afterImage))
+                    : [];
+                  const baList = validBaPairs.length > 0
+                    ? validBaPairs
                     : ((activeModalStudy.beforeImage && activeModalStudy.afterImage)
                       ? [{
                           beforeImage: activeModalStudy.beforeImage,

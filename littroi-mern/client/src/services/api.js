@@ -189,6 +189,22 @@ export const caseStudiesAPI = {
     return fallbackCaseStudies;
   },
 
+  getBySlug: async (slug) => {
+    try {
+      const res = await fetch(`${API_BASE_URL}/case-studies/${slug}`);
+      const data = await res.json();
+      if (data.success && data.data) {
+        return data.data;
+      }
+      if (res.status === 404) {
+        return null;
+      }
+    } catch (err) {
+      console.warn("Case study slug fetch fallback:", err);
+    }
+    return fallbackCaseStudies.find((s) => s.slug === slug || s.id === slug || s._id === slug) || null;
+  },
+
   create: async (item) => {
     const res = await fetch(`${API_BASE_URL}/case-studies`, {
       method: "POST",
@@ -718,7 +734,7 @@ export const uploadAPI = {
   uploadSingle: async (file) => {
     const formData = new FormData();
     formData.append("image", file);
-    const token = localStorage.getItem("littroi_token");
+    const token = getToken();
     const res = await fetch(`${API_BASE_URL}/upload/single`, {
       method: "POST",
       headers: token ? { Authorization: `Bearer ${token}` } : {},
@@ -734,7 +750,7 @@ export const uploadAPI = {
   uploadMultiple: async (files) => {
     const formData = new FormData();
     Array.from(files).forEach((file) => formData.append("images", file));
-    const token = localStorage.getItem("littroi_token");
+    const token = getToken();
     const res = await fetch(`${API_BASE_URL}/upload/multiple`, {
       method: "POST",
       headers: token ? { Authorization: `Bearer ${token}` } : {},
@@ -749,7 +765,7 @@ export const uploadAPI = {
 
   deleteImage: async (urlOrPublicId) => {
     if (!urlOrPublicId) return true;
-    const token = localStorage.getItem("littroi_token");
+    const token = getToken();
     try {
       const res = await fetch(`${API_BASE_URL}/upload/delete`, {
         method: "POST",
@@ -769,7 +785,7 @@ export const uploadAPI = {
 
   deleteMultiple: async (urlsOrPublicIds) => {
     if (!urlsOrPublicIds || urlsOrPublicIds.length === 0) return true;
-    const token = localStorage.getItem("littroi_token");
+    const token = getToken();
     try {
       const res = await fetch(`${API_BASE_URL}/upload/delete`, {
         method: "POST",

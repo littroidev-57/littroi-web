@@ -179,12 +179,18 @@ export function CaseStudyModal({
     }
     setCsForm((prev) => {
       const updated = (prev.beforeAfter || []).filter((_, i) => i !== index);
+      const nextPairs =
+        updated.length > 0
+          ? updated
+          : [{ beforeImage: "", afterImage: "", beforeLabel: "Before", afterLabel: "After", title: "" }];
+      const first = nextPairs[0] || {};
       return {
         ...prev,
-        beforeAfter:
-          updated.length > 0
-            ? updated
-            : [{ beforeImage: "", afterImage: "", beforeLabel: "Before", afterLabel: "After", title: "" }]
+        beforeAfter: nextPairs,
+        beforeImage: first.beforeImage || "",
+        afterImage: first.afterImage || "",
+        beforeLabel: first.beforeLabel || "Before",
+        afterLabel: first.afterLabel || "After"
       };
     });
   };
@@ -195,7 +201,15 @@ export function CaseStudyModal({
       if (updated[index]) {
         updated[index] = { ...updated[index], [field]: value };
       }
-      return { ...prev, beforeAfter: updated };
+      const first = updated[0] || {};
+      return {
+        ...prev,
+        beforeAfter: updated,
+        beforeImage: first.beforeImage || "",
+        afterImage: first.afterImage || "",
+        beforeLabel: first.beforeLabel || "Before",
+        afterLabel: first.afterLabel || "After"
+      };
     });
   };
 
@@ -214,9 +228,9 @@ export function CaseStudyModal({
       .toUpperCase();
 
     const cleanBeforeAfter = (csForm.beforeAfter || []).filter(
-      (p) => p.beforeImage || p.afterImage || (p.title && p.title.trim())
+      (p) => p && (p.beforeImage || p.afterImage)
     );
-    const firstPair = cleanBeforeAfter[0] || (csForm.beforeAfter && csForm.beforeAfter[0]) || {};
+    const firstPair = cleanBeforeAfter[0] || null;
 
     const payload = {
       ...csForm,
@@ -235,10 +249,10 @@ export function CaseStudyModal({
       thumbnail: csForm.thumbnail || csForm.images[0] || "",
       coverImage: csForm.thumbnail || csForm.images[0] || "",
       beforeAfter: cleanBeforeAfter,
-      beforeImage: firstPair.beforeImage || csForm.beforeImage || "",
-      afterImage: firstPair.afterImage || csForm.afterImage || "",
-      beforeLabel: firstPair.beforeLabel || csForm.beforeLabel || "Before",
-      afterLabel: firstPair.afterLabel || csForm.afterLabel || "After",
+      beforeImage: firstPair?.beforeImage || "",
+      afterImage: firstPair?.afterImage || "",
+      beforeLabel: firstPair?.beforeLabel || "Before",
+      afterLabel: firstPair?.afterLabel || "After",
       shortDescription:
         csForm.description ||
         `${csForm.challenge ? `Challenge: ${csForm.challenge} ` : ""}${csForm.approach ? `Approach: ${csForm.approach}` : ""}`
@@ -552,7 +566,7 @@ export function CaseStudyModal({
                       />
                     </div>
 
-                    {csForm.beforeAfter?.length > 1 && (
+                    {(csForm.beforeAfter?.length > 1 || pair.beforeImage || pair.afterImage || pair.title) && (
                       <button
                         type="button"
                         onClick={() => removeCsBeforeAfterPair(pIdx)}
