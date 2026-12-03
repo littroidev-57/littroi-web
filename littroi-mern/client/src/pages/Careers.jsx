@@ -144,7 +144,7 @@ const formatSalaryInRupees = (salary) => {
   if (str.includes("$")) {
     return str.replace(/\$/g, "₹");
   }
-  return `₹${str}`;
+  return `${str}`;
 };
 
 // Robust list parser for bulleted/multiline responsibilities & requirements
@@ -458,124 +458,124 @@ export function Careers() {
               [0, 1, 2, 3].map((idx) => <JobCardSkeleton key={idx} />)
             ) : (
               jobList.map((job, idx) => {
-              const jobId = job.id || job._id || `job-${idx}`;
-              const isExpanded = expandedJob === jobId;
-              return (
-                <FadeIn key={jobId} delay={0.08 * idx}>
-                  <div className="rounded-3xl bg-[#0c0c0c] border border-white/10 overflow-hidden transition-all duration-300 hover:border-white/20">
-                    {/* Job Header Summary */}
-                    <div
-                      onClick={() => toggleJob(jobId)}
-                      className="p-6 sm:p-8 cursor-pointer flex flex-col sm:flex-row sm:items-center justify-between gap-6 select-none hover:bg-white/[0.02] transition-colors"
-                    >
-                      <div className="space-y-3">
-                        <div className="flex flex-wrap items-center gap-2.5">
-                          <span className="px-3 py-1 rounded-full bg-[#161616] text-[#B3FFC9] border border-[#B3FFC9]/25 text-[10px] font-bold uppercase tracking-wider">
-                            {job.department || "Post-Production"}
-                          </span>
-                          <span className="text-xs font-mono text-white/70 font-semibold inline-flex items-center gap-1 bg-white/5 px-2.5 py-0.5 rounded-full border border-white/10">
-                            {formatSalaryInRupees(job.salary)}
-                          </span>
+                const jobId = job.id || job._id || `job-${idx}`;
+                const isExpanded = expandedJob === jobId;
+                return (
+                  <FadeIn key={jobId} delay={0.08 * idx}>
+                    <div className="rounded-3xl bg-[#0c0c0c] border border-white/10 overflow-hidden transition-all duration-300 hover:border-white/20">
+                      {/* Job Header Summary */}
+                      <div
+                        onClick={() => toggleJob(jobId)}
+                        className="p-6 sm:p-8 cursor-pointer flex flex-col sm:flex-row sm:items-center justify-between gap-6 select-none hover:bg-white/[0.02] transition-colors"
+                      >
+                        <div className="space-y-3">
+                          <div className="flex flex-wrap items-center gap-2.5">
+                            <span className="px-3 py-1 rounded-full bg-[#161616] text-[#B3FFC9] border border-[#B3FFC9]/25 text-[10px] font-bold uppercase tracking-wider">
+                              {job.department || "Post-Production"}
+                            </span>
+                            <span className="text-xs font-mono text-white/70 font-semibold inline-flex items-center gap-1 bg-white/5 px-2.5 py-0.5 rounded-full border border-white/10">
+                              {formatSalaryInRupees(job.salary)}
+                            </span>
+                          </div>
+
+                          <h3
+                            className="text-xl sm:text-2xl font-bold text-white tracking-tight"
+                            style={{ fontFamily: "'Syne', sans-serif" }}
+                          >
+                            {job.title}
+                          </h3>
+
+                          <div className="flex flex-wrap items-center gap-4 text-xs font-mono text-white/40">
+                            <span className="flex items-center gap-1.5"><MapPin size={13} className="text-[#B3FFC9]" /> {job.location || "Bareilly (Studio / Remote)"}</span>
+                            <span>·</span>
+                            <span className="flex items-center gap-1.5"><Clock size={13} /> {job.type || job.employmentType || "Full-time"}</span>
+                            <span>·</span>
+                            <span className="flex items-center gap-1.5"><Briefcase size={13} /> {job.experience || "2+ Years"}</span>
+                          </div>
                         </div>
 
-                        <h3
-                          className="text-xl sm:text-2xl font-bold text-white tracking-tight"
-                          style={{ fontFamily: "'Syne', sans-serif" }}
-                        >
-                          {job.title}
-                        </h3>
-
-                        <div className="flex flex-wrap items-center gap-4 text-xs font-mono text-white/40">
-                          <span className="flex items-center gap-1.5"><MapPin size={13} className="text-[#B3FFC9]" /> {job.location || "Bareilly (Studio / Remote)"}</span>
-                          <span>·</span>
-                          <span className="flex items-center gap-1.5"><Clock size={13} /> {job.type || job.employmentType || "Full-time"}</span>
-                          <span>·</span>
-                          <span className="flex items-center gap-1.5"><Briefcase size={13} /> {job.experience || "2+ Years"}</span>
+                        <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleOpenApplyModal(job);
+                            }}
+                            className="px-4 sm:px-5 py-2 sm:py-2.5 rounded-full bg-[#B3FFC9] hover:bg-[#9effba] text-black font-bold text-[11px] sm:text-xs uppercase tracking-wider transition-all inline-flex items-center gap-1.5 cursor-pointer shadow-[0_0_20px_rgba(179,255,201,0.2)] active:scale-95"
+                            style={{ fontFamily: "'Syne', sans-serif" }}
+                          >
+                            Apply Now
+                          </button>
+                          <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/5 flex items-center justify-center text-white/60">
+                            {isExpanded ? <ChevronUp size={18} /> : <ChevronDown size={18} />}
+                          </div>
                         </div>
                       </div>
 
-                      <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            handleOpenApplyModal(job);
-                          }}
-                          className="px-4 sm:px-5 py-2 sm:py-2.5 rounded-full bg-[#B3FFC9] hover:bg-[#9effba] text-black font-bold text-[11px] sm:text-xs uppercase tracking-wider transition-all inline-flex items-center gap-1.5 cursor-pointer shadow-[0_0_20px_rgba(179,255,201,0.2)] active:scale-95"
-                          style={{ fontFamily: "'Syne', sans-serif" }}
-                        >
-                          Apply Now
-                        </button>
-                        <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/5 flex items-center justify-center text-white/60">
-                          {isExpanded ? <ChevronUp size={18} /> : <ChevronDown size={18} />}
+                      {/* Expanded Details */}
+                      {isExpanded && (
+                        <div className="px-6 pb-8 sm:px-8 pt-5 border-t border-white/5 space-y-6">
+                          {(job.overview || job.description) && (
+                            <p className="text-white/70 text-sm sm:text-base leading-relaxed whitespace-pre-line">
+                              {job.overview || job.description}
+                            </p>
+                          )}
+
+                          {/* Key Responsibilities */}
+                          {(() => {
+                            const responsibilities = parseListItems(job.responsibilities);
+                            if (responsibilities.length === 0) return null;
+                            return (
+                              <div className="space-y-3 pt-2">
+                                <h4
+                                  className="text-xs sm:text-sm font-bold text-white uppercase tracking-wider flex items-center gap-2"
+                                  style={{ fontFamily: "'Syne', sans-serif" }}
+                                >
+                                  <span className="w-2 h-2 rounded-full bg-[#B3FFC9]" />
+                                  Key Responsibilities
+                                </h4>
+                                <div className="grid grid-cols-1 gap-2.5">
+                                  {responsibilities.map((resp, rIdx) => (
+                                    <div key={rIdx} className="flex items-start gap-3 text-xs sm:text-sm text-white/70 leading-relaxed">
+                                      <CheckCircle2 size={16} className="text-[#B3FFC9] shrink-0 mt-0.5" />
+                                      <span>{resp}</span>
+                                    </div>
+                                  ))}
+                                </div>
+                              </div>
+                            );
+                          })()}
+
+                          {/* Requirements */}
+                          {(() => {
+                            const requirements = parseListItems(job.requirements);
+                            if (requirements.length === 0) return null;
+                            return (
+                              <div className="space-y-3 pt-2">
+                                <h4
+                                  className="text-xs sm:text-sm font-bold text-white uppercase tracking-wider flex items-center gap-2"
+                                  style={{ fontFamily: "'Syne', sans-serif" }}
+                                >
+                                  <span className="w-2 h-2 rounded-full bg-[#B3FFC9]" />
+                                  Requirements &amp; Skills
+                                </h4>
+                                <div className="grid grid-cols-1 gap-2.5">
+                                  {requirements.map((req, reqIdx) => (
+                                    <div key={reqIdx} className="flex items-start gap-3 text-xs sm:text-sm text-white/70 leading-relaxed">
+                                      <div className="w-1.5 h-1.5 rounded-full bg-[#B3FFC9] shrink-0 mt-2" />
+                                      <span>{req}</span>
+                                    </div>
+                                  ))}
+                                </div>
+                              </div>
+                            );
+                          })()}
                         </div>
-                      </div>
+                      )}
                     </div>
-
-                    {/* Expanded Details */}
-                    {isExpanded && (
-                      <div className="px-6 pb-8 sm:px-8 pt-5 border-t border-white/5 space-y-6">
-                        {(job.overview || job.description) && (
-                          <p className="text-white/70 text-sm sm:text-base leading-relaxed whitespace-pre-line">
-                            {job.overview || job.description}
-                          </p>
-                        )}
-
-                        {/* Key Responsibilities */}
-                        {(() => {
-                          const responsibilities = parseListItems(job.responsibilities);
-                          if (responsibilities.length === 0) return null;
-                          return (
-                            <div className="space-y-3 pt-2">
-                              <h4
-                                className="text-xs sm:text-sm font-bold text-white uppercase tracking-wider flex items-center gap-2"
-                                style={{ fontFamily: "'Syne', sans-serif" }}
-                              >
-                                <span className="w-2 h-2 rounded-full bg-[#B3FFC9]" />
-                                Key Responsibilities
-                              </h4>
-                              <div className="grid grid-cols-1 gap-2.5">
-                                {responsibilities.map((resp, rIdx) => (
-                                  <div key={rIdx} className="flex items-start gap-3 text-xs sm:text-sm text-white/70 leading-relaxed">
-                                    <CheckCircle2 size={16} className="text-[#B3FFC9] shrink-0 mt-0.5" />
-                                    <span>{resp}</span>
-                                  </div>
-                                ))}
-                              </div>
-                            </div>
-                          );
-                        })()}
-
-                        {/* Requirements */}
-                        {(() => {
-                          const requirements = parseListItems(job.requirements);
-                          if (requirements.length === 0) return null;
-                          return (
-                            <div className="space-y-3 pt-2">
-                              <h4
-                                className="text-xs sm:text-sm font-bold text-white uppercase tracking-wider flex items-center gap-2"
-                                style={{ fontFamily: "'Syne', sans-serif" }}
-                              >
-                                <span className="w-2 h-2 rounded-full bg-[#B3FFC9]" />
-                                Requirements &amp; Skills
-                              </h4>
-                              <div className="grid grid-cols-1 gap-2.5">
-                                {requirements.map((req, reqIdx) => (
-                                  <div key={reqIdx} className="flex items-start gap-3 text-xs sm:text-sm text-white/70 leading-relaxed">
-                                    <div className="w-1.5 h-1.5 rounded-full bg-[#B3FFC9] shrink-0 mt-2" />
-                                    <span>{req}</span>
-                                  </div>
-                                ))}
-                              </div>
-                            </div>
-                          );
-                        })()}
-                      </div>
-                    )}
-                  </div>
-                </FadeIn>
-              );
-            }))}
+                  </FadeIn>
+                );
+              }))}
           </div>
         </section>
 
