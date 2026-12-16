@@ -77,7 +77,7 @@ export function ProjectsSection() {
 
   return (
     <section
-      className="elementor-element elementor-element-eb0cc07 e-con-full e-flex wpr-particle-no wpr-jarallax-no wpr-parallax-no wpr-sticky-section-no wpr-column-slider-no wpr-equal-height-no e-con e-parent e-lazyloaded bg-black relative py-16 sm:py-24 overflow-hidden select-none"
+      className="elementor-element elementor-element-eb0cc07 e-con-full e-flex wpr-particle-no wpr-jarallax-no wpr-parallax-no wpr-sticky-section-no wpr-column-slider-no wpr-equal-height-no e-con e-parent e-lazyloaded bg-[#080808] relative py-16 sm:py-24 overflow-hidden select-none"
       data-id="eb0cc07"
       data-element_type="container"
       data-e-type="container"
@@ -109,16 +109,16 @@ export function ProjectsSection() {
             data-widget_type="heading.default"
           >
             <h2
-              className="elementor-heading-title elementor-size-default m-0 text-white 4xl:text-6xl"
+              className="elementor-heading-title elementor-size-default m-0 text-[#F5F1E8] uppercase 4xl:text-7xl"
               style={{
-                fontFamily: "'Syne', sans-serif",
-                fontSize: "clamp(30px, 3.8vw, 46px)",
-                fontWeight: 800,
-                lineHeight: 1.1,
+                fontFamily: "'Cormorant Garamond', Georgia, serif",
+                fontSize: "clamp(38px, 4.8vw, 62px)",
+                fontWeight: 500,
+                lineHeight: 1.05,
                 letterSpacing: "-0.01em",
               }}
             >
-              Our <span style={{ color: "#B3FFC9" }}>Projects</span>
+              Our <span style={{ color: "#C7A878" }}>Projects</span>
             </h2>
           </motion.div>
 
@@ -132,12 +132,12 @@ export function ProjectsSection() {
               <p
                 className="m-0 lg:text-left 4xl:text-[17px]"
                 style={{
-                  fontFamily: "'benzine', sans-serif",
-                  fontSize: "clamp(12.5px, 1.05vw, 14px)",
-                  fontWeight: 200,
-                  lineHeight: 1.65,
-                  color: "rgba(255, 255, 255, 0.58)",
-                  letterSpacing: "0.015em",
+                  fontFamily: "'DM Sans', sans-serif",
+                  fontSize: "clamp(13.5px, 1.05vw, 15px)",
+                  fontWeight: 300,
+                  lineHeight: 1.7,
+                  color: "#A5A5A5",
+                  letterSpacing: "0.01em",
                 }}
               >
                 A curated showcase of cinematic campaigns and creative excellence.<br className="hidden md:inline" />
@@ -149,11 +149,11 @@ export function ProjectsSection() {
       </div>
 
       {/* Horizontal Video Slider Container */}
-      <div className="slider-wrapper relative w-full bg-black">
+      <div className="slider-wrapper relative w-full bg-[#080808]">
         {/* Navigation Left Arrow */}
         <button
           onClick={() => moveSlider(-1)}
-          className="nav-arrow arrow-left absolute top-1/2 -translate-y-1/2 left-6 sm:left-10 4xl:left-16 w-[52px] h-[52px] 4xl:w-[68px] 4xl:h-[68px] rounded-full bg-[#111111]/90 border border-white/20 text-white flex items-center justify-center cursor-pointer z-40 transition-all duration-300 hover:bg-[#6ecf97] hover:text-black hover:border-[#6ecf97] hover:shadow-[0_0_25px_rgba(110,207,151,0.6)] text-xl 4xl:text-2xl hidden md:flex shadow-2xl active:scale-95"
+          className="nav-arrow arrow-left absolute top-1/2 -translate-y-1/2 left-6 sm:left-10 4xl:left-16 w-[52px] h-[52px] 4xl:w-[68px] 4xl:h-[68px] rounded-full bg-[#141414]/90 border border-[#B6A58C]/25 text-[#F5F1E8] flex items-center justify-center cursor-pointer z-40 transition-all duration-300 hover:bg-[#C7A878] hover:text-[#080808] hover:border-[#C7A878] hover:shadow-[0_0_25px_rgba(199,168,120,0.5)] text-xl 4xl:text-2xl hidden md:flex shadow-2xl active:scale-95"
           aria-label="Previous Project"
           title="Previous Project"
         >
@@ -163,7 +163,7 @@ export function ProjectsSection() {
         {/* Navigation Right Arrow */}
         <button
           onClick={() => moveSlider(1)}
-          className="nav-arrow arrow-right absolute top-1/2 -translate-y-1/2 right-6 sm:right-10 4xl:right-16 w-[52px] h-[52px] 4xl:w-[68px] 4xl:h-[68px] rounded-full bg-[#111111]/90 border border-white/20 text-white flex items-center justify-center cursor-pointer z-40 transition-all duration-300 hover:bg-[#6ecf97] hover:text-black hover:border-[#6ecf97] hover:shadow-[0_0_25px_rgba(110,207,151,0.6)] text-xl 4xl:text-2xl hidden md:flex shadow-2xl active:scale-95"
+          className="nav-arrow arrow-right absolute top-1/2 -translate-y-1/2 right-6 sm:right-10 4xl:right-16 w-[52px] h-[52px] 4xl:w-[68px] 4xl:h-[68px] rounded-full bg-[#141414]/90 border border-[#B6A58C]/25 text-[#F5F1E8] flex items-center justify-center cursor-pointer z-40 transition-all duration-300 hover:bg-[#C7A878] hover:text-[#080808] hover:border-[#C7A878] hover:shadow-[0_0_25px_rgba(199,168,120,0.5)] text-xl 4xl:text-2xl hidden md:flex shadow-2xl active:scale-95"
           aria-label="Next Project"
           title="Next Project"
         >
@@ -174,7 +174,7 @@ export function ProjectsSection() {
         <div
           ref={sliderRef}
           id="videoSlider"
-          className="video-slider flex items-center justify-start gap-8 sm:gap-10 4xl:gap-14 relative bg-black py-[70px] 4xl:py-[100px] px-6 sm:px-14 4xl:px-24 overflow-x-auto flex-nowrap scroll-smooth no-scrollbar"
+          className="video-slider flex items-center justify-start gap-8 sm:gap-10 4xl:gap-14 relative bg-[#080808] py-[70px] 4xl:py-[100px] px-6 sm:px-14 4xl:px-24 overflow-x-auto flex-nowrap scroll-smooth no-scrollbar"
           style={{
             scrollbarWidth: "none",
             msOverflowStyle: "none",
@@ -203,7 +203,7 @@ export function ProjectsSection() {
                       setLoadingVideo(true);
                     }
                   }}
-                  className={`video-card flex-shrink-0 w-[88vw] sm:w-[680px] md:w-[clamp(650px,64vw,980px)] 3xl:w-[1150px] 4xl:w-[1380px] aspect-video rounded-[22px] border border-white/15 bg-[#111111] overflow-hidden cursor-pointer relative transition-all duration-400 group hover:border-[#6ecf97] hover:shadow-[0_0_50px_rgba(110,207,151,0.3)] ${isPlaying ? "" : "hover:scale-[1.03] hover:z-20"}`}
+                  className={`video-card flex-shrink-0 w-[88vw] sm:w-[680px] md:w-[clamp(650px,64vw,980px)] 3xl:w-[1150px] 4xl:w-[1380px] aspect-video rounded-[22px] border border-[#B6A58C]/20 bg-[#141414] overflow-hidden cursor-pointer relative transition-all duration-400 group hover:border-[#C7A878] hover:shadow-[0_0_50px_rgba(199,168,120,0.28)] ${isPlaying ? "" : "hover:scale-[1.03] hover:z-20"}`}
                   style={{
                     animation: isPlaying
                       ? "none"
@@ -243,7 +243,7 @@ export function ProjectsSection() {
                       <div className="absolute inset-0 bg-gradient-to-b from-black/10 via-black/20 to-black/60 pointer-events-none z-[1]" />
 
                       {/* Play Button */}
-                      <div className="play-btn absolute bottom-6 right-7 w-[48px] h-[48px] rounded-full border border-[#6ecf97]/60 bg-black/60 backdrop-blur-[6px] text-[#6ecf97] flex items-center justify-center text-sm transition-all duration-300 z-[2] group-hover:bg-[#6ecf97] group-hover:text-black group-hover:scale-110 group-hover:border-[#6ecf97] group-hover:shadow-[0_0_25px_rgba(110,207,151,0.7)]">
+                      <div className="play-btn absolute bottom-6 right-7 w-[48px] h-[48px] rounded-full border border-[#C7A878]/60 bg-[#080808]/65 backdrop-blur-[6px] text-[#C7A878] flex items-center justify-center text-sm transition-all duration-300 z-[2] group-hover:bg-[#C7A878] group-hover:text-[#080808] group-hover:scale-110 group-hover:border-[#C7A878] group-hover:shadow-[0_0_25px_rgba(199,168,120,0.6)]">
                         ▶
                       </div>
                     </div>

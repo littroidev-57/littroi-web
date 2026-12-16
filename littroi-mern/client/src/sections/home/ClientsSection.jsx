@@ -2,29 +2,29 @@ import React from "react";
 import { motion } from "framer-motion";
 
 // Valid Client Brand Logos from littroi.com
-import g1082 from "../../assets/Group 1082.png"; // CRTA
-import mindset90 from "../../assets/Mindset90.png"; // Mindset90
-import g1076 from "../../assets/Group 1076.png"; // Social Lite
-import g1075 from "../../assets/Group 1075.png"; // Dream Talks
-import g1073 from "../../assets/Group 1073.png"; // KG Loan Experts
-import g1070 from "../../assets/Group 1070.png"; // Coffee Bike
-import g1052 from "../../assets/Group 1052.png"; // Hair Rescue
-import g1049 from "../../assets/Group 1049.png"; // TC
-import g1089 from "../../assets/Group 1089.png";
-import g1085 from "../../assets/Group 1085.png";
-import g1084 from "../../assets/Group 1084.png";
+import g1082 from "../../assets/Group 1082.webp"; // CRTA
+import mindset90 from "../../assets/Mindset90.webp"; // Mindset90
+import g1076 from "../../assets/Group 1076.webp"; // Social Lite
+import g1075 from "../../assets/Group 1075.webp"; // Dream Talks
+import g1073 from "../../assets/Group 1073.webp"; // KG Loan Experts
+import g1070 from "../../assets/Group 1070.webp"; // Coffee Bike
+import g1052 from "../../assets/Group 1052.webp"; // Hair Rescue
+import g1049 from "../../assets/Group 1049.webp"; // TC
+import g1089 from "../../assets/Group 1089.webp";
+import g1085 from "../../assets/Group 1085.webp";
+import g1084 from "../../assets/Group 1084.webp";
 
-import g1100 from "../../assets/Group 1100.png"; // Retail in America
-import g1099 from "../../assets/Group 1099.png"; // Dreams Consultants
-import g1098 from "../../assets/Group 1098.png"; // Maitly.ai
-import treeline from "../../assets/TreelinePress.png"; // TreelinePress
-import g1097 from "../../assets/Group 1097.png"; // OA 70
-import g1096 from "../../assets/Group 1096.png"; // The Podcast Blueprint
-import g1094 from "../../assets/Group 1094.png"; // ReeThink Podcast
-import g1093 from "../../assets/Group 1093.png"; // LOCUS
-import g1091 from "../../assets/Group 1091.png"; // The Journey
-import g1090 from "../../assets/Group 1090.png";
-import tst from "../../assets/TST.png"; // TST
+import g1100 from "../../assets/Group 1100.webp"; // Retail in America
+import g1099 from "../../assets/Group 1099.webp"; // Dreams Consultants
+import g1098 from "../../assets/Group 1098.webp"; // Maitly.ai
+import treeline from "../../assets/TreelinePress.webp"; // TreelinePress
+import g1097 from "../../assets/Group 1097.webp"; // OA 70
+import g1096 from "../../assets/Group 1096.webp"; // The Podcast Blueprint
+import g1094 from "../../assets/Group 1094.webp"; // ReeThink Podcast
+import g1093 from "../../assets/Group 1093.webp"; // LOCUS
+import g1091 from "../../assets/Group 1091.webp"; // The Journey
+import g1090 from "../../assets/Group 1090.webp";
+import tst from "../../assets/TST.webp"; // TST
 
 const ROW1 = [
   { src: g1082, alt: "CRTA" },
@@ -66,8 +66,8 @@ function MarqueeGroup({ logos, isReverse = false }) {
                 alt={logo.alt}
                 width="104"
                 height="104"
-                loading="eager"
-                decoding="sync"
+                loading="lazy"
+                decoding="async"
                 draggable={false}
               />
             </div>
@@ -81,15 +81,21 @@ function MarqueeGroup({ logos, isReverse = false }) {
 export function ClientsSection() {
   return (
     <section
-      className="elementor-element elementor-element-7bba5fd e-con-full e-flex wpr-particle-no wpr-jarallax-no wpr-parallax-no wpr-sticky-section-no wpr-column-slider-no wpr-equal-height-no e-con e-parent e-lazyloaded bg-[#000000] select-none overflow-hidden"
+      className="elementor-element elementor-element-7bba5fd e-con-full e-flex wpr-particle-no wpr-jarallax-no wpr-parallax-no wpr-sticky-section-no wpr-column-slider-no wpr-equal-height-no e-con e-parent e-lazyloaded relative select-none overflow-hidden"
       id="clients"
       data-id="7bba5fd"
       data-element_type="container"
       data-e-type="container"
       style={{ paddingTop: "clamp(60px, 8vw, 110px)", paddingBottom: "clamp(50px, 6vw, 90px)" }}
     >
+      {/* Soft fade from the intro's dark backdrop into the page gradient */}
+      <div
+        aria-hidden="true"
+        className="absolute inset-x-0 top-0 h-40 pointer-events-none"
+        style={{ background: "linear-gradient(to bottom, #000A0A 0%, rgba(0, 10, 10, 0) 100%)" }}
+      />
       {/* elementor-element-7bba5fd — Our Clients Header Section */}
-      <div className="e-con-inner max-w-[1400px] 3xl:max-w-[1720px] 4xl:max-w-[2160px] w-full mx-auto px-6 sm:px-10 lg:px-14 4xl:px-16 mb-12 sm:mb-16 4xl:mb-20">
+      <div className="e-con-inner relative max-w-[1400px] 3xl:max-w-[1720px] 4xl:max-w-[2160px] w-full mx-auto px-6 sm:px-10 lg:px-14 4xl:px-16 mb-12 sm:mb-16 4xl:mb-20">
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8">
 
           {/* elementor-element-6bfc39e: Left Heading "Our Clients" with fadeInLeft entrance transition */}
@@ -111,17 +117,20 @@ export function ClientsSection() {
                 data-widget_type="heading.default"
               >
                 <h2
-                  className="elementor-heading-title elementor-size-default m-0 4xl:text-6xl"
+                  className="elementor-heading-title elementor-size-default m-0 uppercase 4xl:text-7xl"
                   style={{
-                    fontFamily: "'Syne', sans-serif",
-                    fontSize: "clamp(30px, 3.8vw, 46px)",
-                    fontWeight: 800,
+                    fontFamily: "'Syne', 'Benzin', sans-serif",
+                    fontSize: "clamp(38px, 4.8vw, 62px)",
+                    fontWeight: 500,
                     color: "#FFFFFF",
                     letterSpacing: "-0.01em",
-                    lineHeight: 1.1,
+                    lineHeight: 1.05,
                   }}
                 >
-                  Our <span style={{ color: "#B3FFC9" }}>Clients</span>
+                  Our{" "}
+                  <span className="accent-italic">
+                    Clients
+                  </span>
                 </h2>
               </motion.div>
             </div>
@@ -148,17 +157,19 @@ export function ClientsSection() {
                 <p
                   className="m-0 lg:text-left 4xl:text-[17px]"
                   style={{
-                    fontFamily: "'benzine', sans-serif",
-                    fontSize: "clamp(12.5px, 1.05vw, 14px)",
-                    fontWeight: 200,
-                    lineHeight: 1.65,
-                    color: "rgba(255, 255, 255, 0.58)",
-                    letterSpacing: "0.015em",
+                    fontFamily: "'Poppins', sans-serif",
+                    fontSize: "clamp(13.5px, 1.05vw, 15px)",
+                    fontWeight: 300,
+                    lineHeight: 1.7,
+                    color: "rgba(255, 255, 255, 0.72)",
+                    letterSpacing: "0.01em",
                   }}
                 >
-                  Your brand has a story. We make sure it's seen, felt and<br className="hidden md:inline" />
-                  remembered. We design logos, build brands and create<br className="hidden md:inline" />
-                  moments that turn attention into action.
+                  Your brand has a voice. We make sure it&apos;s heard, watched, and{" "}
+                  <br className="hidden md:inline" />
+                  remembered. We produce retention-engineered podcasts, short-form{" "}
+                  <br className="hidden md:inline" />
+                  clips, and brand films that turn attention into pipeline.
                 </p>
               </motion.div>
             </div>
@@ -166,22 +177,13 @@ export function ClientsSection() {
 
         </div>
 
-        {/* elementor-element-c8dc35c: Spacer */}
-        <div
-          className="elementor-element elementor-element-c8dc35c exad-sticky-section-no exad-glass-effect-no elementor-widget elementor-widget-spacer mt-6"
-          data-id="c8dc35c"
-          data-element_type="widget"
-          data-widget_type="spacer.default"
-        >
-          <div className="elementor-spacer h-[10px]">
-            <div className="elementor-spacer-inner"></div>
-          </div>
-        </div>
+        {/* Proof Metrics Strip matching Podcast & Media Agency Positioning */}
+
       </div>
 
       {/* elementor-element-9676491: Dual Row Masscie Marquee Container with increased vertical gap */}
       <div
-        className="elementor-element elementor-element-9676491 e-con-full e-flex wpr-particle-no wpr-jarallax-no wpr-parallax-no wpr-sticky-section-no wpr-column-slider-no wpr-equal-height-no e-con e-parent e-lazyloaded space-y-10 sm:space-y-14"
+        className="elementor-element elementor-element-9676491 e-con-full e-flex wpr-particle-no wpr-jarallax-no wpr-parallax-no wpr-sticky-section-no wpr-column-slider-no wpr-equal-height-no e-con e-parent e-lazyloaded relative space-y-10 sm:space-y-14"
         data-id="9676491"
         data-element_type="container"
         data-e-type="container"

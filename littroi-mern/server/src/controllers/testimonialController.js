@@ -15,7 +15,7 @@ export const getTestimonials = async (req, res, next) => {
     }
 
     const total = await Testimonial.countDocuments(filter);
-    let query = Testimonial.find(filter).sort({ order: 1, createdAt: -1 });
+    let query = Testimonial.find(filter).sort({ createdAt: -1, _id: -1 });
 
     if (page && limit) {
       const pageNum = Math.max(1, parseInt(page, 10) || 1);

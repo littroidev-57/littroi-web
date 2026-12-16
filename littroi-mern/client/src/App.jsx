@@ -5,6 +5,7 @@ import { Home } from "./pages/Home";
 
 // Route code-splitting: Heavy subpages and Admin dashboard loaded on demand
 const About = lazy(() => import("./pages/About").then((m) => ({ default: m.About })));
+const OurWork = lazy(() => import("./pages/OurWork").then((m) => ({ default: m.OurWork })));
 const CaseStudies = lazy(() => import("./pages/CaseStudies").then((m) => ({ default: m.CaseStudies })));
 const CaseStudyDetail = lazy(() => import("./pages/CaseStudyDetail").then((m) => ({ default: m.CaseStudyDetail })));
 const Careers = lazy(() => import("./pages/Careers").then((m) => ({ default: m.Careers })));
@@ -59,6 +60,7 @@ export function App() {
           <Route path="/about" element={<Navigate to="/about-us" replace />} />
           <Route path="/about-us-2" element={<Navigate to="/about-us" replace />} />
           <Route path="/about-2" element={<Navigate to="/about-us" replace />} />
+          <Route path="/our-work" element={<OurWork />} />
           <Route path="/case-studies" element={<CaseStudies />} />
           <Route path="/case-studies/:slug" element={<CaseStudyDetail />} />
           <Route path="/testimonials" element={<Testimonials />} />

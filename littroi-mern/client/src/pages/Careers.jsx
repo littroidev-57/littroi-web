@@ -1,150 +1,37 @@
 import React, { useState, useEffect, useRef } from "react";
-import { motion } from "framer-motion";
-import {
-  ArrowUpRight,
-  Briefcase,
-  MapPin,
-  Clock,
-  CheckCircle2,
-  ChevronDown,
-  ChevronUp,
-  Target,
-  Rocket,
-  Globe2,
-  Mail,
-  X,
-  Send,
-  Sparkles,
-  ExternalLink,
-  FileText,
-  AlertCircle
-} from "lucide-react";
+import { motion, AnimatePresence, MotionConfig } from "framer-motion";
+import { Briefcase, MapPin, Clock, CheckCircle2, ChevronDown, X, Send, AlertCircle, ArrowUpRight } from "lucide-react";
 import { SEO } from "../utils/seo";
-import { FadeIn } from "../components/animations/FadeIn";
-import { Badge } from "../components/ui/Badge";
 import { jobsAPI, jobApplicationsAPI } from "../services/api";
 import { jobs as fallbackJobs } from "../data/jobs";
+import { PondRipple } from "../components/animations/PondRipple";
 
-// Animated counter component for Career stats with reload and scroll animation
-function CareerStatCounter({ value, suffix = "", duration = 1800, delay = 0 }) {
-  const [count, setCount] = useState(0);
-  const ref = useRef(null);
+const EASE = [0.16, 1, 0.3, 1];
+const HEADING_FONT = "'Syne', 'Benzin', sans-serif";
+const CONTAINER =
+  "max-w-[1400px] 3xl:max-w-[1720px] 4xl:max-w-[2160px] w-full mx-auto px-5 sm:px-10 lg:px-16 4xl:px-20";
 
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
+const EMPTY_FORM = {
+  name: "",
+  email: "",
+  phone: "",
+  portfolioUrl: "",
+  resumeUrl: "",
+  experience: "1-2 Years",
+  coverLetter: "",
+};
 
-    let frameId;
-    let startTimestamp = null;
-    let timeoutId = null;
-    const target = parseInt(value, 10) || 0;
-
-    const runCountAnimation = () => {
-      setCount(0);
-      startTimestamp = null;
-      if (frameId) window.cancelAnimationFrame(frameId);
-      if (timeoutId) clearTimeout(timeoutId);
-
-      const step = (timestamp) => {
-        if (!startTimestamp) startTimestamp = timestamp;
-        const progress = Math.min((timestamp - startTimestamp) / duration, 1);
-        // Smooth ease-out cubic curve
-        const easeOut = 1 - Math.pow(1 - progress, 3);
-        const current = Math.floor(easeOut * target);
-        setCount(current);
-        if (progress < 1) {
-          frameId = window.requestAnimationFrame(step);
-        } else {
-          setCount(target);
-        }
-      };
-
-      timeoutId = setTimeout(() => {
-        frameId = window.requestAnimationFrame(step);
-      }, delay * 1000);
-    };
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            runCountAnimation();
-          } else {
-            setCount(0);
-          }
-        });
-      },
-      { threshold: 0.15 }
-    );
-
-    observer.observe(el);
-
-    return () => {
-      observer.disconnect();
-      if (timeoutId) clearTimeout(timeoutId);
-      if (frameId) window.cancelAnimationFrame(frameId);
-    };
-  }, [value, duration, delay]);
-
-  return (
-    <span ref={ref} className="inline-flex items-baseline">
-      <span>{count}</span>
-      {suffix && (
-        <span className="ml-0.5" style={{ color: "#B3FFC9" }}>
-          {suffix}
-        </span>
-      )}
-    </span>
-  );
-}
-
-
-
-const CULTURE_PILLARS = [
-  {
-    num: "01",
-    title: "Move with intent",
-    text: "We ship fast, learn faster, and don't wait for permission to try something new. Every person owns their work end-to-end."
-  },
-  {
-    num: "02",
-    title: "Average never ships",
-    text: "Every copy, cut and campaign gets picked apart until it's actually good — not just done. If it's not sharp enough to get seen, it goes back to the drawing board."
-  },
-  {
-    num: "03",
-    title: "No ceiling on ambition",
-    text: "We started in Bareilly, now we build for brands across India. The city's small — what you can achieve here isn't."
-  }
-];
-
-const CORE_VALUES = [
-  {
-    icon: <Target className="w-6 h-6 text-[#B3FFC9]" />,
-    title: "Real work, day one",
-    description: "No busywork. You'll be on real client projects from your first week — with ownership, not just tasks."
-  },
-  {
-    icon: <Rocket className="w-6 h-6 text-[#B3FFC9]" />,
-    title: "Fast growth",
-    description: "We move quickly, learn together, and promote people based on results — not tenure."
-  },
-  {
-    icon: <Globe2 className="w-6 h-6 text-[#B3FFC9]" />,
-    title: "Remote-first",
-    description: "Flexible hours, remote culture, and a team that respects your time and creative process."
-  }
-];
+const getJobId = (job, idx) => job.id || job._id || `job-${idx}`;
 
 const formatSalaryInRupees = (salary) => {
-  if (!salary) return " Competitive";
+  if (!salary) return "Competitive";
   const str = String(salary).trim();
-  if (str.toLowerCase() === "competitive") return " Competitive";
+  if (str.toLowerCase() === "competitive") return "Competitive";
   if (str.includes("₹") || str.includes("INR") || str.includes("Rs")) return str;
   if (str.includes("$")) {
     return str.replace(/\$/g, "₹");
   }
-  return `${str}`;
+  return str;
 };
 
 // Robust list parser for bulleted/multiline responsibilities & requirements
@@ -166,18 +53,87 @@ const parseListItems = (data) => {
 };
 
 /**
- * Skeleton Loader for Job Cards in Careers
+ * One heading line that slides up from behind a mask. The parent heading drives it with
+ * initial="hidden" and animate/whileInView="show": the masked line itself is clipped,
+ * so it can never be the element that watches for scrolling into view.
+ * The right padding keeps italic overhang from being clipped.
  */
+function RevealLine({ children, delay = 0 }) {
+  return (
+    <span className="block overflow-hidden pb-[0.06em] pr-[0.12em]">
+      <motion.span
+        className="block"
+        variants={{
+          hidden: { y: "105%" },
+          show: { y: "0%", transition: { duration: 1.05, delay, ease: EASE } },
+        }}
+      >
+        {children}
+      </motion.span>
+    </span>
+  );
+}
+
+function Eyebrow({ children, delay = 0 }) {
+  return (
+    <motion.div
+      className="flex items-center gap-3.5 font-poppins text-[11px] font-medium uppercase tracking-[0.3em] text-white/70"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: 0.8, delay }}
+    >
+      <motion.span
+        className="block w-8 h-px bg-white/50 origin-left"
+        initial={{ scaleX: 0 }}
+        animate={{ scaleX: 1 }}
+        transition={{ duration: 0.9, delay: delay + 0.05, ease: EASE }}
+      />
+      {children}
+    </motion.div>
+  );
+}
+
+/** Card with a soft white light that follows the cursor. Accepts motion props. */
+function SpotlightCard({ children, className = "", ...motionProps }) {
+  const ref = useRef(null);
+
+  const handleMouseMove = (e) => {
+    const el = ref.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    el.style.setProperty("--mx", `${e.clientX - rect.left}px`);
+    el.style.setProperty("--my", `${e.clientY - rect.top}px`);
+  };
+
+  return (
+    <motion.div
+      ref={ref}
+      onMouseMove={handleMouseMove}
+      className={`group/spot relative rounded-3xl overflow-hidden bg-[#000A0A]/55 border border-white/10 backdrop-blur-sm transition-colors duration-500 hover:border-white/25 ${className}`}
+      {...motionProps}
+    >
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-500 group-hover/spot:opacity-100"
+        style={{
+          background: "radial-gradient(520px circle at var(--mx, 50%) var(--my, 50%), rgba(255,255,255,0.06), transparent 60%)",
+        }}
+      />
+      <div className="relative z-10">{children}</div>
+    </motion.div>
+  );
+}
+
 function JobCardSkeleton() {
   return (
-    <div className="rounded-3xl bg-[#0c0c0c] border border-white/10 p-6 sm:p-8 space-y-4 animate-pulse select-none">
+    <div className="rounded-3xl bg-[#000A0A]/45 border border-white/10 p-6 sm:p-8 animate-pulse select-none">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6">
         <div className="space-y-3 flex-1">
           <div className="flex items-center gap-2.5">
-            <div className="h-5 w-28 bg-[#B3FFC9]/20 rounded-full" />
+            <div className="h-5 w-28 bg-white/15 rounded-full" />
             <div className="h-5 w-24 bg-white/10 rounded-full" />
           </div>
-          <div className="h-7 w-64 bg-white/15 rounded-md" />
+          <div className="h-7 w-64 max-w-full bg-white/15 rounded-md" />
           <div className="flex items-center gap-4">
             <div className="h-3.5 w-32 bg-white/10 rounded" />
             <div className="h-3.5 w-20 bg-white/10 rounded" />
@@ -185,11 +141,502 @@ function JobCardSkeleton() {
           </div>
         </div>
         <div className="flex items-center gap-3">
-          <div className="h-9 w-24 bg-[#B3FFC9]/20 rounded-full" />
+          <div className="h-10 w-28 bg-white/15 rounded-full" />
           <div className="w-10 h-10 rounded-full bg-white/5" />
         </div>
       </div>
     </div>
+  );
+}
+
+function DetailList({ title, items, check = false, delay = 0 }) {
+  if (items.length === 0) return null;
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 14 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.6, delay, ease: EASE }}
+      className="flex flex-col gap-4"
+    >
+      <h4 className="m-0 flex items-center gap-3 font-poppins text-[11px] font-semibold uppercase tracking-[0.22em] text-white/80">
+        <span className="block w-6 h-px bg-white/50" />
+        {title}
+      </h4>
+      <ul className="m-0 p-0 list-none grid grid-cols-1 gap-3">
+        {items.map((text, i) => (
+          <li key={i} className="flex items-start gap-3 font-poppins font-light text-[13px] sm:text-[15px] text-white/75 leading-relaxed">
+            {check ? (
+              <CheckCircle2 size={16} className="text-white/60 shrink-0 mt-[3px]" />
+            ) : (
+              <span className="w-1.5 h-1.5 rounded-full bg-white/60 shrink-0 mt-[9px]" />
+            )}
+            <span>{text}</span>
+          </li>
+        ))}
+      </ul>
+    </motion.div>
+  );
+}
+
+function JobCard({ job, jobId, index, isExpanded, onToggle, onApply }) {
+  const responsibilities = parseListItems(job.responsibilities);
+  const requirements = parseListItems(job.requirements);
+  const overview = job.overview || job.description;
+  const panelId = `job-panel-${jobId}`;
+
+  const handleKeyDown = (e) => {
+    if (e.target !== e.currentTarget) return;
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      onToggle();
+    }
+  };
+
+  return (
+    <SpotlightCard
+      className={`cr-job ${isExpanded ? "border-white/25" : ""}`}
+      initial={{ opacity: 0, y: 36 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: "-40px" }}
+      transition={{ duration: 0.8, delay: Math.min(index, 4) * 0.08, ease: EASE }}
+    >
+      {/* Summary row: click anywhere to open or close the details */}
+      <div
+        role="button"
+        tabIndex={0}
+        aria-expanded={isExpanded}
+        aria-controls={panelId}
+        onClick={onToggle}
+        onKeyDown={handleKeyDown}
+        className="p-6 sm:p-8 cursor-pointer flex flex-col sm:flex-row sm:items-center justify-between gap-6 select-none outline-none focus-visible:bg-white/[0.04]"
+      >
+        <div className="flex items-start gap-5 sm:gap-7 min-w-0">
+          <span
+            aria-hidden="true"
+            className="hidden md:block shrink-0 w-[1.5em] text-white/25 leading-none pt-1 transition-colors duration-500 group-hover/spot:text-white/60"
+            style={{ fontFamily: HEADING_FONT, fontWeight: 500, fontSize: "clamp(28px, 2.6vw, 40px)" }}
+          >
+            {String(index + 1).padStart(2, "0")}
+          </span>
+
+          <div className="flex flex-col gap-3 min-w-0">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <span className="px-3 py-1 rounded-full border border-white/25 bg-white/[0.06] font-poppins text-[10px] font-semibold uppercase tracking-[0.18em] text-white">
+                {job.department || "Post-Production"}
+              </span>
+              <span className="px-3 py-1 rounded-full border border-white/10 font-poppins text-[11px] font-medium text-white/65">
+                {formatSalaryInRupees(job.salary)}
+              </span>
+            </div>
+
+            <h3
+              className="m-0 text-white uppercase"
+              style={{ fontFamily: HEADING_FONT, fontWeight: 500, fontSize: "clamp(22px, 2.4vw, 34px)", lineHeight: 1.08, letterSpacing: "-0.02em" }}
+            >
+              {job.title}
+            </h3>
+
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2 font-poppins text-[12px] text-white/55">
+              <span className="flex items-center gap-1.5">
+                <MapPin size={13} className="text-white/70" /> {job.location || "Bareilly (Studio / Remote)"}
+              </span>
+              <span className="hidden sm:inline text-white/25">·</span>
+              <span className="flex items-center gap-1.5">
+                <Clock size={13} className="text-white/70" /> {job.type || job.employmentType || "Full-time"}
+              </span>
+              <span className="hidden sm:inline text-white/25">·</span>
+              <span className="flex items-center gap-1.5">
+                <Briefcase size={13} className="text-white/70" /> {job.experience || "2+ Years"}
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              onApply();
+            }}
+            className="group/apply inline-flex items-center gap-2 px-5 sm:px-6 py-2.5 sm:py-3 rounded-full bg-white text-[#000A0A] font-poppins font-semibold text-[11px] uppercase tracking-[0.16em] shadow-[0_12px_30px_-10px_rgba(0,0,0,0.5)] transition-all duration-300 hover:bg-white/85 hover:scale-105 active:scale-95 cursor-pointer"
+          >
+            Apply now
+            <ArrowUpRight
+              size={14}
+              className="transition-transform duration-300 group-hover/apply:-translate-y-0.5 group-hover/apply:translate-x-0.5"
+            />
+          </button>
+          <motion.span
+            aria-hidden="true"
+            animate={{ rotate: isExpanded ? 180 : 0 }}
+            transition={{ duration: 0.5, ease: EASE }}
+            className={`w-10 h-10 sm:w-11 sm:h-11 rounded-full border flex items-center justify-center transition-colors duration-300 ${
+              isExpanded ? "bg-white/10 border-white/40 text-white" : "border-white/15 text-white/60 group-hover/spot:text-white"
+            }`}
+          >
+            <ChevronDown size={18} />
+          </motion.span>
+        </div>
+      </div>
+
+      {/* Details */}
+      <AnimatePresence initial={false}>
+        {isExpanded && (
+          <motion.div
+            key="details"
+            id={panelId}
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: "auto", opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={{ height: { duration: 0.55, ease: EASE }, opacity: { duration: 0.35 } }}
+            className="overflow-hidden"
+          >
+            <div className="px-6 sm:px-8 md:pl-[calc(3.75rem+1.5*clamp(28px,2.6vw,40px))] pb-8 sm:pb-10">
+              <div className="pt-6 sm:pt-7 border-t border-white/10 flex flex-col gap-8">
+                {overview && (
+                  <motion.p
+                    initial={{ opacity: 0, y: 14 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.6, delay: 0.1, ease: EASE }}
+                    className="m-0 max-w-3xl font-poppins font-light text-[14px] sm:text-[16px] text-white/80 leading-[1.75] whitespace-pre-line text-pretty"
+                  >
+                    {overview}
+                  </motion.p>
+                )}
+
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12">
+                  <DetailList title="Key responsibilities" items={responsibilities} check delay={0.18} />
+                  <DetailList title="Requirements & skills" items={requirements} delay={0.26} />
+                </div>
+              </div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </SpotlightCard>
+  );
+}
+
+function FormField({ id, label, hint, optional, error, children, className = "" }) {
+  return (
+    <div className={`flex flex-col gap-1.5 ${className}`}>
+      <div className="flex items-center justify-between gap-3">
+        <label htmlFor={id} className="font-poppins text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.16em] text-white/75">
+          {label}{" "}
+          {optional ? (
+            <span className="normal-case tracking-normal font-normal text-white/40">(Optional)</span>
+          ) : (
+            <span className="text-white/45" aria-hidden="true">
+              *
+            </span>
+          )}
+        </label>
+        {hint && <span className="font-poppins text-[10px] text-white/40 text-right">{hint}</span>}
+      </div>
+      {children}
+      <AnimatePresence initial={false}>
+        {error && (
+          <motion.p
+            key="err"
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: "auto" }}
+            exit={{ opacity: 0, height: 0 }}
+            transition={{ duration: 0.25 }}
+            className="m-0 overflow-hidden font-poppins text-[11px] text-red-300 flex items-center gap-1"
+          >
+            <AlertCircle size={11} className="shrink-0" />
+            <span>{error}</span>
+          </motion.p>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}
+
+const inputClass = (hasError) =>
+  `w-full px-4 py-3 rounded-xl bg-white/[0.04] text-white font-poppins text-sm placeholder:text-white/30 outline-none transition-all duration-300 ${
+    hasError
+      ? "border border-red-400/70 ring-1 ring-red-400/25 bg-red-400/[0.04]"
+      : "border border-white/12 hover:border-white/25 focus:border-white/60 focus:bg-white/[0.07]"
+  }`;
+
+function ApplyModal({
+  job,
+  form,
+  fieldErrors,
+  submitError,
+  isSubmitting,
+  isSuccess,
+  onFieldChange,
+  onSubmit,
+  onClose,
+}) {
+  return (
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.3 }}
+      className="home-editorial fixed inset-0 z-[99999] overflow-y-auto bg-[#000A0A]/85 backdrop-blur-xl text-white"
+    >
+      <div className="min-h-full flex items-center justify-center p-4 sm:p-6">
+        <motion.div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="apply-title"
+          initial={{ opacity: 0, y: 36, scale: 0.96 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          exit={{ opacity: 0, y: 20, scale: 0.97 }}
+          transition={{ duration: 0.5, ease: EASE }}
+          className="relative w-full max-w-xl rounded-[28px] border border-white/15 p-6 sm:p-9 text-left overflow-hidden shadow-[0_40px_100px_-20px_rgba(0,0,0,0.9)]"
+          style={{ background: "linear-gradient(210deg, #00554B 0%, #00302B 38%, #000A0A 100%)" }}
+        >
+          <div
+            aria-hidden="true"
+            className="absolute top-0 left-1/4 w-1/2 h-px bg-linear-to-r from-transparent via-white/60 to-transparent pointer-events-none"
+          />
+
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close application form"
+            className="absolute top-5 right-5 z-10 w-10 h-10 rounded-full bg-[#000A0A]/50 border border-white/20 text-white/80 flex items-center justify-center transition-all duration-300 hover:bg-white hover:text-[#000A0A] hover:rotate-90 cursor-pointer"
+          >
+            <X size={18} />
+          </button>
+
+          <AnimatePresence mode="wait" initial={false}>
+            {isSuccess ? (
+              <motion.div
+                key="success"
+                initial={{ opacity: 0, y: 16 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.5, ease: EASE }}
+                className="py-8 text-center flex flex-col items-center gap-6"
+              >
+                <motion.div
+                  initial={{ scale: 0, rotate: -40 }}
+                  animate={{ scale: 1, rotate: 0 }}
+                  transition={{ type: "spring", stiffness: 260, damping: 18, delay: 0.1 }}
+                  className="w-16 h-16 rounded-full bg-white text-[#000A0A] flex items-center justify-center mx-auto shadow-[0_0_40px_rgba(255,255,255,0.25)]"
+                >
+                  <CheckCircle2 size={30} />
+                </motion.div>
+                <div className="flex flex-col gap-3">
+                  <h3
+                    id="apply-title"
+                    className="m-0 text-white uppercase"
+                    style={{ fontFamily: HEADING_FONT, fontWeight: 500, fontSize: "clamp(24px, 3vw, 32px)", letterSpacing: "-0.02em" }}
+                  >
+                    Application <span className="accent-italic">submitted</span>
+                  </h3>
+                  <p className="m-0 font-poppins font-light text-sm text-white/70 max-w-md mx-auto leading-relaxed">
+                    Thank you, <strong className="font-semibold text-white">{form.name}</strong>. We have received your application
+                    for <span className="font-medium text-white">{job?.title}</span>. Our production team will review your portfolio
+                    and reach out.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={onClose}
+                  className="px-9 py-3.5 rounded-full bg-white text-[#000A0A] font-poppins font-semibold text-[11px] uppercase tracking-[0.18em] transition-all duration-300 hover:bg-white/85 hover:scale-105 cursor-pointer"
+                >
+                  Done
+                </button>
+              </motion.div>
+            ) : (
+              <motion.div
+                key="form"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0, y: -10 }}
+                transition={{ duration: 0.3 }}
+                className="flex flex-col gap-6"
+              >
+                <div className="pr-12">
+                  <div className="flex flex-wrap items-center gap-2 mb-3">
+                    <span className="px-3 py-0.5 rounded-full border border-white/25 bg-white/[0.06] font-poppins text-[10px] font-semibold uppercase tracking-[0.18em] text-white">
+                      {job?.department || "Careers"}
+                    </span>
+                    <span className="font-poppins text-xs text-white/50">{job?.type || "Full-time"}</span>
+                    {job?.salary && (
+                      <>
+                        <span className="text-white/25">·</span>
+                        <span className="font-poppins text-xs text-white/80 font-medium">{formatSalaryInRupees(job.salary)}</span>
+                      </>
+                    )}
+                  </div>
+                  <h3
+                    id="apply-title"
+                    className="m-0 text-white uppercase"
+                    style={{ fontFamily: HEADING_FONT, fontWeight: 500, fontSize: "clamp(24px, 3.2vw, 34px)", lineHeight: 1.05, letterSpacing: "-0.02em" }}
+                  >
+                    Apply for <span className="accent-italic">{job?.title || "Role"}</span>
+                  </h3>
+                  <p className="m-0 mt-2 font-poppins font-light text-xs sm:text-sm text-white/60 leading-relaxed">
+                    Share your details and showreel. We value hands-on craft and attention to detail.
+                  </p>
+                </div>
+
+                <AnimatePresence initial={false}>
+                  {submitError && (
+                    <motion.div
+                      key="submit-error"
+                      role="alert"
+                      initial={{ opacity: 0, y: -6 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0 }}
+                      className="p-3.5 rounded-xl bg-red-400/10 border border-red-400/30 text-red-200 font-poppins text-xs flex items-center gap-2"
+                    >
+                      <AlertCircle size={15} className="shrink-0" />
+                      <span>{submitError}</span>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+
+                <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <FormField id="apply-name" label="Full name" error={fieldErrors.name}>
+                      <input
+                        id="apply-name"
+                        type="text"
+                        autoComplete="name"
+                        value={form.name}
+                        onChange={(e) => onFieldChange("name", e.target.value)}
+                        placeholder="e.g. Rahul Sharma"
+                        className={inputClass(fieldErrors.name)}
+                      />
+                    </FormField>
+
+                    <FormField id="apply-email" label="Email address" error={fieldErrors.email}>
+                      <input
+                        id="apply-email"
+                        type="email"
+                        autoComplete="email"
+                        value={form.email}
+                        onChange={(e) => onFieldChange("email", e.target.value)}
+                        placeholder="rahul@example.com"
+                        className={inputClass(fieldErrors.email)}
+                      />
+                    </FormField>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <FormField id="apply-phone" label="Phone number" error={fieldErrors.phone}>
+                      <input
+                        id="apply-phone"
+                        type="tel"
+                        autoComplete="tel"
+                        value={form.phone}
+                        onChange={(e) => onFieldChange("phone", e.target.value)}
+                        placeholder="+91 98765 43210"
+                        className={inputClass(fieldErrors.phone)}
+                      />
+                    </FormField>
+
+                    <FormField id="apply-experience" label="Experience level" error={fieldErrors.experience}>
+                      <div className="relative">
+                        <select
+                          id="apply-experience"
+                          value={form.experience}
+                          onChange={(e) => onFieldChange("experience", e.target.value)}
+                          className={`${inputClass(fieldErrors.experience)} appearance-none pr-10 cursor-pointer`}
+                        >
+                          <option className="bg-[#00302B] text-white" value="Fresher / < 1 Year">
+                            Fresher / &lt; 1 Year
+                          </option>
+                          <option className="bg-[#00302B] text-white" value="1-2 Years">
+                            1 - 2 Years
+                          </option>
+                          <option className="bg-[#00302B] text-white" value="3-5 Years">
+                            3 - 5 Years
+                          </option>
+                          <option className="bg-[#00302B] text-white" value="5+ Years">
+                            5+ Years
+                          </option>
+                        </select>
+                        <ChevronDown
+                          size={16}
+                          aria-hidden="true"
+                          className="absolute right-3.5 top-1/2 -translate-y-1/2 text-white/60 pointer-events-none"
+                        />
+                      </div>
+                    </FormField>
+                  </div>
+
+                  <FormField id="apply-resume" label="Resume / CV link" hint="Google Drive, Notion, LinkedIn" error={fieldErrors.resumeUrl}>
+                    <input
+                      id="apply-resume"
+                      type="url"
+                      value={form.resumeUrl}
+                      onChange={(e) => onFieldChange("resumeUrl", e.target.value)}
+                      placeholder="https://drive.google.com/... or https://linkedin.com/in/..."
+                      className={inputClass(fieldErrors.resumeUrl)}
+                    />
+                  </FormField>
+
+                  <FormField
+                    id="apply-portfolio"
+                    label="Portfolio / showreel URL"
+                    hint="YouTube, Vimeo, Behance, Drive"
+                    error={fieldErrors.portfolioUrl}
+                  >
+                    <input
+                      id="apply-portfolio"
+                      type="url"
+                      value={form.portfolioUrl}
+                      onChange={(e) => onFieldChange("portfolioUrl", e.target.value)}
+                      placeholder="https://vimeo.com/... or https://behance.net/..."
+                      className={inputClass(fieldErrors.portfolioUrl)}
+                    />
+                  </FormField>
+
+                  <FormField id="apply-cover" label="Why Littroi? / Cover note" optional error={fieldErrors.coverLetter}>
+                    <textarea
+                      id="apply-cover"
+                      rows={3}
+                      value={form.coverLetter}
+                      onChange={(e) => onFieldChange("coverLetter", e.target.value)}
+                      placeholder="Tell us about the edits or projects you're most proud of, your favorite tools, or why you want to work with us..."
+                      className={`${inputClass(fieldErrors.coverLetter)} resize-none`}
+                    />
+                  </FormField>
+
+                  <div className="pt-3 flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-3">
+                    <button
+                      type="button"
+                      onClick={onClose}
+                      className="px-6 py-3.5 rounded-full border border-white/20 text-white/75 font-poppins text-[11px] font-semibold uppercase tracking-[0.16em] transition-colors duration-300 hover:border-white/50 hover:text-white cursor-pointer"
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      type="submit"
+                      disabled={isSubmitting}
+                      className="group/send inline-flex items-center justify-center gap-2.5 px-8 py-3.5 rounded-full bg-white text-[#000A0A] font-poppins text-[11px] font-semibold uppercase tracking-[0.16em] shadow-[0_12px_30px_-8px_rgba(0,0,0,0.5)] transition-all duration-300 hover:bg-white/85 hover:scale-[1.03] cursor-pointer disabled:opacity-60 disabled:hover:scale-100 disabled:cursor-default"
+                    >
+                      {isSubmitting ? (
+                        <>
+                          <span className="w-3.5 h-3.5 border-2 border-[#000A0A] border-t-transparent rounded-full animate-spin" />
+                          <span>Submitting…</span>
+                        </>
+                      ) : (
+                        <>
+                          <span>Submit application</span>
+                          <Send size={13} className="transition-transform duration-300 group-hover/send:translate-x-0.5 group-hover/send:-translate-y-0.5" />
+                        </>
+                      )}
+                    </button>
+                  </div>
+                </form>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </motion.div>
+      </div>
+    </motion.div>
   );
 }
 
@@ -201,15 +648,7 @@ export function Careers() {
   // Application Modal States
   const [isApplyModalOpen, setIsApplyModalOpen] = useState(false);
   const [selectedJobForApply, setSelectedJobForApply] = useState(null);
-  const [applicantForm, setApplicantForm] = useState({
-    name: "",
-    email: "",
-    phone: "",
-    portfolioUrl: "",
-    resumeUrl: "",
-    experience: "1-2 Years",
-    coverLetter: ""
-  });
+  const [applicantForm, setApplicantForm] = useState(EMPTY_FORM);
   const [fieldErrors, setFieldErrors] = useState({});
   const [isSubmittingApp, setIsSubmittingApp] = useState(false);
   const [submitAppSuccess, setSubmitAppSuccess] = useState(false);
@@ -227,17 +666,15 @@ export function Careers() {
     setIsApplyModalOpen(false);
     setFieldErrors({});
     if (submitAppSuccess) {
-      setApplicantForm({
-        name: "",
-        email: "",
-        phone: "",
-        portfolioUrl: "",
-        resumeUrl: "",
-        experience: "1-2 Years",
-        coverLetter: ""
-      });
+      setApplicantForm(EMPTY_FORM);
       setSubmitAppSuccess(false);
     }
+  };
+
+  const handleFieldChange = (field, value) => {
+    setApplicantForm((prev) => ({ ...prev, [field]: value }));
+    if (fieldErrors[field]) setFieldErrors((prev) => ({ ...prev, [field]: "" }));
+    if (submitAppError) setSubmitAppError("");
   };
 
   const validateForm = () => {
@@ -324,7 +761,7 @@ export function Careers() {
       await jobApplicationsAPI.submit({
         jobId: selectedJobForApply?.id || selectedJobForApply?._id || null,
         jobTitle: selectedJobForApply?.title || "Career Application",
-        ...applicantForm
+        ...applicantForm,
       });
       setSubmitAppSuccess(true);
     } catch (err) {
@@ -339,13 +776,11 @@ export function Careers() {
     const loadJobs = async () => {
       try {
         const data = await jobsAPI.getAll();
-        if (isMounted) {
-          if (data && data.length) {
-            setJobList(data);
-            if (!expandedJob && data[0]) {
-              setExpandedJob(data[0].id || data[0]._id);
-            }
-          }
+        if (isMounted && data && data.length) {
+          setJobList(data);
+          // Keep the open role if it still exists, otherwise open the first one
+          const ids = data.map(getJobId);
+          setExpandedJob((prev) => (prev && ids.includes(prev) ? prev : ids[0]));
         }
       } catch (err) {
         console.error("Failed to load careers:", err);
@@ -361,552 +796,154 @@ export function Careers() {
     };
   }, []);
 
+  // Escape closes the form; page scroll is locked while it is open
+  const closeModalRef = useRef(handleCloseApplyModal);
+  useEffect(() => {
+    closeModalRef.current = handleCloseApplyModal;
+  });
+  useEffect(() => {
+    if (!isApplyModalOpen) return undefined;
+    const onKey = (e) => e.key === "Escape" && closeModalRef.current();
+    window.addEventListener("keydown", onKey);
+    document.body.style.overflow = "hidden";
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.body.style.overflow = "";
+    };
+  }, [isApplyModalOpen]);
+
   const toggleJob = (id) => {
-    setExpandedJob(expandedJob === id ? null : id);
+    setExpandedJob((prev) => (prev === id ? null : id));
   };
 
+  const roleCount = jobList.length;
+
   return (
-    <>
+    <MotionConfig reducedMotion="user">
       <SEO
         title="Careers — Join Littroi Media"
         description="Join the team behind the cut. We are hiring editors, designers, sales, and operations professionals who take their craft seriously."
         canonical="/careers"
       />
 
-      <div className="flex flex-col bg-black text-white min-h-screen select-none">
+      <style>{`
+        @keyframes cr-ping {
+          0% { transform: scale(1); opacity: 0.75; }
+          100% { transform: scale(2.6); opacity: 0; }
+        }
+        .cr-ping { animation: cr-ping 1.8s cubic-bezier(0.16, 1, 0.3, 1) infinite; }
+        @media (prefers-reduced-motion: reduce) {
+          .cr-ping { animation: none; }
+        }
+      `}</style>
 
-        {/* ==================== HERO SECTION ==================== */}
-        <section className="pt-32 sm:pt-40 pb-16 px-6 sm:px-10 lg:px-16 4xl:px-20 max-w-[1400px] 3xl:max-w-[1720px] 4xl:max-w-[2160px] w-full mx-auto space-y-10">
-          {/* Eyebrow */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-            className="mb-6 sm:mb-8"
-          >
-            <span
-              className="text-xs sm:text-[13px] font-bold tracking-[0.16em] uppercase text-white hover:text-[#B3FFC9] transition-colors duration-300 cursor-pointer select-none inline-block"
-              style={{ fontFamily: "'Syne', sans-serif" }}
-            >
-              — CAREERS
-            </span>
-          </motion.div>
-
-          {/* Full Width Main Heading */}
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 1, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
-          >
-            <h1
-              className="text-4xl sm:text-6xl lg:text-[72px] 4xl:text-[90px] font-extrabold text-white tracking-tight leading-[1.05] m-0"
-              style={{ fontFamily: "'Syne', sans-serif" }}
-            >
-              Join the team <br />
-              <span style={{ color: "#B3FFC9" }}>behind the cut.</span>
-            </h1>
-          </motion.div>
-
-          {/* Subtitle (Left) & 3 Counters (Right) */}
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 1, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
-            className="flex flex-col lg:flex-row lg:items-center justify-between gap-8 sm:gap-12 pt-4"
-          >
-            <div className="max-w-lg 4xl:max-w-2xl">
-              <p
-                className="m-0 leading-relaxed 4xl:text-base 4xl:leading-[28px]"
-                style={{
-                  fontFamily: "'benzine', 'Syne', sans-serif",
-                  fontSize: "14px",
-                  fontWeight: 200,
-                  lineHeight: "24px",
-                  color: "#FFFFFF94"
-                }}
-              >
-                From editing to sales to ops, we’re hiring people who take their craft seriously — no matter the role. Based in Bareilly, working with brands who refuse to be average. If you own your work, there’s a seat for you here.
-              </p>
-            </div>
-
-
-          </motion.div>
-        </section>
-
-
-        {/* ==================== OPEN JOB POSITIONS ACCORDION ==================== */}
-        <section className="py-20 sm:py-28 px-6 sm:px-10 lg:px-16 4xl:px-20 max-w-[1100px] 3xl:max-w-[1400px] 4xl:max-w-[1720px] w-full mx-auto space-y-10">
-          <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-white/10">
-            <div>
-              <h2
-                className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight"
-                style={{ fontFamily: "'Syne', sans-serif" }}
-              >
-                Current Openings
-              </h2>
-              <p className="text-xs text-white/40 font-mono mt-1">
-                Roles updated weekly — apply directly with your reel or portfolio
-              </p>
-            </div>
-            <span className="px-3.5 py-1.5 rounded-full bg-[#132c1e] text-[#B3FFC9] border border-[#B3FFC9]/30 text-xs font-mono font-bold hover:bg-white hover:text-black hover:border-white transition-all duration-300 cursor-pointer select-none">
-              We're Hiring
-            </span>
-          </div>
-
-          <div className="space-y-5">
-            {isLoading ? (
-              [0, 1, 2, 3].map((idx) => <JobCardSkeleton key={idx} />)
-            ) : (
-              jobList.map((job, idx) => {
-                const jobId = job.id || job._id || `job-${idx}`;
-                const isExpanded = expandedJob === jobId;
-                return (
-                  <FadeIn key={jobId} delay={0.08 * idx}>
-                    <div className="rounded-3xl bg-[#0c0c0c] border border-white/10 overflow-hidden transition-all duration-300 hover:border-white/20">
-                      {/* Job Header Summary */}
-                      <div
-                        onClick={() => toggleJob(jobId)}
-                        className="p-6 sm:p-8 cursor-pointer flex flex-col sm:flex-row sm:items-center justify-between gap-6 select-none hover:bg-white/[0.02] transition-colors"
-                      >
-                        <div className="space-y-3">
-                          <div className="flex flex-wrap items-center gap-2.5">
-                            <span className="px-3 py-1 rounded-full bg-[#161616] text-[#B3FFC9] border border-[#B3FFC9]/25 text-[10px] font-bold uppercase tracking-wider">
-                              {job.department || "Post-Production"}
-                            </span>
-                            <span className="text-xs font-mono text-white/70 font-semibold inline-flex items-center gap-1 bg-white/5 px-2.5 py-0.5 rounded-full border border-white/10">
-                              {formatSalaryInRupees(job.salary)}
-                            </span>
-                          </div>
-
-                          <h3
-                            className="text-xl sm:text-2xl font-bold text-white tracking-tight"
-                            style={{ fontFamily: "'Syne', sans-serif" }}
-                          >
-                            {job.title}
-                          </h3>
-
-                          <div className="flex flex-wrap items-center gap-4 text-xs font-mono text-white/40">
-                            <span className="flex items-center gap-1.5"><MapPin size={13} className="text-[#B3FFC9]" /> {job.location || "Bareilly (Studio / Remote)"}</span>
-                            <span>·</span>
-                            <span className="flex items-center gap-1.5"><Clock size={13} /> {job.type || job.employmentType || "Full-time"}</span>
-                            <span>·</span>
-                            <span className="flex items-center gap-1.5"><Briefcase size={13} /> {job.experience || "2+ Years"}</span>
-                          </div>
-                        </div>
-
-                        <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
-                          <button
-                            type="button"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              handleOpenApplyModal(job);
-                            }}
-                            className="px-4 sm:px-5 py-2 sm:py-2.5 rounded-full bg-[#B3FFC9] hover:bg-[#9effba] text-black font-bold text-[11px] sm:text-xs uppercase tracking-wider transition-all inline-flex items-center gap-1.5 cursor-pointer shadow-[0_0_20px_rgba(179,255,201,0.2)] active:scale-95"
-                            style={{ fontFamily: "'Syne', sans-serif" }}
-                          >
-                            Apply Now
-                          </button>
-                          <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/5 flex items-center justify-center text-white/60">
-                            {isExpanded ? <ChevronUp size={18} /> : <ChevronDown size={18} />}
-                          </div>
-                        </div>
-                      </div>
-
-                      {/* Expanded Details */}
-                      {isExpanded && (
-                        <div className="px-6 pb-8 sm:px-8 pt-5 border-t border-white/5 space-y-6">
-                          {(job.overview || job.description) && (
-                            <p className="text-white/70 text-sm sm:text-base leading-relaxed whitespace-pre-line">
-                              {job.overview || job.description}
-                            </p>
-                          )}
-
-                          {/* Key Responsibilities */}
-                          {(() => {
-                            const responsibilities = parseListItems(job.responsibilities);
-                            if (responsibilities.length === 0) return null;
-                            return (
-                              <div className="space-y-3 pt-2">
-                                <h4
-                                  className="text-xs sm:text-sm font-bold text-white uppercase tracking-wider flex items-center gap-2"
-                                  style={{ fontFamily: "'Syne', sans-serif" }}
-                                >
-                                  <span className="w-2 h-2 rounded-full bg-[#B3FFC9]" />
-                                  Key Responsibilities
-                                </h4>
-                                <div className="grid grid-cols-1 gap-2.5">
-                                  {responsibilities.map((resp, rIdx) => (
-                                    <div key={rIdx} className="flex items-start gap-3 text-xs sm:text-sm text-white/70 leading-relaxed">
-                                      <CheckCircle2 size={16} className="text-[#B3FFC9] shrink-0 mt-0.5" />
-                                      <span>{resp}</span>
-                                    </div>
-                                  ))}
-                                </div>
-                              </div>
-                            );
-                          })()}
-
-                          {/* Requirements */}
-                          {(() => {
-                            const requirements = parseListItems(job.requirements);
-                            if (requirements.length === 0) return null;
-                            return (
-                              <div className="space-y-3 pt-2">
-                                <h4
-                                  className="text-xs sm:text-sm font-bold text-white uppercase tracking-wider flex items-center gap-2"
-                                  style={{ fontFamily: "'Syne', sans-serif" }}
-                                >
-                                  <span className="w-2 h-2 rounded-full bg-[#B3FFC9]" />
-                                  Requirements &amp; Skills
-                                </h4>
-                                <div className="grid grid-cols-1 gap-2.5">
-                                  {requirements.map((req, reqIdx) => (
-                                    <div key={reqIdx} className="flex items-start gap-3 text-xs sm:text-sm text-white/70 leading-relaxed">
-                                      <div className="w-1.5 h-1.5 rounded-full bg-[#B3FFC9] shrink-0 mt-2" />
-                                      <span>{req}</span>
-                                    </div>
-                                  ))}
-                                </div>
-                              </div>
-                            );
-                          })()}
-                        </div>
-                      )}
-                    </div>
-                  </FadeIn>
-                );
-              }))}
-          </div>
-        </section>
-
-        {/* ==================== APPLICATION FORM MODAL ==================== */}
+      {/* While it animates out, the modal keeps the props it last had, so a reset form never flashes */}
+      <AnimatePresence>
         {isApplyModalOpen && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/80 backdrop-blur-md overflow-y-auto">
-            <div
-              className="relative w-full max-w-xl bg-[#0c0c0c] border border-white/10 rounded-[28px] p-6 sm:p-8 shadow-[0_25px_70px_rgba(0,0,0,0.9),0_0_50px_rgba(179,255,201,0.05)] my-auto overflow-hidden text-left"
-              onClick={(e) => e.stopPropagation()}
-            >
-              {/* Subtle green ambient accent line */}
-              <div className="absolute top-0 left-1/4 w-1/2 h-[1px] bg-gradient-to-r from-transparent via-[#B3FFC9] to-transparent pointer-events-none" />
-
-              {/* Close Button */}
-              <button
-                type="button"
-                onClick={handleCloseApplyModal}
-                className="absolute top-5 right-5 w-9 h-9 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 flex items-center justify-center text-white/60 hover:text-white transition-colors cursor-pointer"
-              >
-                <X size={18} />
-              </button>
-
-              {submitAppSuccess ? (
-                /* Success State */
-                <div className="py-8 text-center space-y-5">
-                  <div className="w-16 h-16 rounded-full bg-[#183626] border border-[#B3FFC9]/40 text-[#B3FFC9] flex items-center justify-center mx-auto shadow-[0_0_30px_rgba(179,255,201,0.25)]">
-                    <CheckCircle2 size={32} />
-                  </div>
-                  <div className="space-y-2">
-                    <h3
-                      className="text-2xl font-bold text-white tracking-tight"
-                      style={{ fontFamily: "'Syne', sans-serif" }}
-                    >
-                      Application Submitted!
-                    </h3>
-                    <p className="text-sm text-white/60 max-w-md mx-auto leading-relaxed">
-                      Thank you, <strong className="text-white">{applicantForm.name}</strong>. We have received your application for{" "}
-                      <span className="text-[#B3FFC9] font-medium">{selectedJobForApply?.title}</span>. Our production team will review your portfolio and reach out.
-                    </p>
-                  </div>
-                  <div className="pt-4">
-                    <button
-                      type="button"
-                      onClick={handleCloseApplyModal}
-                      className="px-8 py-3 rounded-full bg-[#B3FFC9] text-black hover:bg-[#9effba] text-xs font-bold uppercase tracking-wider transition-all shadow-[0_0_20px_rgba(179,255,201,0.3)] cursor-pointer"
-                      style={{ fontFamily: "'Syne', sans-serif" }}
-                    >
-                      Done
-                    </button>
-                  </div>
-                </div>
-              ) : (
-                /* Form State */
-                <div className="space-y-6">
-                  <div>
-                    <div className="flex items-center gap-2 mb-2">
-                      <span className="px-3 py-0.5 rounded-full bg-[#183626] border border-[#B3FFC9]/30 text-[#B3FFC9] text-[10px] font-bold uppercase tracking-wider">
-                        {selectedJobForApply?.department || "Careers"}
-                      </span>
-                      <span className="text-xs text-white/40 font-mono">
-                        {selectedJobForApply?.type || "Full-time"}
-                      </span>
-                      {selectedJobForApply?.salary && (
-                        <>
-                          <span className="text-white/20 font-mono">·</span>
-                          <span className="text-xs text-[#B3FFC9] font-mono font-medium">
-                            {formatSalaryInRupees(selectedJobForApply.salary)}
-                          </span>
-                        </>
-                      )}
-                    </div>
-                    <h3
-                      className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight"
-                      style={{ fontFamily: "'Syne', sans-serif" }}
-                    >
-                      Apply for {selectedJobForApply?.title || "Role"}
-                    </h3>
-                    <p className="text-xs sm:text-sm text-white/50 mt-1">
-                      Share your details and showreel. We value hands-on craft and attention to detail.
-                    </p>
-                  </div>
-
-                  {submitAppError && (
-                    <div className="p-3.5 rounded-xl bg-red-500/10 border border-red-500/30 text-red-400 text-xs flex items-center gap-2">
-                      <AlertCircle size={15} className="shrink-0" />
-                      <span>{submitAppError}</span>
-                    </div>
-                  )}
-
-                  <form onSubmit={handleApplySubmit} noValidate className="space-y-4">
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                      {/* Name */}
-                      <div className="space-y-1.5">
-                        <label className="text-[11px] font-bold uppercase tracking-wider text-white/70" style={{ fontFamily: "'Syne', sans-serif" }}>
-                          Full Name <span className="text-red-500 font-bold">*</span>
-                        </label>
-                        <input
-                          type="text"
-                          value={applicantForm.name}
-                          onChange={(e) => {
-                            setApplicantForm({ ...applicantForm, name: e.target.value });
-                            if (fieldErrors.name) setFieldErrors((prev) => ({ ...prev, name: "" }));
-                            if (submitAppError) setSubmitAppError("");
-                          }}
-                          placeholder="e.g. Rahul Sharma"
-                          className={`w-full px-4 py-3 rounded-xl bg-[#141414] text-white text-sm placeholder:text-white/25 focus:outline-none transition-all ${fieldErrors.name
-                            ? "border border-red-500/80 ring-1 ring-red-500/30 bg-red-500/[0.03]"
-                            : "border border-white/10 focus:border-[#B3FFC9]"
-                            }`}
-                        />
-                        {fieldErrors.name && (
-                          <p className="text-[11px] text-red-400 flex items-center gap-1 mt-1 font-mono">
-                            <AlertCircle size={11} className="shrink-0" />
-                            <span>{fieldErrors.name}</span>
-                          </p>
-                        )}
-                      </div>
-
-                      {/* Email */}
-                      <div className="space-y-1.5">
-                        <label className="text-[11px] font-bold uppercase tracking-wider text-white/70" style={{ fontFamily: "'Syne', sans-serif" }}>
-                          Email Address <span className="text-red-500 font-bold">*</span>
-                        </label>
-                        <input
-                          type="email"
-                          value={applicantForm.email}
-                          onChange={(e) => {
-                            setApplicantForm({ ...applicantForm, email: e.target.value });
-                            if (fieldErrors.email) setFieldErrors((prev) => ({ ...prev, email: "" }));
-                            if (submitAppError) setSubmitAppError("");
-                          }}
-                          placeholder="rahul@example.com"
-                          className={`w-full px-4 py-3 rounded-xl bg-[#141414] text-white text-sm placeholder:text-white/25 focus:outline-none transition-all ${fieldErrors.email
-                            ? "border border-red-500/80 ring-1 ring-red-500/30 bg-red-500/[0.03]"
-                            : "border border-white/10 focus:border-[#B3FFC9]"
-                            }`}
-                        />
-                        {fieldErrors.email && (
-                          <p className="text-[11px] text-red-400 flex items-center gap-1 mt-1 font-mono">
-                            <AlertCircle size={11} className="shrink-0" />
-                            <span>{fieldErrors.email}</span>
-                          </p>
-                        )}
-                      </div>
-                    </div>
-
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                      {/* Phone */}
-                      <div className="space-y-1.5">
-                        <label className="text-[11px] font-bold uppercase tracking-wider text-white/70" style={{ fontFamily: "'Syne', sans-serif" }}>
-                          Phone Number <span className="text-red-500 font-bold">*</span>
-                        </label>
-                        <input
-                          type="tel"
-                          value={applicantForm.phone}
-                          onChange={(e) => {
-                            setApplicantForm({ ...applicantForm, phone: e.target.value });
-                            if (fieldErrors.phone) setFieldErrors((prev) => ({ ...prev, phone: "" }));
-                            if (submitAppError) setSubmitAppError("");
-                          }}
-                          placeholder="+91 98765 43210"
-                          className={`w-full px-4 py-3 rounded-xl bg-[#141414] text-white text-sm placeholder:text-white/25 focus:outline-none transition-all ${fieldErrors.phone
-                            ? "border border-red-500/80 ring-1 ring-red-500/30 bg-red-500/[0.03]"
-                            : "border border-white/10 focus:border-[#B3FFC9]"
-                            }`}
-                        />
-                        {fieldErrors.phone && (
-                          <p className="text-[11px] text-red-400 flex items-center gap-1 mt-1 font-mono">
-                            <AlertCircle size={11} className="shrink-0" />
-                            <span>{fieldErrors.phone}</span>
-                          </p>
-                        )}
-                      </div>
-
-                      {/* Experience Level */}
-                      <div className="space-y-1.5">
-                        <label className="text-[11px] font-bold uppercase tracking-wider text-white/70" style={{ fontFamily: "'Syne', sans-serif" }}>
-                          Experience Level <span className="text-red-500 font-bold">*</span>
-                        </label>
-                        <select
-                          value={applicantForm.experience}
-                          onChange={(e) => {
-                            setApplicantForm({ ...applicantForm, experience: e.target.value });
-                            if (fieldErrors.experience) setFieldErrors((prev) => ({ ...prev, experience: "" }));
-                            if (submitAppError) setSubmitAppError("");
-                          }}
-                          className={`w-full px-4 py-3 rounded-xl bg-[#141414] text-white text-sm focus:outline-none transition-all cursor-pointer ${fieldErrors.experience
-                            ? "border border-red-500/80 ring-1 ring-red-500/30 bg-red-500/[0.03]"
-                            : "border border-white/10 focus:border-[#B3FFC9]"
-                            }`}
-                        >
-                          <option value="Fresher / < 1 Year">Fresher / &lt; 1 Year</option>
-                          <option value="1-2 Years">1 - 2 Years</option>
-                          <option value="3-5 Years">3 - 5 Years</option>
-                          <option value="5+ Years">5+ Years</option>
-                        </select>
-                        {fieldErrors.experience && (
-                          <p className="text-[11px] text-red-400 flex items-center gap-1 mt-1 font-mono">
-                            <AlertCircle size={11} className="shrink-0" />
-                            <span>{fieldErrors.experience}</span>
-                          </p>
-                        )}
-                      </div>
-                    </div>
-
-                    {/* Resume / CV Link */}
-                    <div className="space-y-1.5">
-                      <div className="flex items-center justify-between">
-                        <label className="text-[11px] font-bold uppercase tracking-wider text-white/70" style={{ fontFamily: "'Syne', sans-serif" }}>
-                          Resume / CV Link <span className="text-red-500 font-bold">*</span>
-                        </label>
-                        <span className="text-[10px] text-white/40 font-mono">Google Drive, Notion, LinkedIn</span>
-                      </div>
-                      <input
-                        type="url"
-                        value={applicantForm.resumeUrl}
-                        onChange={(e) => {
-                          setApplicantForm({ ...applicantForm, resumeUrl: e.target.value });
-                          if (fieldErrors.resumeUrl) setFieldErrors((prev) => ({ ...prev, resumeUrl: "" }));
-                          if (submitAppError) setSubmitAppError("");
-                        }}
-                        placeholder="https://drive.google.com/... or https://linkedin.com/in/..."
-                        className={`w-full px-4 py-3 rounded-xl bg-[#141414] text-white text-sm placeholder:text-white/25 focus:outline-none transition-all ${fieldErrors.resumeUrl
-                          ? "border border-red-500/80 ring-1 ring-red-500/30 bg-red-500/[0.03]"
-                          : "border border-white/10 focus:border-[#B3FFC9]"
-                          }`}
-                      />
-                      {fieldErrors.resumeUrl && (
-                        <p className="text-[11px] text-red-400 flex items-center gap-1 mt-1 font-mono">
-                          <AlertCircle size={11} className="shrink-0" />
-                          <span>{fieldErrors.resumeUrl}</span>
-                        </p>
-                      )}
-                    </div>
-
-                    {/* Portfolio / Showreel */}
-                    <div className="space-y-1.5">
-                      <div className="flex items-center justify-between">
-                        <label className="text-[11px] font-bold uppercase tracking-wider text-white/70" style={{ fontFamily: "'Syne', sans-serif" }}>
-                          Portfolio / Showreel URL <span className="text-red-500 font-bold">*</span>
-                        </label>
-                        <span className="text-[10px] text-white/40 font-mono">YouTube, Vimeo, Behance, Drive</span>
-                      </div>
-                      <input
-                        type="url"
-                        required
-                        value={applicantForm.portfolioUrl}
-                        onChange={(e) => {
-                          setApplicantForm({ ...applicantForm, portfolioUrl: e.target.value });
-                          if (fieldErrors.portfolioUrl) setFieldErrors((prev) => ({ ...prev, portfolioUrl: "" }));
-                          if (submitAppError) setSubmitAppError("");
-                        }}
-                        placeholder="https://vimeo.com/... or https://behance.net/..."
-                        className={`w-full px-4 py-3 rounded-xl bg-[#141414] text-white text-sm placeholder:text-white/25 focus:outline-none transition-all ${fieldErrors.portfolioUrl
-                          ? "border border-red-500/80 ring-1 ring-red-500/30 bg-red-500/[0.03]"
-                          : "border border-white/10 focus:border-[#B3FFC9]"
-                          }`}
-                      />
-                      {fieldErrors.portfolioUrl && (
-                        <p className="text-[11px] text-red-400 flex items-center gap-1 mt-1 font-mono">
-                          <AlertCircle size={11} className="shrink-0" />
-                          <span>{fieldErrors.portfolioUrl}</span>
-                        </p>
-                      )}
-                    </div>
-
-                    {/* Note / Pitch */}
-                    <div className="space-y-1.5">
-                      <div className="flex items-center justify-between">
-                        <label className="text-[11px] font-bold uppercase tracking-wider text-white/70 flex items-center gap-1.5" style={{ fontFamily: "'Syne', sans-serif" }}>
-                          <span>Why Littroi? / Cover Note</span>
-                          <span className="text-white/40 text-[10px] font-normal font-mono">(Optional)</span>
-                        </label>
-                      </div>
-                      <textarea
-                        rows={3}
-                        value={applicantForm.coverLetter}
-                        onChange={(e) => {
-                          setApplicantForm({ ...applicantForm, coverLetter: e.target.value });
-                          if (fieldErrors.coverLetter) setFieldErrors((prev) => ({ ...prev, coverLetter: "" }));
-                          if (submitAppError) setSubmitAppError("");
-                        }}
-                        placeholder="Tell us about the edits or projects you're most proud of, your favorite tools, or why you want to work with us..."
-                        className={`w-full px-4 py-3 rounded-xl bg-[#141414] text-white text-sm placeholder:text-white/25 focus:outline-none transition-all resize-none ${fieldErrors.coverLetter
-                          ? "border border-red-500/80 ring-1 ring-red-500/30 bg-red-500/[0.03]"
-                          : "border border-white/10 focus:border-[#B3FFC9]"
-                          }`}
-                      />
-                      {fieldErrors.coverLetter && (
-                        <p className="text-[11px] text-red-400 flex items-center gap-1 mt-1 font-mono">
-                          <AlertCircle size={11} className="shrink-0" />
-                          <span>{fieldErrors.coverLetter}</span>
-                        </p>
-                      )}
-                    </div>
-
-                    <div className="pt-2 flex items-center justify-end gap-3">
-                      <button
-                        type="button"
-                        onClick={handleCloseApplyModal}
-                        className="px-5 py-3 rounded-xl bg-white/5 hover:bg-white/10 text-white/70 hover:text-white text-xs font-semibold transition-colors cursor-pointer"
-                      >
-                        Cancel
-                      </button>
-                      <button
-                        type="submit"
-                        disabled={isSubmittingApp}
-                        className="px-7 py-3 rounded-xl bg-[#B3FFC9] hover:bg-[#9effba] text-black text-xs font-bold uppercase tracking-wider transition-all shadow-[0_0_20px_rgba(179,255,201,0.25)] flex items-center gap-2 cursor-pointer disabled:opacity-50"
-                        style={{ fontFamily: "'Syne', sans-serif" }}
-                      >
-                        {isSubmittingApp ? (
-                          <>
-                            <div className="w-3.5 h-3.5 border-2 border-black border-t-transparent rounded-full animate-spin" />
-                            <span>Submitting...</span>
-                          </>
-                        ) : (
-                          <>
-                            <span>Submit Application</span>
-                            <Send size={13} />
-                          </>
-                        )}
-                      </button>
-                    </div>
-                  </form>
-                </div>
-              )}
-            </div>
-          </div>
+          <ApplyModal
+            key="apply"
+            job={selectedJobForApply}
+            form={applicantForm}
+            fieldErrors={fieldErrors}
+            submitError={submitAppError}
+            isSubmitting={isSubmittingApp}
+            isSuccess={submitAppSuccess}
+            onFieldChange={handleFieldChange}
+            onSubmit={handleApplySubmit}
+            onClose={handleCloseApplyModal}
+          />
         )}
+      </AnimatePresence>
 
+      <div aria-hidden="true" className="home-teal-bg" />
+      <PondRipple />
+
+      <div className="home-editorial relative text-white min-h-screen select-none overflow-x-clip">
+        {/* ============================== HERO ============================== */}
+        <section className={`${CONTAINER} pt-36 sm:pt-44 pb-12 sm:pb-16`}>
+          <div className="mb-7 sm:mb-9">
+            <Eyebrow delay={0.05}>Careers</Eyebrow>
+          </div>
+
+          <div className="flex flex-col xl:flex-row xl:items-end justify-between gap-8 sm:gap-12 pb-10 sm:pb-12 border-b border-white/10">
+            <motion.h1
+              initial="hidden"
+              animate="show"
+              className="m-0 text-white uppercase xl:shrink-0 xl:whitespace-nowrap"
+              style={{
+                fontFamily: HEADING_FONT,
+                fontSize: "clamp(44px, 6.4vw, 100px)",
+                fontWeight: 500,
+                lineHeight: 0.95,
+                letterSpacing: "-0.03em",
+              }}
+            >
+              <RevealLine delay={0.15}>Join the team</RevealLine>
+              <RevealLine delay={0.27}>
+                <span className="accent-italic">behind the cut.</span>
+              </RevealLine>
+            </motion.h1>
+
+            <motion.div
+              initial={{ opacity: 0, y: 24 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.9, delay: 0.4, ease: EASE }}
+              className="max-w-[560px] xl:max-w-[440px] flex flex-col items-start gap-6"
+            >
+              <p className="m-0 font-poppins font-light text-white/70 text-[15px] sm:text-[17px] leading-[1.7] text-pretty">
+                From editing to sales to ops, we’re hiring people who take their craft seriously — no matter the role. Based in
+                Bareilly, working with brands who refuse to be average. If you own your work, there’s a seat for you here.
+              </p>
+             
+            </motion.div>
+          </div>
+        </section>
+
+        {/* ============================== OPEN ROLES ============================== */}
+        <section id="openings" className={`${CONTAINER} scroll-mt-28 pb-28 sm:pb-40`}>
+          <div className="flex flex-wrap items-end justify-between gap-4 mb-8 sm:mb-12">
+            <motion.h2
+              initial="hidden"
+              whileInView="show"
+              viewport={{ once: true, margin: "-60px" }}
+              className="m-0 text-white uppercase"
+              style={{ fontFamily: HEADING_FONT, fontWeight: 500, fontSize: "clamp(30px, 4vw, 60px)", lineHeight: 1, letterSpacing: "-0.03em" }}
+            >
+              <RevealLine>
+                Current <span className="accent-italic">openings</span>
+              </RevealLine>
+            </motion.h2>
+            <motion.p
+              initial={{ opacity: 0, y: 12 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.8, delay: 0.2, ease: EASE }}
+              className="m-0 font-poppins font-light text-[13px] sm:text-sm text-white/55"
+            >
+              Roles updated weekly — apply directly with your reel or portfolio
+            </motion.p>
+          </div>
+
+          <div className="flex flex-col gap-4 sm:gap-5">
+            {isLoading
+              ? [0, 1, 2, 3].map((idx) => <JobCardSkeleton key={idx} />)
+              : jobList.map((job, idx) => {
+                  const jobId = getJobId(job, idx);
+                  return (
+                    <JobCard
+                      key={jobId}
+                      job={job}
+                      jobId={jobId}
+                      index={idx}
+                      isExpanded={expandedJob === jobId}
+                      onToggle={() => toggleJob(jobId)}
+                      onApply={() => handleOpenApplyModal(job)}
+                    />
+                  );
+                })}
+          </div>
+        </section>
       </div>
-    </>
+    </MotionConfig>
   );
 }

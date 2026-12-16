@@ -1,6 +1,8 @@
 import React, { useEffect, useRef } from "react";
+import { Link } from "react-router-dom";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { SITE_CONFIG } from "../../utils/constants";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -43,13 +45,16 @@ export function CtaMarqueeSection({
           .split("")
           .map((ch) =>
             ch === " "
-              ? `<span class="inline-block w-14 h-4 flex-shrink-0"> </span>`
-              : `<span class="letter inline-block will-change-transform" style="display:inline-block; transform-origin:center center;">${ch}</span>`
+              ? `<span class="inline-block w-14 h-4 flex-shrink-0" style="font-family: inherit;"> </span>`
+              : `<span class="letter inline-block will-change-transform" style="display:inline-block; transform-origin:center center; font-family: inherit;">${ch}</span>`
           )
           .join("");
 
         const letters = el.querySelectorAll(".letter");
         const getScrollDist = () => Math.max(0, el.scrollWidth - window.innerWidth);
+        // How long the section stays pinned. The sentence is ~10,000px wide on desktop, so pinning
+        // for its full width meant ~12 screens of scrolling; cap it so the text pans faster instead.
+        const getPinLength = () => Math.min(getScrollDist(), window.innerHeight * 3.5);
 
         panTween = gsap.to(el, {
           x: () => -getScrollDist(),
@@ -59,7 +64,7 @@ export function CtaMarqueeSection({
             pin,
             scrub: 0.5,
             start: "top top",
-            end: () => `+=${getScrollDist()}`,
+            end: () => `+=${getPinLength()}`,
             invalidateOnRefresh: true,
             anticipatePin: 1,
           },
@@ -114,21 +119,44 @@ export function CtaMarqueeSection({
 
   return (
     <section
-      ref={sectionRef}
+      ref={sectionRef} 
       id="brand-marquee"
-      className="relative overflow-hidden w-full bg-black text-white"
+      className="relative overflow-hidden w-full text-white border-t border-white/10"
     >
       <div
         ref={pinRef}
-        className="relative flex h-screen w-full items-center overflow-hidden select-none"
+        className="relative flex h-screen w-full flex-col justify-center overflow-hidden select-none"
       >
         <p
-          ref={textRef}
-          className="flex w-max whitespace-nowrap px-[101vw] text-[25vw] leading-[0.9] tracking-tighter will-change-transform lg:text-[16vw] font-extrabold"
-          style={{ fontFamily: "'Syne', sans-serif", margin: 0 }}
-        >
-          {text}
-        </p>
+  ref={textRef}
+  className="relative flex w-max whitespace-nowrap px-[101vw] text-[25vw] leading-[0.9] tracking-tighter will-change-transform lg:text-[16vw] font-extrabold"
+  style={{
+    fontFamily: "'Syne', 'Benzin', sans-serif",
+    fontWeight: 800,
+    margin: 0,
+    color: "#FFFFFF",
+  }}
+>
+  {text}
+</p>
+
+        {/* Actionable Closing Conversion Bar */}
+        <div className="absolute bottom-10 sm:bottom-14 inset-x-0 z-20 flex flex-wrap items-center justify-center gap-3.5 px-6">
+          <a
+            href={SITE_CONFIG.calendlyUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="px-7 py-3.5 rounded-full bg-white text-[#000A0A] font-poppins text-[11.5px] font-semibold tracking-[0.18em] uppercase hover:bg-white/85 transition-all shadow-[0_12px_30px_-8px_rgba(0,0,0,0.45)]"
+          >
+            BOOK A STRATEGY CALL →
+          </a>
+          <Link
+            to="/contact-us"
+            className="px-7 py-3.5 rounded-full border border-white/20 bg-white/[0.04] backdrop-blur-sm text-white font-poppins text-[11.5px] font-medium tracking-[0.18em] uppercase hover:border-white/70 hover:bg-white/10 transition-colors"
+          >
+            START A PROJECT
+          </Link>
+        </div>
       </div>
     </section>
   );

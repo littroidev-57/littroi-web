@@ -78,7 +78,7 @@ export function ShortFormSection() {
 
   return (
     <section
-      className="elementor-element elementor-element-f320fa3 e-con-full e-flex wpr-particle-no wpr-jarallax-no wpr-parallax-no wpr-sticky-section-no wpr-column-slider-no wpr-equal-height-no e-con e-parent e-lazyloaded bg-black relative py-16 sm:py-24 overflow-hidden select-none"
+      className="elementor-element elementor-element-f320fa3 e-con-full e-flex wpr-particle-no wpr-jarallax-no wpr-parallax-no wpr-sticky-section-no wpr-column-slider-no wpr-equal-height-no e-con e-parent e-lazyloaded bg-[#080808] relative py-16 sm:py-24 overflow-hidden select-none"
       data-id="f320fa3"
       data-element_type="container"
       data-e-type="container"
@@ -110,16 +110,16 @@ export function ShortFormSection() {
             data-widget_type="heading.default"
           >
             <h2
-              className="elementor-heading-title elementor-size-default m-0 text-white 4xl:text-6xl"
+              className="elementor-heading-title elementor-size-default m-0 text-[#F5F1E8] uppercase 4xl:text-7xl"
               style={{
-                fontFamily: "'Syne', sans-serif",
-                fontSize: "clamp(30px, 3.8vw, 46px)",
-                fontWeight: 800,
-                lineHeight: 1.1,
+                fontFamily: "'Cormorant Garamond', Georgia, serif",
+                fontSize: "clamp(38px, 4.8vw, 62px)",
+                fontWeight: 500,
+                lineHeight: 1.05,
                 letterSpacing: "-0.01em",
               }}
             >
-              Short Form <span style={{ color: "#B3FFC9" }}>Content</span>
+              Short Form <span style={{ color: "#C7A878" }}>Content</span>
             </h2>
           </motion.div>
 
@@ -133,12 +133,12 @@ export function ShortFormSection() {
               <p
                 className="m-0 lg:text-left 4xl:text-[17px]"
                 style={{
-                  fontFamily: "'benzine', sans-serif",
-                  fontSize: "clamp(12.5px, 1.05vw, 14px)",
-                  fontWeight: 200,
-                  lineHeight: 1.65,
-                  color: "rgba(255, 255, 255, 0.58)",
-                  letterSpacing: "0.015em",
+                  fontFamily: "'DM Sans', sans-serif",
+                  fontSize: "clamp(13.5px, 1.05vw, 15px)",
+                  fontWeight: 300,
+                  lineHeight: 1.7,
+                  color: "#A5A5A5",
+                  letterSpacing: "0.01em",
                 }}
               >
                 Binge-worthy vertical videos designed for Reels, Shorts, and TikTok.<br className="hidden md:inline" />
@@ -150,11 +150,11 @@ export function ShortFormSection() {
       </div>
 
       {/* Reels Container Wrapper with Navigation (elementor-element-dac7a3e) */}
-      <div className="littroi-reels-container-wrapper relative w-full bg-black overflow-hidden">
+      <div className="littroi-reels-container-wrapper relative w-full bg-[#080808] overflow-hidden">
         {/* Navigation Left Arrow */}
         <button
           onClick={() => scrollReels(-1)}
-          className="littroi-scroll-arrow littroi-arrow-left absolute top-1/2 -translate-y-1/2 left-4 sm:left-8 4xl:left-14 w-[50px] h-[50px] 4xl:w-[68px] 4xl:h-[68px] rounded-full bg-[#111111]/85 border border-white/15 text-white flex items-center justify-center cursor-pointer z-40 transition-all duration-300 hover:bg-[#6ecf97] hover:text-black hover:border-[#6ecf97] hover:shadow-[0_0_20px_rgba(110,207,151,0.6)] text-xl 4xl:text-2xl hidden md:flex shadow-2xl active:scale-95"
+          className="littroi-scroll-arrow littroi-arrow-left absolute top-1/2 -translate-y-1/2 left-4 sm:left-8 4xl:left-14 w-[50px] h-[50px] 4xl:w-[68px] 4xl:h-[68px] rounded-full bg-[#141414]/90 border border-[#B6A58C]/25 text-[#F5F1E8] flex items-center justify-center cursor-pointer z-40 transition-all duration-300 hover:bg-[#C7A878] hover:text-[#080808] hover:border-[#C7A878] hover:shadow-[0_0_20px_rgba(199,168,120,0.5)] text-xl 4xl:text-2xl hidden md:flex shadow-2xl active:scale-95"
           aria-label="Previous Short Form Content"
           title="Previous Short Form Content"
         >
@@ -164,7 +164,7 @@ export function ShortFormSection() {
         {/* Navigation Right Arrow */}
         <button
           onClick={() => scrollReels(1)}
-          className="littroi-scroll-arrow littroi-arrow-right absolute top-1/2 -translate-y-1/2 right-4 sm:right-8 4xl:right-14 w-[50px] h-[50px] 4xl:w-[68px] 4xl:h-[68px] rounded-full bg-[#111111]/85 border border-white/15 text-white flex items-center justify-center cursor-pointer z-40 transition-all duration-300 hover:bg-[#6ecf97] hover:text-black hover:border-[#6ecf97] hover:shadow-[0_0_20px_rgba(110,207,151,0.6)] text-xl 4xl:text-2xl hidden md:flex shadow-2xl active:scale-95"
+          className="littroi-scroll-arrow littroi-arrow-right absolute top-1/2 -translate-y-1/2 right-4 sm:right-8 4xl:right-14 w-[50px] h-[50px] 4xl:w-[68px] 4xl:h-[68px] rounded-full bg-[#141414]/90 border border-[#B6A58C]/25 text-[#F5F1E8] flex items-center justify-center cursor-pointer z-40 transition-all duration-300 hover:bg-[#C7A878] hover:text-[#080808] hover:border-[#C7A878] hover:shadow-[0_0_20px_rgba(199,168,120,0.5)] text-xl 4xl:text-2xl hidden md:flex shadow-2xl active:scale-95"
           aria-label="Next Short Form Content"
           title="Next Short Form Content"
         >
@@ -175,7 +175,7 @@ export function ShortFormSection() {
         <div
           ref={stageRef}
           id="littroiReelsStage"
-          className="littroi-reels-stage flex items-center justify-start gap-5 4xl:gap-8 relative bg-black py-[60px] 4xl:py-[90px] px-6 sm:px-14 4xl:px-24 overflow-x-auto flex-nowrap scroll-smooth no-scrollbar z-[1]"
+          className="littroi-reels-stage flex items-center justify-start gap-5 4xl:gap-8 relative bg-[#080808] py-[60px] 4xl:py-[90px] px-6 sm:px-14 4xl:px-24 overflow-x-auto flex-nowrap scroll-smooth no-scrollbar z-[1]"
           style={{
             scrollbarWidth: "none",
             msOverflowStyle: "none",
@@ -206,7 +206,7 @@ export function ShortFormSection() {
                       setLoadingVideo(true);
                     }
                   }}
-                  className={`littroi-reel flex-shrink-0 w-[220px] 3xl:w-[270px] 4xl:w-[320px] aspect-[9/16] rounded-[22px] border border-white/12 bg-[#111111] overflow-hidden cursor-pointer relative transition-all duration-300 group hover:border-[#6ecf97] hover:shadow-[0_0_60px_rgba(110,207,151,0.3)] ${isPlaying ? "" : "hover:scale-[1.05] hover:z-20"}`}
+                  className={`littroi-reel flex-shrink-0 w-[220px] 3xl:w-[270px] 4xl:w-[320px] aspect-[9/16] rounded-[22px] border border-[#B6A58C]/20 bg-[#141414] overflow-hidden cursor-pointer relative transition-all duration-300 group hover:border-[#C7A878] hover:shadow-[0_0_60px_rgba(199,168,120,0.28)] ${isPlaying ? "" : "hover:scale-[1.05] hover:z-20"}`}
                 >
                   {isPlaying ? (
                     <CarouselVideoPlayer
@@ -244,7 +244,7 @@ export function ShortFormSection() {
                       <div className="absolute inset-0 bg-gradient-to-b from-black/10 via-black/15 to-black/60 pointer-events-none z-[1]" />
 
                       {/* Play Button Indicator */}
-                      <div className="littroi-play-btn absolute bottom-5 right-6 w-[45px] h-[45px] rounded-full border border-[#6ecf97]/50 bg-black/40 backdrop-blur-[5px] text-[#6ecf97] flex items-center justify-center text-sm transition-all duration-300 z-[2] group-hover:bg-[#6ecf97] group-hover:text-black group-hover:scale-110 group-hover:border-[#6ecf97] group-hover:shadow-[0_0_20px_rgba(110,207,151,0.6)]">
+                      <div className="littroi-play-btn absolute bottom-5 right-6 w-[45px] h-[45px] rounded-full border border-[#C7A878]/55 bg-[#080808]/55 backdrop-blur-[5px] text-[#C7A878] flex items-center justify-center text-sm transition-all duration-300 z-[2] group-hover:bg-[#C7A878] group-hover:text-[#080808] group-hover:scale-110 group-hover:border-[#C7A878] group-hover:shadow-[0_0_20px_rgba(199,168,120,0.55)]">
                         ▶
                       </div>
                     </div>

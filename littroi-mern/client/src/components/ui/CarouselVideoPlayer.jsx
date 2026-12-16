@@ -222,7 +222,7 @@ export function CarouselVideoPlayer({
       {loadingVideo && (
         <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-black/85 gap-3 pointer-events-none">
           <div className="video-loading-spinner" />
-          <span className="text-xs text-[#B3FFC9] font-medium tracking-wide">
+          <span className="carousel-loading-label text-xs text-[#B3FFC9] font-medium tracking-wide">
             {loadingLabel}
           </span>
         </div>
@@ -248,7 +248,7 @@ export function CarouselVideoPlayer({
           pauseVideo();
           if (onClose) onClose();
         }}
-        className="absolute top-3 right-3 z-30 w-8 h-8 rounded-full bg-black/80 border border-white/20 text-white flex items-center justify-center text-xs hover:bg-[#B3FFC9] hover:text-black hover:border-[#B3FFC9] transition-all shadow-xl cursor-pointer"
+        className="carousel-close-btn absolute top-3 right-3 z-30 w-8 h-8 rounded-full bg-black/80 border border-white/20 text-white flex items-center justify-center text-xs hover:bg-[#B3FFC9] hover:text-black hover:border-[#B3FFC9] transition-all shadow-xl cursor-pointer"
         title="Close video"
         aria-label="Close video"
       >

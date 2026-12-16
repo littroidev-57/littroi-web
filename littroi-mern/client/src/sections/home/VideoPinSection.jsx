@@ -165,15 +165,15 @@ export function VideoPinSection() {
   return (
     <section
       id="showreel"
-      className="relative w-full bg-black overflow-hidden select-none"
+      className="relative w-full bg-[#080808] overflow-hidden select-none"
     >
       {/* ── DESKTOP: GSAP Scroll-Pinned Fullscreen-to-Dock Video with Rich Editorial Content ── */}
       <div
         id="video-pin-section"
         ref={sectionRef}
-        className="hidden md:block relative w-full h-screen bg-black overflow-hidden"
+        className="hidden md:block relative w-full h-screen bg-[#080808] overflow-hidden"
         style={{
-          fontFamily: "'Syne', sans-serif",
+          fontFamily: "'DM Sans', sans-serif",
         }}
       >
         {/* Fullscreen Video Wrapper that docks seamlessly via GPU transforms */}
@@ -217,8 +217,8 @@ export function VideoPinSection() {
             toggleSound();
           }}
           className={`absolute bottom-6 right-6 z-30 flex items-center gap-2.5 px-4 py-2 rounded-full text-xs font-medium tracking-wide backdrop-blur-md border transition-all duration-300 shadow-2xl cursor-pointer ${isMuted
-            ? "bg-black/70 text-white/90 border-white/20 hover:border-[#B3FFC9] hover:text-[#B3FFC9] hover:bg-black/90"
-            : "bg-[#B3FFC9] text-black border-[#B3FFC9] font-semibold hover:bg-[#9effba]"
+            ? "bg-[#080808]/75 text-[#F5F1E8]/90 border-[#B6A58C]/25 hover:border-[#C7A878] hover:text-[#C7A878] hover:bg-[#080808]/95"
+            : "bg-[#C7A878] text-[#080808] border-[#C7A878] font-semibold hover:bg-[#D4B88B]"
             }`}
         >
           <span className="relative flex h-2 w-2">
@@ -243,7 +243,10 @@ export function VideoPinSection() {
           style={{ opacity: 0 }}
         >
           {/* Top Eyebrow Tag */}
-          <div className="w-fit rounded-full text-xs sm:text-sm 3xl:text-base 4xl:text-lg font-semibold text-[#B3FFC9] tracking-wider uppercase mb-6 lg:mb-8 4xl:mb-12">
+          <div
+            className="w-fit rounded-full text-xs sm:text-sm 3xl:text-base 4xl:text-lg font-medium text-[#C7A878] tracking-[0.2em] uppercase mb-6 lg:mb-8 4xl:mb-12"
+            style={{ fontFamily: "'DM Sans', sans-serif" }}
+          >
             [ ! ] Be the brand they never stop talking about
           </div>
 
@@ -256,10 +259,11 @@ export function VideoPinSection() {
             />
 
             <h2
-              className="text-2xl md:text-3xl lg:text-[2.6rem] xl:text-[3.1rem] 3xl:text-[3.6rem] 4xl:text-[4.2rem] text-white font-bold leading-[1.18] tracking-[-0.02em] m-0"
-              style={{ fontFamily: "'Syne', sans-serif" }}
+              className="text-3xl md:text-4xl lg:text-[3.1rem] xl:text-[3.6rem] 3xl:text-[4.2rem] 4xl:text-[4.8rem] text-[#F5F1E8] font-light leading-[1.12] tracking-[-0.015em] m-0"
+              style={{ fontFamily: "'Cormorant Garamond', Georgia, serif" }}
             >
-              Smart strategy backed by precise execution, because ideas alone are never enough. Get seen. Get trusted. Get chosen.
+              Smart strategy backed by precise execution, because ideas alone are never enough.{" "}
+              <span style={{ color: "#C7A878" }}>Get seen. Get trusted. Get chosen.</span>
             </h2>
             <div className="clear-both" />
           </div>
@@ -267,8 +271,8 @@ export function VideoPinSection() {
       </div>
 
       {/* ── MOBILE (<=768px): Inline Video & Matching Rich Content Layout ── */}
-      <div className="block md:hidden w-full px-5 py-12 space-y-8">
-        <div className="relative w-full aspect-video rounded-2xl overflow-hidden border border-white/10 shadow-2xl bg-black">
+      <div className="block md:hidden w-full px-5 py-12 space-y-8 bg-[#080808]">
+        <div className="relative w-full aspect-video rounded-2xl overflow-hidden border border-[#B6A58C]/15 shadow-2xl bg-[#080808]">
           <video
             ref={mobileVidRef}
             src={showreelVideo}
@@ -280,15 +284,19 @@ export function VideoPinSection() {
         </div>
 
         <div className="space-y-6">
-          <div className="text-xs font-semibold text-[#B3FFC9] tracking-wider uppercase">
+          <div
+            className="text-xs font-medium text-[#C7A878] tracking-[0.18em] uppercase"
+            style={{ fontFamily: "'DM Sans', sans-serif" }}
+          >
             [ ! ] Be the brand they never stop talking about
           </div>
 
           <h2
-            className="text-xl sm:text-2xl font-bold text-white leading-snug tracking-tight m-0"
-            style={{ fontFamily: "'Syne', sans-serif" }}
+            className="text-2xl sm:text-3xl font-light text-[#F5F1E8] leading-snug tracking-tight m-0"
+            style={{ fontFamily: "'Cormorant Garamond', Georgia, serif" }}
           >
-            Smart strategy backed by precise execution, because ideas alone are never enough. Get seen. Get trusted. Get chosen.
+            Smart strategy backed by precise execution, because ideas alone are never enough.{" "}
+            <span style={{ color: "#C7A878" }}>Get seen. Get trusted. Get chosen.</span>
           </h2>
 
           <div className="bg-white/15 h-[1px] w-full" />

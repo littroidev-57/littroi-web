@@ -28,7 +28,7 @@ import {
   jobApplicationsAPI,
   cookieUtils
 } from "../services/api";
-import litroiLogo from "../assets/littroi-logo.png";
+import litroiLogo from "../assets/littroi-wordmark-sm.png";
 
 // Eagerly loaded primary dashboard tab
 import { DashboardTab } from "../components/admin/tabs/DashboardTab";
@@ -395,16 +395,17 @@ export function Admin() {
           {/* Top Logo & Studio Tag */}
           <div className="p-6 border-b border-white/10 space-y-4">
             <div className="flex items-center justify-between">
-              <Link to="/" className="flex items-center gap-3 group">
-                <img src={litroiLogo} alt="Littroi" className="h-10 w-auto object-contain transition-transform group-hover:scale-105" />
-                <div>
-                  <h2 className="text-base font-bold text-white tracking-wide leading-tight" style={{ fontFamily: "'Syne', sans-serif" }}>
-                    LITTROI
-                  </h2>
-                  <span className="text-[10px] text-[#B3FFC9] font-mono tracking-wider uppercase font-semibold">
-                    Admin Studio
-                  </span>
-                </div>
+              <Link to="/" className="flex flex-col items-start gap-2 group">
+                <img
+                  src={litroiLogo}
+                  alt="Littroi"
+                  width={640}
+                  height={108}
+                  className="h-6 w-auto object-contain transition-opacity group-hover:opacity-80"
+                />
+                <span className="text-[10px] text-[#B3FFC9] font-mono tracking-wider uppercase font-semibold">
+                  Admin Studio
+                </span>
               </Link>
               <button onClick={() => setSidebarOpen(false)} className="md:hidden p-1.5 text-white/60 hover:text-white">
                 <X size={18} />

@@ -151,6 +151,13 @@ export function autoFormatTextToHtml(input) {
       continue;
     }
 
+    // Horizontal rule ("---", "***" or "___" on its own line)
+    if (/^(-{3,}|\*{3,}|_{3,})$/.test(line)) {
+      blocks.push("<hr />");
+      i++;
+      continue;
+    }
+
     // 1. Workflow Chain
     if (line.startsWith("__WORKFLOW_CHAIN__:")) {
       try {

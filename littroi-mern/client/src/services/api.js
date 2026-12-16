@@ -3,6 +3,7 @@ import { caseStudies as fallbackCaseStudies } from "../data/caseStudies";
 import { blogPosts as fallbackBlogs } from "../data/blogPosts";
 import { jobs as fallbackJobs } from "../data/jobs";
 import { services as fallbackServices } from "../data/services";
+import { fallbackProjects, fallbackTestimonials } from "../data/projects";
 
 // LocalStorage SWR Caching helper with instantaneous retrieval
 export const swrCache = {
@@ -599,7 +600,13 @@ export const projectsAPI = {
       const cached = swrCache.get(cacheKey);
       if (Array.isArray(cached) && cached.length > 0) return cached;
     }
-    return [];
+    if (isCategoryStr) {
+      return fallbackProjects.filter((p) => p.category === categoryOrParams);
+    }
+    if (typeof categoryOrParams === "object" && categoryOrParams !== null && categoryOrParams.category) {
+      return fallbackProjects.filter((p) => p.category === categoryOrParams.category);
+    }
+    return fallbackProjects;
   },
 
   getPaginated: async (category = "", page = 1, limit = 6) => {
@@ -620,7 +627,16 @@ export const projectsAPI = {
     } catch (err) {
       console.warn("Paginated projects fetch error:", err);
     }
-    return { data: [], total: 0, totalPages: 1, currentPage: page };
+    const filtered = category && category !== "all"
+      ? fallbackProjects.filter((p) => p.category === category)
+      : fallbackProjects;
+    const start = (page - 1) * limit;
+    return {
+      data: filtered.slice(start, start + limit),
+      total: filtered.length,
+      totalPages: Math.max(1, Math.ceil(filtered.length / limit)),
+      currentPage: page
+    };
   },
 
   create: async (item) => {
@@ -683,10 +699,10 @@ export const testimonialsAPI = {
       if (data.success && Array.isArray(data.data)) {
         return data.data;
       }
-      return [];
+      return fallbackTestimonials;
     } catch (err) {
       console.warn("Failed to fetch testimonials from MongoDB:", err.message);
-      return [];
+      return fallbackTestimonials;
     }
   },
 

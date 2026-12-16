@@ -6,7 +6,7 @@ export function SEO({
   title,
   description = SITE_CONFIG.positioning,
   canonical,
-  ogImage = "https://www.littroi.com/android-chrome-512x512.png",
+  ogImage = "https://www.littroi.com/og-image.png",
   ogType = "website",
   noindex = false,
 }) {
