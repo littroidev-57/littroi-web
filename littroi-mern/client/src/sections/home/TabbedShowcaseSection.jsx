@@ -51,6 +51,57 @@ const SHOWCASE_TABS = [
   },
 ];
 
+function ShowcaseLockup({ meta, className = "" }) {
+  return (
+    <div className={`flex flex-col items-center text-center ${className}`}>
+      <h2
+        className="m-0 uppercase text-white max-w-[820px]"
+        style={{
+          fontFamily: "'Syne', 'Benzin', sans-serif",
+          fontSize: "clamp(32px, 4.2vw, 58px)",
+          fontWeight: 500,
+          lineHeight: 1.0,
+          letterSpacing: "-0.015em",
+        }}
+      >
+        {meta.headingFirst}{" "}
+        <span className="accent-italic">
+          {meta.headingSecond}
+        </span>
+      </h2>
+
+      <p
+        className="mt-4 mb-7 max-w-[490px] text-white/70"
+        style={{
+          fontFamily: "'Poppins', sans-serif",
+          fontSize: "clamp(13.5px, 1.1vw, 16px)",
+          fontWeight: 300,
+          lineHeight: 1.65,
+        }}
+      >
+        {meta.desc}
+      </p>
+
+      <div className="flex flex-wrap items-center justify-center gap-3 pointer-events-auto">
+        <a
+          href={SITE_CONFIG.calendlyUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="px-7 py-3.5 rounded-full bg-white text-[#000A0A] font-poppins text-[11.5px] font-semibold tracking-[0.16em] uppercase hover:bg-white/85 transition-all shadow-[0_12px_30px_-8px_rgba(0,0,0,0.45)]"
+        >
+          BOOK A STRATEGY CALL →
+        </a>
+        <Link
+          to="/case-studies"
+          className="px-6 py-3.5 rounded-full border border-white/20 bg-white/[0.04] backdrop-blur-sm text-white font-poppins text-[11.5px] font-medium tracking-[0.16em] uppercase hover:border-white/70 hover:bg-white/10 transition-colors"
+        >
+          CASE STUDIES
+        </Link>
+      </div>
+    </div>
+  );
+}
+
 const TOTAL_SLOTS = 16;
 const ANGLE_STEP = 360 / TOTAL_SLOTS; // 22.5deg matching Halo Lab radial wheel
 
@@ -114,9 +165,11 @@ export function TabbedShowcaseSection() {
     [activeTab]
   );
 
-  // Fill all 16 radial slots smoothly by repeating category items around the ring
-  const wheelItems = useMemo(() => {
-    const base = allItems
+  const isPortrait = activeTab === "short-form" || activeTab === "podcast-clips";
+
+  // Actual sorted items for the active tab (never padded with duplicates when < 4)
+  const baseItems = useMemo(() => {
+    return allItems
       .filter((p) => p.isActive !== false && p.category === activeTab)
       .sort((a, b) => {
         const orderA = typeof a.order === "number" ? a.order : 999;
@@ -136,20 +189,26 @@ export function TabbedShowcaseSection() {
         };
       })
       .filter((item) => Boolean(item.id));
+  }, [allItems, activeTab, currentMeta.label]);
 
-    if (base.length === 0) return [];
+  const isCompact = !loading && baseItems.length > 0 && baseItems.length < 4;
+
+  // Fill all 16 radial slots when there are 4+ videos; for <4 videos we render a clean compact row instead
+  const wheelItems = useMemo(() => {
+    if (baseItems.length < 4) return [];
     const filled = [];
     for (let i = 0; i < TOTAL_SLOTS; i++) {
-      filled.push({ ...base[i % base.length], slotIndex: i });
+      filled.push({ ...baseItems[i % baseItems.length], slotIndex: i });
     }
     return filled;
-  }, [allItems, activeTab, currentMeta.label]);
+  }, [baseItems]);
 
   // Combined ScrollTrigger Scrub + Gentle Idle Drift + Drag Momentum rAF loop
   useEffect(() => {
+    if (isCompact) return undefined;
     const section = sectionRef.current;
     const wheel = wheelRef.current;
-    if (!section || !wheel) return;
+    if (!section || !wheel) return undefined;
 
     let inView = false;
     let rafId = null;
@@ -220,7 +279,7 @@ export function TabbedShowcaseSection() {
       observer.disconnect();
       ctx.revert();
     };
-  }, []);
+  }, [isCompact]);
 
   // Pointer drag around orbit center
   const getPointerAngle = (clientX, clientY) => {
@@ -233,7 +292,7 @@ export function TabbedShowcaseSection() {
   };
 
   const handlePointerDown = (e) => {
-    if (e.target.closest("button, a")) return;
+    if (isCompact || e.target.closest("button, a")) return;
     const ang = getPointerAngle(e.clientX, e.clientY);
     dragStateRef.current = {
       isDragging: true,
@@ -283,8 +342,8 @@ export function TabbedShowcaseSection() {
       onPointerUp={handlePointerUp}
       onPointerCancel={handlePointerUp}
       onPointerLeave={handlePointerUp}
-      className="relative text-white border-t border-white/10 overflow-clip select-none cursor-grab active:cursor-grabbing"
-      style={{ minHeight: "clamp(640px, 92vh, 880px)" }}
+      className={`relative text-white border-t border-white/10 overflow-clip select-none ${isCompact ? "" : "cursor-grab active:cursor-grabbing"}`}
+      style={isCompact ? undefined : { minHeight: "clamp(640px, 92vh, 880px)" }}
     >
       {/* Soft teal halo (palette #00554B / #00302B) framing the video arch */}
       <div
@@ -314,124 +373,125 @@ export function TabbedShowcaseSection() {
         })}
       </div>
 
-      {/* ── Radial 16-Card Rotating Video Wheel (Clipped at Bottom to Form Arch) ── */}
-      <div
-        className="relative w-full pointer-events-none"
-        style={{ height: "clamp(540px, 78vh, 760px)" }}
-      >
-        <div
-          ref={wheelRef}
-          className="absolute left-1/2 pointer-events-none will-change-transform"
-          style={{
-            top: `${radius + 175}px`,
-            width: "1px",
-            height: "1px",
-            transform: "translate3d(-50%, 0, 0) rotate(0deg)",
-          }}
-        >
-          {loading && wheelItems.length === 0
-            ? Array.from({ length: TOTAL_SLOTS }).map((_, i) => {
-              const angle = i * ANGLE_STEP - 90;
-              return (
-                <div
-                  key={`skel-arc-${i}`}
-                  className="absolute left-0 top-0 w-[145px] sm:w-[195px] md:w-[230px] aspect-[4/3] rounded-xl bg-white/[0.04] border border-white/10 animate-pulse"
-                  style={{
-                    transform: `translate(-50%, -50%) rotate(${angle}deg) translateY(-${radius}px)`,
+      {isCompact ? (
+        /* ── Compact Centered Showcase (< 4 videos: no repeated arch boxes) ── */
+        <div className="relative z-10 max-w-[1400px] mx-auto px-4 sm:px-8 pt-10 sm:pt-14 pb-16 sm:pb-20 flex flex-col items-center gap-10 sm:gap-12">
+          <div className="w-full flex flex-wrap items-center justify-center gap-5 sm:gap-7">
+            {baseItems.map((item, i) => (
+              <button
+                key={`${activeTab}-compact-${item.id}-${i}`}
+                type="button"
+                onClick={() => setModalVideo(item)}
+                aria-label={`Play ${item.title}`}
+                className={`group relative block overflow-hidden rounded-2xl border border-white/15 bg-[#000A0A] shadow-[0_18px_40px_-12px_rgba(0,0,0,0.7)] transition-all duration-300 hover:scale-[1.03] hover:border-white/60 hover:shadow-[0_24px_50px_-10px_rgba(0,85,75,0.6)] cursor-pointer ${isPortrait
+                  ? "w-[170px] sm:w-[205px] md:w-[230px] aspect-[9/16]"
+                  : "w-full max-w-[380px] sm:w-[320px] md:w-[360px] aspect-video"
+                  }`}
+              >
+                <img
+                  src={item.thumb}
+                  alt={item.title}
+                  loading="lazy"
+                  draggable={false}
+                  onError={(e) => {
+                    e.currentTarget.onerror = null;
+                    e.currentTarget.src = `https://img.youtube.com/vi/${item.id}/hqdefault.jpg`;
                   }}
+                  className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                 />
-              );
-            })
-            : wheelItems.map((item, i) => {
-              const angle = i * ANGLE_STEP - 90;
-              return (
-                <div
-                  key={`${activeTab}-slot-${i}`}
-                  className="absolute left-0 top-0 pointer-events-auto"
-                  style={{
-                    transform: `translate(-50%, -50%) rotate(${angle}deg) translateY(-${radius}px)`,
-                  }}
-                >
-                  <button
-                    type="button"
-                    onClick={() => {
-                      if (dragStateRef.current.movedDist < 8) {
-                        setModalVideo(item);
-                      }
-                    }}
-                    aria-label={`Play ${item.title}`}
-                    className="group relative block w-[114px] sm:w-[180px] md:w-[225px] aspect-[4/3] rounded-xl overflow-hidden border border-white/15 bg-[#000A0A] shadow-[0_18px_40px_-12px_rgba(0,0,0,0.7)] transition-all duration-300 hover:scale-105 hover:border-white/60 hover:shadow-[0_24px_50px_-10px_rgba(0,85,75,0.6)] cursor-pointer"
-                  >
-                    <img
-                      src={item.thumb}
-                      alt={item.title}
-                      loading="lazy"
-                      draggable={false}
-                      onError={(e) => {
-                        e.currentTarget.onerror = null;
-                        e.currentTarget.src = `https://img.youtube.com/vi/${item.id}/hqdefault.jpg`;
-                      }}
-                      className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-[#000A0A]/75 via-[#000A0A]/15 to-transparent" />
-                    <div className="absolute bottom-2.5 right-2.5 w-8 h-8 rounded-full border border-white/70 bg-[#000A0A]/70 backdrop-blur-sm text-white flex items-center justify-center text-[11px] group-hover:bg-white group-hover:text-[#000A0A] transition-colors">
-                      ▶
-                    </div>
-                  </button>
+                <div className="absolute inset-0 bg-gradient-to-t from-[#000A0A]/75 via-[#000A0A]/15 to-transparent" />
+                <div className="absolute bottom-3 right-3 w-9 h-9 rounded-full border border-white/70 bg-[#000A0A]/70 backdrop-blur-sm text-white flex items-center justify-center text-xs group-hover:bg-white group-hover:text-[#000A0A] transition-colors">
+                  ▶
                 </div>
-              );
-            })}
-        </div>
-
-        {/* ── Center Hero Lockup Inside the Negative Space of the Arch ── */}
-        <div className="absolute inset-x-0 bottom-12 sm:bottom-16 z-10 flex flex-col items-center text-center px-6 pointer-events-none">
-
-          <h2
-            className="m-0 uppercase text-white max-w-[820px]"
-            style={{
-              fontFamily: "'Syne', 'Benzin', sans-serif",
-              fontSize: "clamp(32px, 4.2vw, 58px)",
-              fontWeight: 500,
-              lineHeight: 1.0,
-              letterSpacing: "-0.015em",
-            }}
-          >
-            {currentMeta.headingFirst}{" "}
-            <span className="accent-italic">
-              {currentMeta.headingSecond}
-            </span>
-          </h2>
-
-          <p
-            className="mt-4 mb-7 max-w-[490px] text-white/70"
-            style={{
-              fontFamily: "'Poppins', sans-serif",
-              fontSize: "clamp(13.5px, 1.1vw, 16px)",
-              fontWeight: 300,
-              lineHeight: 1.65,
-            }}
-          >
-            {currentMeta.desc}
-          </p>
-
-          <div className="flex flex-wrap items-center justify-center gap-3 pointer-events-auto">
-            <a
-              href={SITE_CONFIG.calendlyUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="px-7 py-3.5 rounded-full bg-white text-[#000A0A] font-poppins text-[11.5px] font-semibold tracking-[0.16em] uppercase hover:bg-white/85 transition-all shadow-[0_12px_30px_-8px_rgba(0,0,0,0.45)]"
-            >
-              BOOK A STRATEGY CALL →
-            </a>
-            <Link
-              to="/case-studies"
-              className="px-6 py-3.5 rounded-full border border-white/20 bg-white/[0.04] backdrop-blur-sm text-white font-poppins text-[11.5px] font-medium tracking-[0.16em] uppercase hover:border-white/70 hover:bg-white/10 transition-colors"
-            >
-              CASE STUDIES
-            </Link>
+              </button>
+            ))}
           </div>
+
+          <ShowcaseLockup meta={currentMeta} className="px-2" />
         </div>
-      </div>
+      ) : (
+        /* ── Radial 16-Card Rotating Video Wheel (Clipped at Bottom to Form Arch) ── */
+        <div
+          className="relative w-full pointer-events-none"
+          style={{ height: isPortrait ? "clamp(580px, 82vh, 800px)" : "clamp(540px, 78vh, 760px)" }}
+        >
+          <div
+            ref={wheelRef}
+            className="absolute left-1/2 pointer-events-none will-change-transform"
+            style={{
+              top: `${radius + (isPortrait ? (radius < 450 ? 185 : 210) : 175)}px`,
+              width: "1px",
+              height: "1px",
+              transform: "translate3d(-50%, 0, 0) rotate(0deg)",
+            }}
+          >
+            {loading && wheelItems.length === 0
+              ? Array.from({ length: TOTAL_SLOTS }).map((_, i) => {
+                const angle = i * ANGLE_STEP - 90;
+                return (
+                  <div
+                    key={`skel-arc-${i}`}
+                    className={`absolute left-0 top-0 rounded-xl bg-white/[0.04] border border-white/10 animate-pulse ${isPortrait
+                      ? "w-[86px] sm:w-[126px] md:w-[148px] aspect-[9/16]"
+                      : "w-[145px] sm:w-[195px] md:w-[230px] aspect-[4/3]"
+                      }`}
+                    style={{
+                      transform: `translate(-50%, -50%) rotate(${angle}deg) translateY(-${radius}px)`,
+                    }}
+                  />
+                );
+              })
+              : wheelItems.map((item, i) => {
+                const angle = i * ANGLE_STEP - 90;
+                return (
+                  <div
+                    key={`${activeTab}-slot-${i}`}
+                    className="absolute left-0 top-0 pointer-events-auto"
+                    style={{
+                      transform: `translate(-50%, -50%) rotate(${angle}deg) translateY(-${radius}px)`,
+                    }}
+                  >
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (dragStateRef.current.movedDist < 8) {
+                          setModalVideo(item);
+                        }
+                      }}
+                      aria-label={`Play ${item.title}`}
+                      className={`group relative block rounded-xl overflow-hidden border border-white/15 bg-[#000A0A] shadow-[0_18px_40px_-12px_rgba(0,0,0,0.7)] transition-all duration-300 hover:scale-105 hover:border-white/60 hover:shadow-[0_24px_50px_-10px_rgba(0,85,75,0.6)] cursor-pointer ${isPortrait
+                        ? "w-[86px] sm:w-[126px] md:w-[148px] aspect-[9/16]"
+                        : "w-[114px] sm:w-[180px] md:w-[225px] aspect-[4/3]"
+                        }`}
+                    >
+                      <img
+                        src={item.thumb}
+                        alt={item.title}
+                        loading="lazy"
+                        draggable={false}
+                        onError={(e) => {
+                          e.currentTarget.onerror = null;
+                          e.currentTarget.src = `https://img.youtube.com/vi/${item.id}/hqdefault.jpg`;
+                        }}
+                        className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-[#000A0A]/75 via-[#000A0A]/15 to-transparent" />
+                      <div className="absolute bottom-2.5 right-2.5 w-8 h-8 rounded-full border border-white/70 bg-[#000A0A]/70 backdrop-blur-sm text-white flex items-center justify-center text-[11px] group-hover:bg-white group-hover:text-[#000A0A] transition-colors">
+                        ▶
+                      </div>
+                    </button>
+                  </div>
+                );
+              })}
+          </div>
+
+          {/* ── Center Hero Lockup Inside the Negative Space of the Arch ── */}
+          <ShowcaseLockup
+            meta={currentMeta}
+            className="absolute inset-x-0 bottom-12 sm:bottom-16 z-10 px-6 pointer-events-none"
+          />
+        </div>
+      )}
 
       {/* ── Video Theater Modal when Clicking Any Arc Card ── */}
       {modalVideo && (

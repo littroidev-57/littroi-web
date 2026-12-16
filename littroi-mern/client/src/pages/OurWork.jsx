@@ -525,21 +525,15 @@ function pageList(current, count) {
   return keep.flatMap((p, i) => (i > 0 && p - keep[i - 1] > 1 ? [`gap-${p}`, p] : [p]));
 }
 
-function Pagination({ id, page, pageCount, total, pageSize, label, onChange }) {
-  const from = page * pageSize + 1;
-  const to = Math.min(total, (page + 1) * pageSize);
+function Pagination({ id, page, pageCount, label, onChange }) {
   const arrow =
     "flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full border border-white/20 bg-white/[0.04] text-white backdrop-blur-sm transition-all duration-300 hover:border-white hover:bg-white hover:text-[#000A0A] disabled:pointer-events-none disabled:opacity-30";
 
   return (
     <nav
       aria-label={`${label} pages`}
-      className="mt-12 flex flex-col-reverse items-center gap-5 border-t border-white/10 pt-8 sm:mt-16 sm:flex-row sm:justify-between"
+      className="mt-12 flex items-center justify-center border-t border-white/10 pt-8 sm:mt-16"
     >
-      <p className="font-poppins text-[10.5px] uppercase tracking-[0.22em] text-white/45 sm:w-52">
-        Showing {pad(from)}–{pad(to)} of {pad(total)}
-      </p>
-
       <div className="flex items-center gap-2 sm:gap-3">
         <button
           type="button"
@@ -588,25 +582,11 @@ function Pagination({ id, page, pageCount, total, pageSize, label, onChange }) {
           <ArrowRight size={16} />
         </button>
       </div>
-
-      <div className="hidden items-center gap-3 sm:flex sm:w-52">
-        <span className="font-poppins text-[10.5px] tracking-[0.22em] text-white/45">
-          {pad(page + 1)} / {pad(pageCount)}
-        </span>
-        <span className="relative h-px flex-1 overflow-hidden bg-white/15">
-          <motion.span
-            className="absolute inset-y-0 left-0 bg-white"
-            initial={false}
-            animate={{ width: `${((page + 1) / pageCount) * 100}%` }}
-            transition={{ duration: 0.6, ease: EASE }}
-          />
-        </span>
-      </div>
     </nav>
   );
 }
 
-function CategoryBlock({ cat, index, items, onSelect, onScrollTo, reduced }) {
+function CategoryBlock({ cat, items, onSelect, onScrollTo, reduced }) {
   const count = items.length;
   const gridRef = useRef(null);
   const [page, setPage] = useState(0);
@@ -635,17 +615,6 @@ function CategoryBlock({ cat, index, items, onSelect, onScrollTo, reduced }) {
         className="mb-10 grid gap-6 border-b border-white/10 pb-8 sm:mb-14 lg:grid-cols-12 lg:items-end"
       >
         <div className="lg:col-span-7">
-          <motion.div
-            variants={{ hidden: { opacity: 0, x: -16 }, show: { opacity: 1, x: 0 } }}
-            transition={{ duration: 0.7, ease: EASE }}
-            className="mb-4 flex items-center gap-3"
-          >
-            <span className="font-poppins text-[11px] tracking-[0.24em] text-white/45">{pad(index + 1)}</span>
-            <span className="h-px w-10 bg-white/30" />
-            <span className="font-poppins text-[11px] font-medium uppercase tracking-[0.24em] text-white/60">
-              {cat.eyebrow}
-            </span>
-          </motion.div>
           <h2
             className="m-0 uppercase text-white"
             style={{
@@ -705,8 +674,6 @@ function CategoryBlock({ cat, index, items, onSelect, onScrollTo, reduced }) {
           id={cat.id}
           page={current}
           pageCount={pageCount}
-          total={count}
-          pageSize={pageSize}
           label={cat.label}
           onChange={goTo}
         />
@@ -989,7 +956,6 @@ export function OurWork() {
                   <CategoryBlock
                     key={cat.id}
                     cat={cat}
-                    index={CATEGORIES.indexOf(cat)}
                     items={byCategory[cat.id]}
                     onSelect={openVideo}
                     onScrollTo={scrollToElement}

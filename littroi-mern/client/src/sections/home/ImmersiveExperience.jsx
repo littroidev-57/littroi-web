@@ -75,7 +75,6 @@ export function ImmersiveExperience() {
   const lenis = useLenis();
   const triggerRef = useRef(null);
   const scrollPromptRef = useRef(null);
-  const gridRef = useRef(null);
   const frame16Ref = useRef(null);
   const heroRef = useRef(null);
   const chapterRefs = useRef([]);
@@ -101,12 +100,10 @@ export function ImmersiveExperience() {
       scrollProgressRef.current = p;
 
       const scrollPromptOpacity = p < 0.09 ? 1 - p / 0.09 : 0;
-      const gridOpacity = p >= 0.8 ? Math.min(1, (p - 0.8) / 0.1) : 0;
       const frame16Opacity = computeOpacity(p, 0.75, 0.83);
       const heroOpacity = p >= 0.835 ? Math.min(1, (p - 0.835) / 0.08) : 0;
 
       setLayerOpacity(scrollPromptRef.current, scrollPromptOpacity, 0.02);
-      setLayerOpacity(gridRef.current, gridOpacity, 0.005);
       setLayerOpacity(frame16Ref.current, frame16Opacity, 0.01);
       setLayerOpacity(heroRef.current, heroOpacity, 0.01);
 
@@ -196,20 +193,6 @@ export function ImmersiveExperience() {
         }}
       />
 
-      {/* ── Architectural Thin Vertical Grid Hairlines (Act IV) ── */}
-      <div
-        ref={gridRef}
-        className="absolute inset-0 z-10 pointer-events-none transition-opacity duration-500"
-        style={{ opacity: 0, visibility: "hidden" }}
-      >
-        <div className="max-w-[1440px] mx-auto h-full px-6 sm:px-10 lg:px-14 relative">
-          <div className="absolute inset-y-0 left-6 sm:left-10 lg:left-14 w-px bg-white/12" />
-          <div className="hidden lg:block absolute inset-y-0 left-1/3 w-px bg-white/10" />
-          <div className="hidden lg:block absolute inset-y-0 left-2/3 w-px bg-white/10" />
-          <div className="absolute inset-y-0 right-6 sm:right-10 lg:right-14 w-px bg-white/12" />
-        </div>
-      </div>
-
       {/* ── Act I: Bottom "SCROLL TO ENTER" + Quick "SKIP INTRO" Cue ── */}
       <div
         ref={scrollPromptRef}
@@ -277,16 +260,6 @@ export function ImmersiveExperience() {
                 className={`max-w-[390px] lg:max-w-[430px] ${isRight ? "lg:ml-auto lg:text-right" : "lg:mr-auto text-left"
                   }`}
               >
-                <div
-                  className={`flex items-center gap-3 mb-4 ${isRight ? "lg:justify-end" : "justify-start"
-                    }`}
-                >
-                  {!isRight && <span className="w-7 h-px bg-white/40" />}
-                  <span className="font-poppins text-[11px] sm:text-[12px] font-medium tracking-[0.22em] uppercase text-white/70">
-                    {ch.eyebrow}
-                  </span>
-                  {isRight && <span className="hidden lg:inline-block w-7 h-px bg-white/40" />}
-                </div>
                 <h2 className="font-inria font-medium uppercase text-white text-[30px] sm:text-[38px] lg:text-[44px] leading-[1.08] tracking-[-0.01em] mb-4">
                   {ch.title}
                 </h2>
