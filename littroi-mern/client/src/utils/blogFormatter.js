@@ -4,15 +4,76 @@
  * with proper <h2>, <h3>, <ul>, <ol>, <blockquote>, and <p> tags.
  */
 
+const BLOCKED_TAGS = new Set([
+  "script",
+  "iframe",
+  "object",
+  "embed",
+  "svg",
+  "math",
+  "style",
+  "link",
+  "meta",
+  "base",
+  "form",
+  "input",
+  "textarea",
+  "button",
+  "select",
+  "option",
+  "template"
+]);
+
+const SAFE_URL_PROTOCOLS = /^(?:https?:|mailto:|tel:|\/|#)/i;
+
 export function sanitizeHtml(html) {
   if (!html || typeof html !== "string") return "";
+
+  if (typeof DOMParser !== "undefined") {
+    try {
+      const doc = new DOMParser().parseFromString(html, "text/html");
+      const cleanNode = (node) => {
+        const children = Array.from(node.childNodes);
+        for (const child of children) {
+          if (child.nodeType === 1) {
+            const tag = child.tagName.toLowerCase();
+            if (BLOCKED_TAGS.has(tag)) {
+              child.remove();
+              continue;
+            }
+            for (const attr of Array.from(child.attributes)) {
+              const name = attr.name.toLowerCase();
+              const val = attr.value.trim();
+              if (name.startsWith("on") || name === "style" || name === "srcdoc" || name === "formaction") {
+                child.removeAttribute(attr.name);
+              } else if (name === "href" || name === "src" || name === "xlink:href") {
+                if (val && !SAFE_URL_PROTOCOLS.test(val)) {
+                  child.setAttribute(attr.name, "#");
+                }
+              }
+            }
+            cleanNode(child);
+          } else if (child.nodeType === 8) {
+            // Strip HTML comments
+            child.remove();
+          }
+        }
+      };
+      cleanNode(doc.body);
+      return doc.body.innerHTML;
+    } catch {
+      // Fall through to regex fallback if DOMParser fails
+    }
+  }
+
   return html
     .replace(/<script[\s\S]*?>[\s\S]*?<\/script>/gi, "")
     .replace(/<iframe[\s\S]*?>[\s\S]*?<\/iframe>/gi, "")
     .replace(/<object[\s\S]*?>[\s\S]*?<\/object>/gi, "")
     .replace(/<embed[\s\S]*?>[\s\S]*?<\/embed>/gi, "")
+    .replace(/<svg[\s\S]*?>[\s\S]*?<\/svg>/gi, "")
     .replace(/\son\w+\s*=\s*(?:'[^']*'|"[^"]*"|[^\s>]+)/gi, "")
-    .replace(/href\s*=\s*(['"]?)\s*javascript:[^'"]*\1/gi, 'href="#"');
+    .replace(/(href|src)\s*=\s*(['"]?)\s*(?:javascript|vbscript|data):[^'"]*\2/gi, '$1="#"');
 }
 
 export function autoFormatTextToHtml(input) {

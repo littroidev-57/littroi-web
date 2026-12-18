@@ -1,9 +1,12 @@
 // Centralized API Client with Direct MongoDB Persistence
-import { caseStudies as fallbackCaseStudies } from "../data/caseStudies";
-import { blogPosts as fallbackBlogs } from "../data/blogPosts";
-import { jobs as fallbackJobs } from "../data/jobs";
-import { services as fallbackServices } from "../data/services";
-import { fallbackProjects, fallbackTestimonials } from "../data/projects";
+
+// Lazy-load static fallback modules only when the live API is unavailable
+const loadFallbackCaseStudies = () => import("../data/caseStudies").then((m) => m.caseStudies);
+const loadFallbackBlogs = () => import("../data/blogPosts").then((m) => m.blogPosts);
+const loadFallbackJobs = () => import("../data/jobs").then((m) => m.jobs);
+const loadFallbackServices = () => import("../data/services").then((m) => m.services);
+const loadFallbackProjects = () => import("../data/projects").then((m) => m.fallbackProjects);
+const loadFallbackTestimonials = () => import("../data/projects").then((m) => m.fallbackTestimonials);
 
 // LocalStorage SWR Caching helper with instantaneous retrieval
 export const swrCache = {
@@ -85,7 +88,7 @@ export const cookieUtils = {
 };
 
 const getToken = () => {
-  return cookieUtils.get("littroi_token") || localStorage.getItem("littroi_token");
+  return localStorage.getItem("littroi_token") || cookieUtils.get("littroi_token");
 };
 
 const getAuthHeaders = () => {
@@ -96,15 +99,10 @@ const getAuthHeaders = () => {
   };
 };
 
-// Keep Render Free Tier server awake while application is open in browser
-if (typeof window !== "undefined") {
-  const pingHealth = () => {
-    fetch(`${API_BASE_URL}/health`).catch(() => {});
-  };
-  // Initial ping & periodic 4-minute ping
-  pingHealth();
-  setInterval(pingHealth, 4 * 60 * 1000);
-}
+const getOptionalAuthHeaders = () => {
+  const token = getToken();
+  return token ? { Authorization: `Bearer ${token}` } : {};
+};
 
 // ==================== AUTH API ====================
 export const authAPI = {
@@ -119,9 +117,7 @@ export const authAPI = {
     if (!res.ok || !data.success) {
       throw new Error(data.message || "Authentication failed. Check your credentials.");
     }
-    
-    // Save token in Cookie (30 days) and localStorage
-    cookieUtils.set("littroi_token", data.token, 30);
+
     localStorage.setItem("littroi_token", data.token);
     localStorage.setItem("littroi_user", JSON.stringify(data.user));
     return data;
@@ -131,11 +127,14 @@ export const authAPI = {
     const token = getToken();
     if (!token) return null;
     try {
-      const res = await fetch(`${API_BASE_URL}/auth/me`, {
-        headers: getAuthHeaders(),
-        credentials: "include"
-      });
-      // ONLY clear tokens when server explicitly returns 401 Unauthorized or 403 Forbidden
+      const res = await fetchWithTimeout(
+        `${API_BASE_URL}/auth/me`,
+        {
+          headers: getAuthHeaders(),
+          credentials: "include"
+        },
+        8000
+      );
       if (res.status === 401 || res.status === 403) {
         cookieUtils.remove("littroi_token");
         localStorage.removeItem("littroi_token");
@@ -149,14 +148,12 @@ export const authAPI = {
           return data.user;
         }
       }
-      // If server is returning a 5xx error or waking up from sleep, keep local session valid
       const savedUser = localStorage.getItem("littroi_user");
-      return savedUser ? JSON.parse(savedUser) : { role: "admin", email: "admin@littroi.com" };
+      return savedUser ? JSON.parse(savedUser) : null;
     } catch (err) {
-      // Network failure / cold-start timeout: keep user logged in with local storage cache
-      console.warn("Auth check network notice (keeping local session):", err.message);
+      console.warn("Auth check network notice:", err.message);
       const savedUser = localStorage.getItem("littroi_user");
-      return savedUser ? JSON.parse(savedUser) : { role: "admin", email: "admin@littroi.com" };
+      return savedUser ? JSON.parse(savedUser) : null;
     }
   },
 
@@ -179,7 +176,7 @@ export const caseStudiesAPI = {
     try {
       const query = typeof params === "object" ? new URLSearchParams(params).toString() : "";
       const url = query ? `${API_BASE_URL}/case-studies?${query}` : `${API_BASE_URL}/case-studies`;
-      const res = await fetch(url);
+      const res = await fetchWithTimeout(url, { headers: getOptionalAuthHeaders() });
       const data = await res.json();
       if (data.success && Array.isArray(data.data)) {
         return data.data;
@@ -187,12 +184,14 @@ export const caseStudiesAPI = {
     } catch (err) {
       console.warn("Case studies fetch fallback:", err);
     }
-    return fallbackCaseStudies;
+    return await loadFallbackCaseStudies();
   },
 
   getBySlug: async (slug) => {
     try {
-      const res = await fetch(`${API_BASE_URL}/case-studies/${slug}`);
+      const res = await fetchWithTimeout(`${API_BASE_URL}/case-studies/${slug}`, {
+        headers: getOptionalAuthHeaders()
+      });
       const data = await res.json();
       if (data.success && data.data) {
         return data.data;
@@ -203,6 +202,7 @@ export const caseStudiesAPI = {
     } catch (err) {
       console.warn("Case study slug fetch fallback:", err);
     }
+    const fallbackCaseStudies = await loadFallbackCaseStudies();
     return fallbackCaseStudies.find((s) => s.slug === slug || s.id === slug || s._id === slug) || null;
   },
 
@@ -251,7 +251,7 @@ export const blogAPI = {
     try {
       const query = typeof params === "object" ? new URLSearchParams(params).toString() : "";
       const url = query ? `${API_BASE_URL}/blog?${query}` : `${API_BASE_URL}/blog`;
-      const res = await fetch(url);
+      const res = await fetchWithTimeout(url, { headers: getOptionalAuthHeaders() });
       const data = await res.json();
       if (data.success && Array.isArray(data.data)) {
         return data.data;
@@ -259,12 +259,14 @@ export const blogAPI = {
     } catch (err) {
       console.warn("Blog fetch fallback:", err);
     }
-    return fallbackBlogs;
+    return await loadFallbackBlogs();
   },
 
   getBySlug: async (slug) => {
     try {
-      const res = await fetch(`${API_BASE_URL}/blog/${slug}`);
+      const res = await fetchWithTimeout(`${API_BASE_URL}/blog/${slug}`, {
+        headers: getOptionalAuthHeaders()
+      });
       const data = await res.json();
       if (data.success && data.data) {
         return data.data;
@@ -272,6 +274,7 @@ export const blogAPI = {
     } catch {
       // fallback
     }
+    const fallbackBlogs = await loadFallbackBlogs();
     return fallbackBlogs.find((b) => b.slug === slug || b.id === slug || b._id === slug) || null;
   },
 
@@ -336,7 +339,7 @@ export const jobsAPI = {
     try {
       const query = typeof params === "object" ? new URLSearchParams(params).toString() : "";
       const url = query ? `${API_BASE_URL}/jobs?${query}` : `${API_BASE_URL}/jobs`;
-      const res = await fetch(url);
+      const res = await fetchWithTimeout(url, { headers: getOptionalAuthHeaders() });
       const data = await res.json();
       if (data.success && Array.isArray(data.data)) {
         return data.data;
@@ -344,7 +347,7 @@ export const jobsAPI = {
     } catch (err) {
       console.warn("Jobs fetch fallback:", err);
     }
-    return fallbackJobs;
+    return await loadFallbackJobs();
   },
 
   create: async (item) => {
@@ -562,7 +565,7 @@ export const contactAPI = {
 export const servicesAPI = {
   getAll: async () => {
     try {
-      const res = await fetch(`${API_BASE_URL}/services`);
+      const res = await fetchWithTimeout(`${API_BASE_URL}/services`);
       const data = await res.json();
       if (data.success && Array.isArray(data.data)) {
         return data.data;
@@ -570,13 +573,13 @@ export const servicesAPI = {
     } catch {
       // fallback
     }
-    return fallbackServices;
+    return await loadFallbackServices();
   }
 };
 
 // ==================== PROJECTS / HOME VIDEOS API ====================
 export const projectsAPI = {
-  getAll: async (categoryOrParams = "", options = {}) => {
+  getAll: async (categoryOrParams = "") => {
     const isCategoryStr = typeof categoryOrParams === "string" && categoryOrParams.length > 0;
     const cacheKey = isCategoryStr ? `projects_${categoryOrParams}` : "projects_all";
 
@@ -589,7 +592,7 @@ export const projectsAPI = {
         url = query ? `${API_BASE_URL}/projects?${query}` : url;
       }
 
-      const res = await fetchWithTimeout(url, {}, 12000);
+      const res = await fetchWithTimeout(url, { headers: getOptionalAuthHeaders() }, 12000);
       const data = await res.json();
       if (data.success && Array.isArray(data.data)) {
         swrCache.set(cacheKey, data.data);
@@ -600,6 +603,7 @@ export const projectsAPI = {
       const cached = swrCache.get(cacheKey);
       if (Array.isArray(cached) && cached.length > 0) return cached;
     }
+    const fallbackProjects = await loadFallbackProjects();
     if (isCategoryStr) {
       return fallbackProjects.filter((p) => p.category === categoryOrParams);
     }
@@ -627,6 +631,7 @@ export const projectsAPI = {
     } catch (err) {
       console.warn("Paginated projects fetch error:", err);
     }
+    const fallbackProjects = await loadFallbackProjects();
     const filtered = category && category !== "all"
       ? fallbackProjects.filter((p) => p.category === category)
       : fallbackProjects;
@@ -692,17 +697,17 @@ export const testimonialsAPI = {
         const query = new URLSearchParams(allOrParams).toString();
         url = query ? `${API_BASE_URL}/testimonials?${query}` : url;
       }
-      const res = await fetch(url, {
-        headers: getAuthHeaders()
+      const res = await fetchWithTimeout(url, {
+        headers: getOptionalAuthHeaders()
       });
       const data = await res.json();
       if (data.success && Array.isArray(data.data)) {
         return data.data;
       }
-      return fallbackTestimonials;
+      return await loadFallbackTestimonials();
     } catch (err) {
       console.warn("Failed to fetch testimonials from MongoDB:", err.message);
-      return fallbackTestimonials;
+      return await loadFallbackTestimonials();
     }
   },
 

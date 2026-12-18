@@ -1,43 +1,66 @@
 import { Testimonial } from "../models/Testimonial.js";
+import { escapeRegex, getOptionalUser, parsePagination, pickFields } from "../utils/helpers.js";
+
+const TESTIMONIAL_ALLOWED_FIELDS = [
+  "name",
+  "clientName",
+  "role",
+  "clientRole",
+  "company",
+  "clientCompany",
+  "quote",
+  "testimonial",
+  "avatar",
+  "clientImage",
+  "type",
+  "videoId",
+  "videoUrl",
+  "videoFirst",
+  "metric",
+  "rating",
+  "isActive",
+  "order"
+];
 
 export const getTestimonials = async (req, res, next) => {
   try {
-    const { search, page, limit, all } = req.query;
-    const filter = all === "true" ? {} : { isActive: true };
+    const { search, all } = req.query;
+    const isAdminOrEditor = all === "true" && Boolean(getOptionalUser(req));
+    const filter = isAdminOrEditor ? {} : { isActive: true };
 
-    if (search) {
+    const safeSearch = escapeRegex(search);
+    if (safeSearch) {
       filter.$or = [
-        { clientName: { $regex: search, $options: "i" } },
-        { company: { $regex: search, $options: "i" } },
-        { quote: { $regex: search, $options: "i" } },
-        { role: { $regex: search, $options: "i" } }
+        { clientName: { $regex: safeSearch, $options: "i" } },
+        { company: { $regex: safeSearch, $options: "i" } },
+        { quote: { $regex: safeSearch, $options: "i" } },
+        { role: { $regex: safeSearch, $options: "i" } }
       ];
     }
 
-    const total = await Testimonial.countDocuments(filter);
-    let query = Testimonial.find(filter).sort({ createdAt: -1, _id: -1 });
+    const pagination = parsePagination(req.query);
+    const baseQuery = Testimonial.find(filter).sort({ createdAt: -1, _id: -1 });
 
-    if (page && limit) {
-      const pageNum = Math.max(1, parseInt(page, 10) || 1);
-      const limitNum = Math.max(1, parseInt(limit, 10) || 10);
-      query = query.skip((pageNum - 1) * limitNum).limit(limitNum);
-
-      const testimonials = await query;
+    if (pagination) {
+      const [total, testimonials] = await Promise.all([
+        Testimonial.countDocuments(filter),
+        baseQuery.skip(pagination.skip).limit(pagination.limitNum).lean()
+      ]);
       return res.json({
         success: true,
         count: testimonials.length,
         total,
-        totalPages: Math.ceil(total / limitNum) || 1,
-        currentPage: pageNum,
+        totalPages: Math.ceil(total / pagination.limitNum) || 1,
+        currentPage: pagination.pageNum,
         data: testimonials
       });
     }
 
-    const testimonials = await query;
+    const testimonials = await baseQuery.lean();
     res.json({
       success: true,
       count: testimonials.length,
-      total,
+      total: testimonials.length,
       data: testimonials
     });
   } catch (error) {
@@ -47,7 +70,8 @@ export const getTestimonials = async (req, res, next) => {
 
 export const createTestimonial = async (req, res, next) => {
   try {
-    const testimonial = await Testimonial.create(req.body);
+    const payload = pickFields(req.body, TESTIMONIAL_ALLOWED_FIELDS);
+    const testimonial = await Testimonial.create(payload);
     res.status(201).json({ success: true, data: testimonial });
   } catch (error) {
     next(error);
@@ -56,7 +80,8 @@ export const createTestimonial = async (req, res, next) => {
 
 export const updateTestimonial = async (req, res, next) => {
   try {
-    const testimonial = await Testimonial.findByIdAndUpdate(req.params.id, req.body, {
+    const payload = pickFields(req.body, TESTIMONIAL_ALLOWED_FIELDS);
+    const testimonial = await Testimonial.findByIdAndUpdate(req.params.id, payload, {
       new: true,
       runValidators: true
     });

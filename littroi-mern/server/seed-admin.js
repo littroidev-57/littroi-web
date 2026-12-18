@@ -11,7 +11,14 @@ import bcrypt from "bcryptjs";
 
 dotenv.config();
 
-const MONGO_URI = process.env.MONGO_URI || "mongodb://localhost:27017/littroi_db";
+const MONGO_URI = process.env.MONGO_URI || process.env.MONGODB_URI || "mongodb://localhost:27017/littroi_db";
+const ADMIN_EMAIL = process.env.SEED_ADMIN_EMAIL || "admin@littroi.com";
+const ADMIN_PASSWORD = process.env.SEED_ADMIN_PASSWORD;
+
+if (!ADMIN_PASSWORD || ADMIN_PASSWORD.length < 8) {
+  console.error("❌ Please set SEED_ADMIN_PASSWORD (min 8 chars) before running seed-admin.js");
+  process.exit(1);
+}
 
 const userSchema = new mongoose.Schema({
   name: String,
@@ -27,19 +34,18 @@ async function seedAdmin() {
     await mongoose.connect(MONGO_URI);
     console.log("✅ Connected to MongoDB:", MONGO_URI);
 
-    const existing = await User.findOne({ email: "admin@littroi.com" });
+    const existing = await User.findOne({ email: ADMIN_EMAIL.toLowerCase() });
     if (existing) {
       console.log("⚠️  Admin user already exists:", existing.email);
       console.log("   Role:", existing.role);
       console.log("   ID:", existing._id.toString());
-      console.log("\n👉 Login with: admin@littroi.com / admin123");
       process.exit(0);
     }
 
-    const hashed = await bcrypt.hash("admin123", 10);
+    const hashed = await bcrypt.hash(ADMIN_PASSWORD, 12);
     const admin = await User.create({
       name: "Littroi Studio Admin",
-      email: "admin@littroi.com",
+      email: ADMIN_EMAIL.toLowerCase(),
       password: hashed,
       role: "admin"
     });
@@ -49,9 +55,6 @@ async function seedAdmin() {
     console.log("   Email:", admin.email);
     console.log("   Role:", admin.role);
     console.log("   ID:", admin._id.toString());
-    console.log("\n👉 Login at: http://localhost:5173/admin");
-    console.log("   Email: admin@littroi.com");
-    console.log("   Password: admin123");
 
     process.exit(0);
   } catch (err) {

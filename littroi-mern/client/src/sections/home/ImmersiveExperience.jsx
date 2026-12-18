@@ -1,9 +1,13 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { Suspense, lazy, useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useLenis } from "../../components/animations/smoothScrollStore";
-import { CinematicScene } from "../../components/three/CinematicScene";
 import { SITE_CONFIG } from "../../utils/constants";
+import entranceDoorsImg from "../../assets/immersive/Group 1512.webp";
+
+const CinematicScene = lazy(() =>
+  import("../../components/three/CinematicScene").then((m) => ({ default: m.CinematicScene }))
+);
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -35,7 +39,13 @@ const CHAPTERS = [
   {
     id: "04",
     eyebrow: "04 / OUR VISION",
-    title: "REFUSE TO BLEND IN.",
+    title: (
+      <>
+        REFUSE TO
+        <br />
+        BLEND IN.
+      </>
+    ),
     body: "We work with companies and media-led personalities looking to build industry authority through strategic media.",
     side: "right",
     range: [0.65, 0.74],
@@ -167,7 +177,19 @@ export function ImmersiveExperience() {
     >
       {/* ── Live 3D Image-Driven WebGL Canvas ── */}
       <div className="absolute inset-0 z-0">
-        <CinematicScene scrollProgressRef={scrollProgressRef} active={sceneActive} />
+        <Suspense
+          fallback={
+            <img
+              src={entranceDoorsImg}
+              alt="Littroi Immersive Experience"
+              className="w-full h-full object-cover object-center"
+              decoding="async"
+              fetchPriority="high"
+            />
+          }
+        >
+          <CinematicScene scrollProgressRef={scrollProgressRef} active={sceneActive} />
+        </Suspense>
       </div>
 
       {/* ── Subtle Top Navbar Scrim, Radial Edge Vignette & Mobile Bottom Readability Scrim ── */}

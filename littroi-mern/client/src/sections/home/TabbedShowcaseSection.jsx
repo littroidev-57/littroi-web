@@ -31,8 +31,8 @@ const SHOWCASE_TABS = [
   {
     id: "short-form",
     label: "Short Form",
-    headingFirst: "Short Form",
-    headingSecond: "Content",
+    headingFirst: "Short",
+    headingSecond: "Form",
     desc: "High-retention vertical Reels, Shorts, and TikToks designed to stop the scroll.",
   },
   {
@@ -102,8 +102,20 @@ function ShowcaseLockup({ meta, className = "" }) {
   );
 }
 
-const TOTAL_SLOTS = 16;
-const ANGLE_STEP = 360 / TOTAL_SLOTS; // 22.5deg matching Halo Lab radial wheel
+const LANDSCAPE_SLOTS = 16;
+
+function getShowcaseLayout(width) {
+  if (width <= 479) {
+    return { landscapeRadius: 350, portraitRadius: 350, portraitSlots: 20, portraitWidth: 80 };
+  }
+  if (width <= 768) {
+    return { landscapeRadius: 430, portraitRadius: 440, portraitSlots: 20, portraitWidth: 104 };
+  }
+  if (width <= 1024) {
+    return { landscapeRadius: 520, portraitRadius: 540, portraitSlots: 22, portraitWidth: 120 };
+  }
+  return { landscapeRadius: 680, portraitRadius: 680, portraitSlots: 24, portraitWidth: 140 };
+}
 
 export function TabbedShowcaseSection() {
   const sectionRef = useRef(null);
@@ -113,7 +125,9 @@ export function TabbedShowcaseSection() {
   const [allItems, setAllItems] = useState([]);
   const [loading, setLoading] = useState(true);
   const [modalVideo, setModalVideo] = useState(null);
-  const [radius, setRadius] = useState(660);
+  const [layout, setLayout] = useState(() =>
+    getShowcaseLayout(typeof window !== "undefined" ? window.innerWidth : 1280)
+  );
 
   // Mutable animation refs (60fps rAF + ScrollTrigger + Pointer Drag without React re-renders)
   const scrollRotationRef = useRef(0);
@@ -146,18 +160,12 @@ export function TabbedShowcaseSection() {
     };
   }, []);
 
-  // Responsive orbit radius matching Halo Lab breakpoints
+  // Responsive orbit radius and portrait slot density matching viewport breakpoints
   useEffect(() => {
-    const updateRadius = () => {
-      const w = window.innerWidth;
-      if (w <= 479) setRadius(350);
-      else if (w <= 768) setRadius(430);
-      else if (w <= 1024) setRadius(520);
-      else setRadius(680);
-    };
-    updateRadius();
-    window.addEventListener("resize", updateRadius);
-    return () => window.removeEventListener("resize", updateRadius);
+    const updateLayout = () => setLayout(getShowcaseLayout(window.innerWidth));
+    updateLayout();
+    window.addEventListener("resize", updateLayout);
+    return () => window.removeEventListener("resize", updateLayout);
   }, []);
 
   const currentMeta = useMemo(
@@ -166,6 +174,9 @@ export function TabbedShowcaseSection() {
   );
 
   const isPortrait = activeTab === "short-form" || activeTab === "podcast-clips";
+  const slotCount = isPortrait ? layout.portraitSlots : LANDSCAPE_SLOTS;
+  const angleStep = 360 / slotCount;
+  const activeRadius = isPortrait ? layout.portraitRadius : layout.landscapeRadius;
 
   // Actual sorted items for the active tab (never padded with duplicates when < 4)
   const baseItems = useMemo(() => {
@@ -193,15 +204,15 @@ export function TabbedShowcaseSection() {
 
   const isCompact = !loading && baseItems.length > 0 && baseItems.length < 4;
 
-  // Fill all 16 radial slots when there are 4+ videos; for <4 videos we render a clean compact row instead
+  // Fill all radial slots when there are 4+ videos; for <4 videos we render a clean compact row instead
   const wheelItems = useMemo(() => {
     if (baseItems.length < 4) return [];
     const filled = [];
-    for (let i = 0; i < TOTAL_SLOTS; i++) {
+    for (let i = 0; i < slotCount; i++) {
       filled.push({ ...baseItems[i % baseItems.length], slotIndex: i });
     }
     return filled;
-  }, [baseItems]);
+  }, [baseItems, slotCount]);
 
   // Combined ScrollTrigger Scrub + Gentle Idle Drift + Drag Momentum rAF loop
   useEffect(() => {
@@ -291,8 +302,19 @@ export function TabbedShowcaseSection() {
     return (Math.atan2(clientY - cy, clientX - cx) * 180) / Math.PI;
   };
 
+  const resetDragState = () => {
+    dragStateRef.current.isDragging = false;
+    dragStateRef.current.movedDist = 0;
+  };
+
+  const closeModal = () => {
+    resetDragState();
+    setModalVideo(null);
+  };
+
   const handlePointerDown = (e) => {
-    if (isCompact || e.target.closest("button, a")) return;
+    resetDragState();
+    if (modalVideo || isCompact || e.target.closest("button, a")) return;
     const ang = getPointerAngle(e.clientX, e.clientY);
     dragStateRef.current = {
       isDragging: true,
@@ -307,7 +329,7 @@ export function TabbedShowcaseSection() {
 
   const handlePointerMove = (e) => {
     const ds = dragStateRef.current;
-    if (!ds.isDragging) return;
+    if (modalVideo || !ds.isDragging) return;
     const ang = getPointerAngle(e.clientX, e.clientY);
     let delta = ang - ds.lastAngle;
     if (delta > 180) delta -= 360;
@@ -321,13 +343,22 @@ export function TabbedShowcaseSection() {
 
   const handlePointerUp = () => {
     dragStateRef.current.isDragging = false;
+    requestAnimationFrame(() => {
+      if (!dragStateRef.current.isDragging) {
+        dragStateRef.current.movedDist = 0;
+      }
+    });
   };
 
   // Close Video Modal on Escape
   useEffect(() => {
     if (!modalVideo) return;
     const onKey = (e) => {
-      if (e.key === "Escape") setModalVideo(null);
+      if (e.key === "Escape") {
+        dragStateRef.current.isDragging = false;
+        dragStateRef.current.movedDist = 0;
+        setModalVideo(null);
+      }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -410,7 +441,7 @@ export function TabbedShowcaseSection() {
           <ShowcaseLockup meta={currentMeta} className="px-2" />
         </div>
       ) : (
-        /* ── Radial 16-Card Rotating Video Wheel (Clipped at Bottom to Form Arch) ── */
+        /* ── Radial Rotating Video Wheel (Clipped at Bottom to Form Arch) ── */
         <div
           className="relative w-full pointer-events-none"
           style={{ height: isPortrait ? "clamp(580px, 82vh, 800px)" : "clamp(540px, 78vh, 760px)" }}
@@ -419,36 +450,37 @@ export function TabbedShowcaseSection() {
             ref={wheelRef}
             className="absolute left-1/2 pointer-events-none will-change-transform"
             style={{
-              top: `${radius + (isPortrait ? (radius < 450 ? 185 : 210) : 175)}px`,
+              top: `${activeRadius + (isPortrait ? (activeRadius < 450 ? 185 : 210) : 175)}px`,
               width: "1px",
               height: "1px",
               transform: "translate3d(-50%, 0, 0) rotate(0deg)",
             }}
           >
             {loading && wheelItems.length === 0
-              ? Array.from({ length: TOTAL_SLOTS }).map((_, i) => {
-                const angle = i * ANGLE_STEP - 90;
+              ? Array.from({ length: slotCount }).map((_, i) => {
+                const angle = i * angleStep - 90;
                 return (
                   <div
                     key={`skel-arc-${i}`}
                     className={`absolute left-0 top-0 rounded-xl bg-white/[0.04] border border-white/10 animate-pulse ${isPortrait
-                      ? "w-[86px] sm:w-[126px] md:w-[148px] aspect-[9/16]"
+                      ? "aspect-[9/16]"
                       : "w-[145px] sm:w-[195px] md:w-[230px] aspect-[4/3]"
                       }`}
                     style={{
-                      transform: `translate(-50%, -50%) rotate(${angle}deg) translateY(-${radius}px)`,
+                      width: isPortrait ? `${layout.portraitWidth}px` : undefined,
+                      transform: `translate(-50%, -50%) rotate(${angle}deg) translateY(-${activeRadius}px)`,
                     }}
                   />
                 );
               })
               : wheelItems.map((item, i) => {
-                const angle = i * ANGLE_STEP - 90;
+                const angle = i * angleStep - 90;
                 return (
                   <div
                     key={`${activeTab}-slot-${i}`}
                     className="absolute left-0 top-0 pointer-events-auto"
                     style={{
-                      transform: `translate(-50%, -50%) rotate(${angle}deg) translateY(-${radius}px)`,
+                      transform: `translate(-50%, -50%) rotate(${angle}deg) translateY(-${activeRadius}px)`,
                     }}
                   >
                     <button
@@ -460,9 +492,10 @@ export function TabbedShowcaseSection() {
                       }}
                       aria-label={`Play ${item.title}`}
                       className={`group relative block rounded-xl overflow-hidden border border-white/15 bg-[#000A0A] shadow-[0_18px_40px_-12px_rgba(0,0,0,0.7)] transition-all duration-300 hover:scale-105 hover:border-white/60 hover:shadow-[0_24px_50px_-10px_rgba(0,85,75,0.6)] cursor-pointer ${isPortrait
-                        ? "w-[86px] sm:w-[126px] md:w-[148px] aspect-[9/16]"
+                        ? "aspect-[9/16]"
                         : "w-[114px] sm:w-[180px] md:w-[225px] aspect-[4/3]"
                         }`}
+                      style={isPortrait ? { width: `${layout.portraitWidth}px` } : undefined}
                     >
                       <img
                         src={item.thumb}
@@ -497,7 +530,9 @@ export function TabbedShowcaseSection() {
       {modalVideo && (
         <div
           className="fixed inset-0 z-[10000] bg-[#000A0A]/90 backdrop-blur-xl flex items-center justify-center p-4 sm:p-8"
-          onClick={() => setModalVideo(null)}
+          onPointerDown={(e) => e.stopPropagation()}
+          onPointerMove={(e) => e.stopPropagation()}
+          onClick={closeModal}
         >
           <div
             className="relative w-full max-w-[960px] aspect-video rounded-2xl overflow-hidden border border-white/15 bg-[#000A0A] shadow-[0_0_60px_rgba(0,85,75,0.35)]"
@@ -509,11 +544,11 @@ export function TabbedShowcaseSection() {
               loadingLabel="Loading showcase video..."
               roundedClassName="rounded-2xl"
               sectionId={activeTab}
-              onClose={() => setModalVideo(null)}
+              onClose={closeModal}
             />
             <button
               type="button"
-              onClick={() => setModalVideo(null)}
+              onClick={closeModal}
               aria-label="Close modal"
               className="sr-only"
             >

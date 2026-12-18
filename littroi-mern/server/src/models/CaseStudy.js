@@ -58,4 +58,6 @@ const caseStudySchema = new mongoose.Schema(
   { timestamps: true }
 );
 
+caseStudySchema.index({ isPublished: 1, createdAt: -1 });
+
 export const CaseStudy = mongoose.model("CaseStudy", caseStudySchema);

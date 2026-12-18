@@ -68,11 +68,11 @@ export function Footer() {
   };
 
   return (
-    <footer className={`${t.footer} relative border-t pt-16 sm:pt-24 pb-0 overflow-hidden select-none`}>
-      <div className="max-w-[1440px] 3xl:max-w-[1720px] 4xl:max-w-[2160px] w-full mx-auto px-6 sm:px-10 lg:px-14 4xl:px-16 pb-14 sm:pb-20">
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-10 lg:gap-16 items-start">
+    <footer className={`${t.footer} relative border-t pt-12 sm:pt-24 pb-0 overflow-hidden select-none`}>
+      <div className="max-w-[1440px] 3xl:max-w-[1720px] 4xl:max-w-[2160px] w-full mx-auto px-6 sm:px-10 lg:px-14 4xl:px-16 pb-10 sm:pb-20">
+        <div className="grid grid-cols-2 md:grid-cols-12 gap-x-6 gap-y-10 lg:gap-16 items-start">
           {/* Column 1: Build Right With Littroi + Book a Call Pill */}
-          <div className="md:col-span-6 flex flex-col items-start space-y-6 max-w-[580px]">
+          <div className="col-span-2 md:col-span-6 flex flex-col items-start space-y-5 sm:space-y-6 max-w-[580px]">
             <div className="flex items-center gap-3">
               <span className={`w-7 h-px ${t.rule}`} />
               <span className={`${t.font} text-[11px] font-medium tracking-[0.22em] uppercase ${t.eyebrow}`}>
@@ -101,27 +101,30 @@ export function Footer() {
               Ready to turn your podcast and brand videos into an inbound growth engine? Book a direct strategy call with our production team.
             </p>
 
-            <div className="flex flex-wrap items-center gap-3 pt-1 w-full">
+            <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2.5 sm:gap-3 pt-1 w-full">
               <a
                 href={SITE_CONFIG.calendlyUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className={`px-8 py-3.5 rounded-full ${t.primary} ${t.font} text-xs font-medium tracking-[0.18em] uppercase inline-flex items-center justify-center gap-2 transition-all duration-300`}
+                className={`px-3 sm:px-8 py-3.5 rounded-full ${t.primary} ${t.font} text-[10.5px] sm:text-xs font-medium tracking-[0.12em] sm:tracking-[0.18em] uppercase inline-flex items-center justify-center gap-1.5 sm:gap-2 whitespace-nowrap transition-all duration-300`}
               >
                 Book a Call <span aria-hidden="true">→</span>
               </a>
               <Link
                 to="/contact-us"
                 onClick={scrollToTop}
-                className={`px-7 py-3.5 rounded-full border ${t.secondary} ${t.font} text-xs font-medium tracking-[0.18em] uppercase inline-flex items-center justify-center transition-colors`}
+                className={`px-3 sm:px-7 py-3.5 rounded-full border ${t.secondary} ${t.font} text-[10.5px] sm:text-xs font-medium tracking-[0.12em] sm:tracking-[0.18em] uppercase inline-flex items-center justify-center whitespace-nowrap transition-colors`}
               >
                 Contact Studio
               </Link>
             </div>
           </div>
 
+          {/* Mobile divider separating CTA from directory columns */}
+          <div aria-hidden="true" className={`col-span-2 md:hidden border-t ${t.divider}`} />
+
           {/* Column 2: Navigation */}
-          <div className="md:col-span-3 flex flex-col items-start">
+          <div className="col-span-1 md:col-span-3 flex flex-col items-start">
             <h3 className={`${t.font} text-[11px] font-medium tracking-[0.22em] uppercase ${t.eyebrow} mb-4 m-0`}>
               NAVIGATION
             </h3>
@@ -147,15 +150,15 @@ export function Footer() {
           </div>
 
           {/* Column 3: Studio Info & Socials */}
-          <div className="md:col-span-3 flex flex-col items-start space-y-5">
-            <div>
+          <div className="col-span-1 md:col-span-3 flex flex-col items-start space-y-6 min-w-0">
+            <div className="w-full min-w-0">
               <h3 className={`${t.font} text-[11px] font-medium tracking-[0.22em] uppercase ${t.eyebrow} mb-3 m-0`}>
                 STUDIO
               </h3>
               <p className={`${t.font} text-sm ${t.body} m-0`}>Bareilly, India</p>
               <a
                 href={`mailto:${SITE_CONFIG.email}`}
-                className={`${t.font} text-sm ${t.link} transition-colors block mt-1`}
+                className={`${t.font} text-sm ${t.link} transition-colors block mt-1.5 break-all`}
               >
                 {SITE_CONFIG.email}
               </a>
@@ -163,7 +166,7 @@ export function Footer() {
                 href={`https://wa.me/${SITE_CONFIG.phone.replace(/\D/g, "")}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className={`${t.font} text-sm ${t.link} transition-colors block mt-1`}
+                className={`${t.font} text-sm ${t.link} transition-colors block mt-1.5`}
               >
                 Talk on WhatsApp
               </a>
@@ -173,7 +176,7 @@ export function Footer() {
               <h3 className={`${t.font} text-[11px] font-medium tracking-[0.22em] uppercase ${t.eyebrow} mb-3 m-0`}>
                 SOCIAL
               </h3>
-              <div className="flex flex-wrap gap-3">
+              <div className="flex flex-wrap gap-2.5 sm:gap-3">
                 {SOCIAL_LINKS.map((social) => (
                   <a
                     key={social.label}
@@ -182,9 +185,9 @@ export function Footer() {
                     rel="noopener noreferrer"
                     aria-label={`Littroi on ${social.label}`}
                     title={social.label}
-                    className={`group flex h-11 w-11 items-center justify-center rounded-full border border-white/25 ${t.body} transition-all duration-300 hover:-translate-y-0.5 hover:border-white hover:bg-white hover:text-[#000A0A]`}
+                    className={`group flex h-10 w-10 sm:h-11 sm:w-11 items-center justify-center rounded-full border border-white/25 ${t.body} transition-all duration-300 hover:-translate-y-0.5 hover:border-white hover:bg-white hover:text-[#000A0A]`}
                   >
-                    <svg viewBox={social.viewBox} aria-hidden="true" className="h-[17px] w-[17px] fill-current transition-transform duration-300 group-hover:scale-110">
+                    <svg viewBox={social.viewBox} aria-hidden="true" className="h-4 w-4 sm:h-[17px] sm:w-[17px] fill-current transition-transform duration-300 group-hover:scale-110">
                       <path d={social.path} />
                     </svg>
                   </a>
@@ -196,7 +199,7 @@ export function Footer() {
       </div>
 
       {/* Monumental logo wordmark */}
-      <div className={`border-t ${t.divider} max-w-[1440px] 3xl:max-w-[1720px] 4xl:max-w-[2160px] mx-auto px-6 sm:px-10 lg:px-14 pt-12 sm:pt-16 pb-8 text-center`}>
+      <div className={`border-t ${t.divider} max-w-[1440px] 3xl:max-w-[1720px] 4xl:max-w-[2160px] mx-auto px-6 sm:px-10 lg:px-14 pt-10 sm:pt-16 pb-8 text-center`}>
         <img
           src={wordmarkImg}
           alt="Littroi"
@@ -208,18 +211,20 @@ export function Footer() {
           className="block mx-auto w-full max-w-275 h-auto select-none opacity-90"
         />
 
-        <div className={`mt-8 pt-6 border-t ${t.divider} flex flex-col sm:flex-row items-center justify-between gap-4 ${t.font} text-[11px] tracking-[0.2em] uppercase ${t.body}`}>
-          <span>© 2026 LITTROI. ALL RIGHTS RESERVED.</span>
-          <Link to="/legal-policies" onClick={scrollToTop} className={`${t.social} transition-colors`}>
-            PRIVACY · TERMS
-          </Link>
-          <button
-            type="button"
-            onClick={scrollToTop}
-            className={`${t.social} transition-colors cursor-pointer`}
-          >
-            BACK TO TOP ↑
-          </button>
+        <div className={`mt-7 sm:mt-8 pt-6 border-t ${t.divider} flex flex-col sm:flex-row items-center justify-between gap-3.5 sm:gap-4 ${t.font} text-[10px] sm:text-[11px] tracking-[0.14em] sm:tracking-[0.2em] uppercase ${t.body}`}>
+          <span className="text-center">© 2026 LITTROI. ALL RIGHTS RESERVED.</span>
+          <div className="flex items-center justify-between w-full sm:w-auto sm:contents">
+            <Link to="/legal-policies" onClick={scrollToTop} className={`${t.social} transition-colors`}>
+              PRIVACY · TERMS
+            </Link>
+            <button
+              type="button"
+              onClick={scrollToTop}
+              className={`${t.social} transition-colors cursor-pointer`}
+            >
+              BACK TO TOP ↑
+            </button>
+          </div>
         </div>
       </div>
     </footer>

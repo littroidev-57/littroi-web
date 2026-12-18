@@ -17,8 +17,7 @@ import {
   RotateCcw,
   Check,
   Clock,
-  FileText,
-  Sliders
+  FileText
 } from "lucide-react";
 import { autoFormatTextToHtml, calculateReadingStats, extractMetadataFromText } from "../../utils/blogFormatter";
 

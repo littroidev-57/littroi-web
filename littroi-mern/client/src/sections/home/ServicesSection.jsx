@@ -17,7 +17,6 @@ import {
 import { SITE_CONFIG } from "../../utils/constants";
 import clipPodcastA from "../../assets/immersive/clips/podcast-a.mp4";
 import clipPodcastB from "../../assets/immersive/clips/podcast-b.mp4";
-import clipShortForm from "../../assets/immersive/clips/shortform.mp4";
 import thumbnailVariantA from "../../assets/thumbnail-variant-a.jpg";
 import thumbnailVariantB from "../../assets/thumbnail-variant-b.jpg";
 
@@ -242,25 +241,31 @@ function Phone({ className = "", style, children }) {
   );
 }
 
+const SHORT_FORM_VIDEOS = {
+  left: "vIVtrsp54Kc",
+  middle: "nlc7CCuR1ew",
+  right: "yD7pK3WVp4M",
+};
+
 function ShortFormScene({ live }) {
   return (
     <>
       {[
-        { left: 40, rotate: -9, startRatio: 0.33 },
-        { left: 308, rotate: 9, startRatio: 0.66 },
+        { left: 40, rotate: -9, videoId: SHORT_FORM_VIDEOS.left, title: "Short-form left preview" },
+        { left: 308, rotate: 9, videoId: SHORT_FORM_VIDEOS.right, title: "Short-form right preview" },
       ].map((p) => (
         <Phone
           key={p.left}
           className="top-[80px] h-[210px] w-[112px] opacity-75"
           style={{ left: p.left, transform: `rotate(${p.rotate}deg)` }}
         >
-          <LoopClip
-            src={clipShortForm}
+          <YoutubeLoopClip
+            videoId={p.videoId}
             active={live}
-            startRatio={p.startRatio}
-            className="absolute inset-0 h-full w-full object-cover"
+            title={p.title}
+            scaleClass="scale-[1.22]"
           />
-          <span className="absolute inset-0 bg-gradient-to-b from-[#000A0A]/30 via-transparent to-[#000A0A]/75" />
+          <span className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#000A0A]/30 via-transparent to-[#000A0A]/75" />
           <span className="absolute left-1/2 top-1.5 h-[4px] w-8 -translate-x-1/2 rounded-full bg-[#000A0A]" />
           <span className="absolute bottom-4 left-3 h-[4px] w-16 rounded-full bg-white/60" />
           <span className="absolute bottom-2 left-3 h-[4px] w-10 rounded-full bg-white/30" />
@@ -268,8 +273,13 @@ function ShortFormScene({ live }) {
       ))}
 
       <Phone className="left-[160px] top-[26px] z-10 h-[300px] w-[140px]">
-        <LoopClip src={clipShortForm} active={live} className="absolute inset-0 h-full w-full object-cover" />
-        <span className="absolute inset-0 bg-gradient-to-b from-[#000A0A]/35 via-transparent to-[#000A0A]/75" />
+        <YoutubeLoopClip
+          videoId={SHORT_FORM_VIDEOS.middle}
+          active={live}
+          title="Short-form center preview"
+          scaleClass="scale-[1.32]"
+        />
+        <span className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#000A0A]/35 via-transparent to-[#000A0A]/75" />
         <span className="absolute left-1/2 top-2 h-[5px] w-10 -translate-x-1/2 rounded-full bg-[#000A0A]" />
         <div className="absolute inset-x-0 top-[92px] flex flex-col items-center gap-0.5">
           {["STOP", "THE", "SCROLL"].map((w, i) => (

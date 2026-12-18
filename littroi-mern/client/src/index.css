@@ -60,6 +60,12 @@
     font-family: 'Syne', 'benzine', sans-serif;
   }
 
+  ::selection {
+    background-color: #FFFFFF;
+    color: #000A0A;
+    -webkit-text-fill-color: #000A0A;
+  }
+
   /* Custom scrollbar */
   ::-webkit-scrollbar {
     width: 8px;

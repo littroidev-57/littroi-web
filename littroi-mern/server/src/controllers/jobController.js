@@ -1,47 +1,66 @@
 import { Job } from "../models/Job.js";
+import { escapeRegex, getOptionalUser, parsePagination, pickFields } from "../utils/helpers.js";
+
+const JOB_ALLOWED_FIELDS = [
+  "title",
+  "department",
+  "location",
+  "type",
+  "employmentType",
+  "experience",
+  "salary",
+  "overview",
+  "description",
+  "responsibilities",
+  "requirements",
+  "slug",
+  "applyEmail",
+  "isActive"
+];
 
 export const getJobs = async (req, res, next) => {
   try {
-    const { department, search, page, limit, all } = req.query;
-    const filter = all === "true" ? {} : { isActive: true };
+    const { department, search, all } = req.query;
+    const isAdminOrEditor = all === "true" && Boolean(getOptionalUser(req));
+    const filter = isAdminOrEditor ? {} : { isActive: true };
 
-    if (department && department !== "all") {
-      filter.department = department;
+    if (department && department !== "all" && typeof department === "string") {
+      filter.department = department.trim();
     }
 
-    if (search) {
+    const safeSearch = escapeRegex(search);
+    if (safeSearch) {
       filter.$or = [
-        { title: { $regex: search, $options: "i" } },
-        { department: { $regex: search, $options: "i" } },
-        { location: { $regex: search, $options: "i" } },
-        { type: { $regex: search, $options: "i" } }
+        { title: { $regex: safeSearch, $options: "i" } },
+        { department: { $regex: safeSearch, $options: "i" } },
+        { location: { $regex: safeSearch, $options: "i" } },
+        { type: { $regex: safeSearch, $options: "i" } }
       ];
     }
 
-    const total = await Job.countDocuments(filter);
-    let query = Job.find(filter).sort({ createdAt: -1 });
+    const pagination = parsePagination(req.query);
+    const baseQuery = Job.find(filter).sort({ createdAt: -1 });
 
-    if (page && limit) {
-      const pageNum = Math.max(1, parseInt(page, 10) || 1);
-      const limitNum = Math.max(1, parseInt(limit, 10) || 10);
-      query = query.skip((pageNum - 1) * limitNum).limit(limitNum);
-
-      const jobs = await query;
+    if (pagination) {
+      const [total, jobs] = await Promise.all([
+        Job.countDocuments(filter),
+        baseQuery.skip(pagination.skip).limit(pagination.limitNum).lean()
+      ]);
       return res.json({
         success: true,
         count: jobs.length,
         total,
-        totalPages: Math.ceil(total / limitNum) || 1,
-        currentPage: pageNum,
+        totalPages: Math.ceil(total / pagination.limitNum) || 1,
+        currentPage: pagination.pageNum,
         data: jobs
       });
     }
 
-    const jobs = await query;
+    const jobs = await baseQuery.lean();
     res.json({
       success: true,
       count: jobs.length,
-      total,
+      total: jobs.length,
       data: jobs
     });
   } catch (error) {
@@ -51,7 +70,8 @@ export const getJobs = async (req, res, next) => {
 
 export const createJob = async (req, res, next) => {
   try {
-    const job = await Job.create(req.body);
+    const payload = pickFields(req.body, JOB_ALLOWED_FIELDS);
+    const job = await Job.create(payload);
     res.status(201).json({ success: true, data: job });
   } catch (error) {
     next(error);
@@ -60,7 +80,8 @@ export const createJob = async (req, res, next) => {
 
 export const updateJob = async (req, res, next) => {
   try {
-    const job = await Job.findByIdAndUpdate(req.params.id, req.body, {
+    const payload = pickFields(req.body, JOB_ALLOWED_FIELDS);
+    const job = await Job.findByIdAndUpdate(req.params.id, payload, {
       new: true,
       runValidators: true
     });

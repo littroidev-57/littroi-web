@@ -1,4 +1,4 @@
-import React, { useState, useRef } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import { motion, AnimatePresence, MotionConfig, useScroll, useTransform, useSpring, useReducedMotion } from "framer-motion";
 import { Mail, MapPin, ArrowUpRight, Plus, Copy, Check, Video, ShieldCheck, Sparkles, X, ExternalLink, Clock } from "lucide-react";
 import { SEO } from "../utils/seo";
@@ -11,11 +11,11 @@ import { PondRipple } from "../components/animations/PondRipple";
 const EASE = [0.16, 1, 0.3, 1];
 const HEADING_FONT = "'Syne', 'Benzin', sans-serif";
 const CONTAINER =
-  "max-w-[1400px] 3xl:max-w-[1720px] 4xl:max-w-[2160px] w-full mx-auto px-5 sm:px-10 lg:px-16 4xl:px-20";
+  "max-w-[1400px] 3xl:max-w-[1720px] 4xl:max-w-[2160px] w-full mx-auto px-6 sm:px-10 lg:px-16 4xl:px-20";
 
 // Hairline at the top of a section, inset to the same edges as the content
 const DIVIDER =
-  "relative before:absolute before:top-0 before:h-px before:bg-white/10 before:inset-x-5 sm:before:inset-x-10 lg:before:inset-x-16 4xl:before:inset-x-20";
+  "relative before:absolute before:top-0 before:h-px before:bg-white/10 before:inset-x-6 sm:before:inset-x-10 lg:before:inset-x-16 4xl:before:inset-x-20";
 
 const FOUNDER_IMG = "https://res.cloudinary.com/eikgki2a/image/upload/v1788583992/Vishal-Singh-Mahar-Founder-scaled.png";
 const FOUNDER_IMG_FALLBACK = "https://res.cloudinary.com/eikgki2a/image/upload/v1788584201/Vishal-Singh-Mahar-Founder-685x1024_1.png";
@@ -253,13 +253,41 @@ export function Contact() {
   const [activeFaq, setActiveFaq] = useState(null);
   const [copiedEmail, setCopiedEmail] = useState(false);
   const [calendarLoaded, setCalendarLoaded] = useState(false);
+  const [isDesktop, setIsDesktop] = useState(() =>
+    typeof window !== "undefined" ? window.innerWidth >= 1024 : true
+  );
+  const [calendarHeight, setCalendarHeight] = useState(() =>
+    typeof window !== "undefined" && window.innerWidth < 640 ? 960 : 780
+  );
   const reduceMotion = useReducedMotion();
 
-  // Hero drifts up at two speeds as it scrolls away
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 1024px)");
+    const onChange = (e) => setIsDesktop(e.matches);
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, []);
+
+  // Resize the inline calendar container to match Calendly's reported page height
+  useEffect(() => {
+    const handleMessage = (e) => {
+      if (e.origin !== "https://calendly.com") return;
+      if (e.data?.event === "calendly.page_height" && e.data?.payload?.height) {
+        const parsed = parseInt(String(e.data.payload.height), 10);
+        if (Number.isFinite(parsed) && parsed >= 500) {
+          setCalendarHeight(parsed);
+        }
+      }
+    };
+    window.addEventListener("message", handleMessage);
+    return () => window.removeEventListener("message", handleMessage);
+  }, []);
+
+  // Hero drifts up at two speeds as it scrolls away (desktop only so it never crowds the eyebrow on mobile)
   const heroRef = useRef(null);
   const { scrollYProgress: heroProgress } = useScroll({ target: heroRef, offset: ["start start", "end start"] });
-  const heroHeadingY = useTransform(heroProgress, [0, 1], [0, reduceMotion ? 0 : -110]);
-  const heroIntroY = useTransform(heroProgress, [0, 1], [0, reduceMotion ? 0 : -40]);
+  const heroHeadingY = useTransform(heroProgress, [0, 1], [0, reduceMotion || !isDesktop ? 0 : -110]);
+  const heroIntroY = useTransform(heroProgress, [0, 1], [0, reduceMotion || !isDesktop ? 0 : -40]);
 
   // Agenda line fills as the three steps scroll through the screen
   const agendaRef = useRef(null);
@@ -312,7 +340,7 @@ export function Contact() {
 
       <div className="home-editorial relative text-white min-h-screen select-none overflow-x-clip">
         {/* ============================== HERO ============================== */}
-        <section ref={heroRef} className={`${CONTAINER} pt-36 sm:pt-44 pb-12 sm:pb-16`}>
+        <section ref={heroRef} className={`${CONTAINER} pt-32 sm:pt-44 pb-12 sm:pb-16`}>
           <div className="mb-7 sm:mb-9">
             <Eyebrow delay={0.05}>Contact</Eyebrow>
           </div>
@@ -378,23 +406,26 @@ export function Contact() {
         </section>
 
         {/* ============================== CALENDAR ============================== */}
-        <section id="calendar-section" className={`${CONTAINER} scroll-mt-24 pb-20 sm:pb-28`}>
+        <section
+          id="calendar-section"
+          className="max-w-[1400px] 3xl:max-w-[1720px] 4xl:max-w-[2160px] w-full mx-auto px-2.5 sm:px-10 lg:px-16 4xl:px-20 scroll-mt-24 pb-20 sm:pb-28"
+        >
           <motion.div
             initial={{ opacity: 0, y: 40 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.9, delay: 0.5, ease: EASE }}
             className="w-full rounded-3xl overflow-hidden bg-[#000A0A]/70 border border-white/15 backdrop-blur-sm shadow-[0_40px_90px_-30px_rgba(0,0,0,0.9)]"
           >
-            <div className="flex flex-wrap items-center justify-between gap-3 px-5 sm:px-8 py-5 border-b border-white/10">
-              <div className="flex items-center gap-3">
-                <span className="relative flex w-2.5 h-2.5">
+            <div className="flex items-center justify-between gap-2 sm:gap-3 px-4 sm:px-8 py-4 sm:py-5 border-b border-white/10">
+              <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+                <span className="relative flex w-2 h-2 sm:w-2.5 sm:h-2.5 shrink-0">
                   <span className="ct-ping absolute inset-0 rounded-full bg-white" />
-                  <span className="relative w-2.5 h-2.5 rounded-full bg-white" />
+                  <span className="relative w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-white" />
                 </span>
-                <span className="font-poppins text-[11px] sm:text-[12px] font-semibold uppercase tracking-[0.2em] text-white">
+                <span className="font-poppins text-[10px] sm:text-[12px] font-semibold uppercase tracking-[0.12em] sm:tracking-[0.2em] text-white truncate">
                   Direct booking calendar
                 </span>
-                <span className="hidden sm:inline-flex items-center gap-1.5 ml-2 font-poppins text-[11px] text-white/50">
+                <span className="hidden md:inline-flex items-center gap-1.5 ml-2 font-poppins text-[11px] text-white/50 shrink-0">
                   <Clock size={12} /> Reply within 24h
                 </span>
               </div>
@@ -403,14 +434,18 @@ export function Contact() {
                 href={SITE_CONFIG.calendlyUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group inline-flex items-center gap-1.5 font-poppins text-[11px] font-medium uppercase tracking-[0.16em] text-white/80 border-b border-white/25 pb-0.5 hover:text-white hover:border-white transition-colors"
+                className="group shrink-0 inline-flex items-center gap-1.5 font-poppins text-[10px] sm:text-[11px] font-medium uppercase tracking-[0.12em] sm:tracking-[0.16em] text-white/80 border-b border-white/25 pb-0.5 hover:text-white hover:border-white transition-colors whitespace-nowrap"
               >
-                Open in full tab
-                <ExternalLink size={12} className="transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+                <span className="sm:hidden">Full tab</span>
+                <span className="hidden sm:inline">Open in full tab</span>
+                <ExternalLink size={11} className="sm:w-3 sm:h-3 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
               </a>
             </div>
 
-            <div className="relative w-full min-h-[960px] sm:min-h-[780px]">
+            <div
+              className="relative w-full transition-[height] duration-300 ease-out"
+              style={{ height: `${calendarHeight}px` }}
+            >
               {/* Shown until the booking calendar has loaded */}
               <AnimatePresence>
                 {!calendarLoaded && (
@@ -428,13 +463,9 @@ export function Contact() {
               </AnimatePresence>
               <iframe
                 src={calendarSrc}
-                width="100%"
-                height="780"
-                frameBorder="0"
-                loading="lazy"
                 title="Schedule a Strategy Call with Littroi"
                 onLoad={() => setCalendarLoaded(true)}
-                className={`relative w-full h-full min-h-[960px] sm:min-h-[780px] block transition-opacity duration-700 ${calendarLoaded ? "opacity-100" : "opacity-0"}`}
+                className={`relative w-full h-full border-0 block transition-opacity duration-700 ${calendarLoaded ? "opacity-100" : "opacity-0"}`}
               />
             </div>
           </motion.div>
@@ -533,12 +564,12 @@ export function Contact() {
                 suites.”
               </motion.blockquote>
 
-              <div className="grid grid-cols-3 gap-3 sm:gap-4">
+              <div className="grid grid-cols-3 gap-2.5 sm:gap-4">
                 {STATS.map((stat, i) => (
-                  <SpotlightCard key={stat.label} className="p-4 sm:p-6" {...rise(0.2 + i * 0.08)}>
+                  <SpotlightCard key={stat.label} className="p-3.5 sm:p-6" {...rise(0.2 + i * 0.08)}>
                     <p
                       className="m-0 text-white"
-                      style={{ fontFamily: HEADING_FONT, fontWeight: 500, fontSize: "clamp(22px, 2.6vw, 40px)", lineHeight: 1.05 }}
+                      style={{ fontFamily: HEADING_FONT, fontWeight: 500, fontSize: "clamp(19px, 2.6vw, 40px)", lineHeight: 1.05 }}
                     >
                       <CountUpNumber value={stat.value} duration={2.2} delay={0.1 + i * 0.15} />
                     </p>
@@ -579,7 +610,7 @@ export function Contact() {
           >
             <RevealLine>Is Littroi the</RevealLine>
             <RevealLine delay={0.1}>
-              <span className="accent-italic">right fit</span> for you?
+              <span className="accent-italic pr-[0.12em]">right fit</span> for you?
             </RevealLine>
           </SectionHeading>
 
@@ -589,7 +620,7 @@ export function Contact() {
                 className="m-0 mb-7 text-white uppercase"
                 style={{ fontFamily: HEADING_FONT, fontWeight: 500, fontSize: "clamp(20px, 1.8vw, 26px)", letterSpacing: "-0.01em" }}
               >
-                We are your <span className="accent-italic">ideal partner</span> if:
+                We are your <span className="accent-italic pr-[0.12em]">ideal partner</span> if:
               </h3>
               <ul className="m-0 p-0 list-none flex flex-col gap-4">
                 {FIT_CRITERIA.ideal.map((point, idx) => (
@@ -608,7 +639,7 @@ export function Contact() {
                 className="m-0 mb-7 text-white/80 uppercase"
                 style={{ fontFamily: HEADING_FONT, fontWeight: 500, fontSize: "clamp(20px, 1.8vw, 26px)", letterSpacing: "-0.01em" }}
               >
-                We may <span className="accent-italic">not</span> be a fit if:
+                We may <span className="accent-italic pr-[0.12em]">not</span> be a fit if:
               </h3>
               <ul className="m-0 p-0 list-none flex flex-col gap-4">
                 {FIT_CRITERIA.notIdeal.map((point, idx) => (

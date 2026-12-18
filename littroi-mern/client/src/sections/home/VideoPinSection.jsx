@@ -1,7 +1,8 @@
 import React, { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import showreelVideo from "../../assets/vidssave.com-Littroi-Showreel-720P.mp4";
+import { SITE_CONFIG } from "../../utils/constants";
+const showreelVideo = SITE_CONFIG.showreelUrl;
 
 gsap.registerPlugin(ScrollTrigger);
 

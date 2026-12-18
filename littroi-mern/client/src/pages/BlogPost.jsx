@@ -5,7 +5,6 @@ import { ArrowLeft, Calendar, Clock, Share2, Check, Eye, ChevronUp, ArrowUpRight
 import { SEO } from "../utils/seo";
 import { SITE_CONFIG } from "../utils/constants";
 import { blogAPI } from "../services/api";
-import { blogPosts as fallbackBlogs } from "../data/blogPosts";
 import { autoFormatTextToHtml } from "../utils/blogFormatter";
 import { BlogImage, BlogCard } from "../components/blog/blogShared";
 import { RevealLine } from "../components/animations/EditorialText";
@@ -48,30 +47,31 @@ export function BlogPost() {
   }, []);
 
   useEffect(() => {
+    let isMounted = true;
     const fetchPost = async () => {
       setLoading(true);
       try {
-        const found = await blogAPI.getBySlug(slug);
-        if (found) {
-          setPost(found);
-        } else {
-          const staticMatch = fallbackBlogs.find((b) => b.slug === slug || b.id === slug);
-          setPost(staticMatch || null);
-        }
-
-        const allPosts = await blogAPI.getAll();
+        const [found, allPosts] = await Promise.all([
+          blogAPI.getBySlug(slug),
+          blogAPI.getAll({ summary: "true" })
+        ]);
+        if (!isMounted) return;
+        setPost(found || null);
         if (allPosts && allPosts.length) {
           setRelatedPosts(allPosts.filter((p) => (p.slug || p.id) !== slug).slice(0, 3));
         }
       } catch (err) {
         console.error("Failed to load blog post:", err);
       } finally {
-        setLoading(false);
+        if (isMounted) setLoading(false);
       }
     };
 
     fetchPost();
     window.scrollTo({ top: 0, behavior: "smooth" });
+    return () => {
+      isMounted = false;
+    };
   }, [slug]);
 
   // Session-guarded view increment

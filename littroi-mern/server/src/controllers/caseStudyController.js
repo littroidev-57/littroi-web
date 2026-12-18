@@ -1,46 +1,82 @@
 import { CaseStudy } from "../models/CaseStudy.js";
+import { escapeRegex, getOptionalUser, parsePagination, pickFields } from "../utils/helpers.js";
+
+const CASE_STUDY_ALLOWED_FIELDS = [
+  "title",
+  "name",
+  "slug",
+  "client",
+  "handle",
+  "initials",
+  "thumbColor",
+  "category",
+  "cardCat",
+  "num",
+  "tags",
+  "filters",
+  "coverImage",
+  "images",
+  "beforeImage",
+  "afterImage",
+  "beforeLabel",
+  "afterLabel",
+  "beforeAfter",
+  "videoUrl",
+  "stats",
+  "metrics",
+  "challenge",
+  "approach",
+  "solution",
+  "shortDescription",
+  "description",
+  "deliverables",
+  "testimonial",
+  "isPublished"
+];
 
 export const getCaseStudies = async (req, res, next) => {
   try {
-    const { category, search, page, limit, all } = req.query;
-    const filter = all === "true" ? {} : { isPublished: true };
+    const { category, search, all } = req.query;
+    const isAdminOrEditor = all === "true" && Boolean(getOptionalUser(req));
+    const filter = isAdminOrEditor ? {} : { isPublished: true };
 
-    if (category && category !== "all") {
-      filter.category = { $regex: new RegExp(category, "i") };
+    const safeCategory = escapeRegex(category);
+    if (safeCategory && category !== "all") {
+      filter.category = { $regex: new RegExp(safeCategory, "i") };
     }
 
-    if (search) {
+    const safeSearch = escapeRegex(search);
+    if (safeSearch) {
       filter.$or = [
-        { title: { $regex: search, $options: "i" } },
-        { client: { $regex: search, $options: "i" } },
-        { tags: { $regex: search, $options: "i" } }
+        { title: { $regex: safeSearch, $options: "i" } },
+        { client: { $regex: safeSearch, $options: "i" } },
+        { tags: { $regex: safeSearch, $options: "i" } }
       ];
     }
 
-    const total = await CaseStudy.countDocuments(filter);
-    let query = CaseStudy.find(filter).sort({ createdAt: -1 });
+    const pagination = parsePagination(req.query);
+    const baseQuery = CaseStudy.find(filter).sort({ createdAt: -1 });
 
-    if (page && limit) {
-      const pageNum = Math.max(1, parseInt(page, 10) || 1);
-      const limitNum = Math.max(1, parseInt(limit, 10) || 10);
-      query = query.skip((pageNum - 1) * limitNum).limit(limitNum);
-
-      const studies = await query;
+    if (pagination) {
+      const [total, studies] = await Promise.all([
+        CaseStudy.countDocuments(filter),
+        baseQuery.skip(pagination.skip).limit(pagination.limitNum).lean()
+      ]);
       return res.json({
         success: true,
         count: studies.length,
         total,
-        totalPages: Math.ceil(total / limitNum) || 1,
-        currentPage: pageNum,
+        totalPages: Math.ceil(total / pagination.limitNum) || 1,
+        currentPage: pagination.pageNum,
         data: studies
       });
     }
 
-    const studies = await query;
+    const studies = await baseQuery.lean();
     res.json({
       success: true,
       count: studies.length,
-      total,
+      total: studies.length,
       data: studies
     });
   } catch (error) {
@@ -50,7 +86,11 @@ export const getCaseStudies = async (req, res, next) => {
 
 export const getCaseStudyBySlug = async (req, res, next) => {
   try {
-    const study = await CaseStudy.findOne({ slug: req.params.slug, isPublished: true });
+    const isAdminOrEditor = Boolean(getOptionalUser(req));
+    const query = isAdminOrEditor
+      ? { slug: req.params.slug }
+      : { slug: req.params.slug, isPublished: true };
+    const study = await CaseStudy.findOne(query).lean();
     if (!study) {
       return res.status(404).json({ success: false, message: "Case study not found" });
     }
@@ -62,7 +102,8 @@ export const getCaseStudyBySlug = async (req, res, next) => {
 
 export const createCaseStudy = async (req, res, next) => {
   try {
-    const study = await CaseStudy.create(req.body);
+    const payload = pickFields(req.body, CASE_STUDY_ALLOWED_FIELDS);
+    const study = await CaseStudy.create(payload);
     res.status(201).json({ success: true, data: study });
   } catch (error) {
     next(error);
@@ -71,7 +112,8 @@ export const createCaseStudy = async (req, res, next) => {
 
 export const updateCaseStudy = async (req, res, next) => {
   try {
-    const study = await CaseStudy.findByIdAndUpdate(req.params.id, req.body, {
+    const payload = pickFields(req.body, CASE_STUDY_ALLOWED_FIELDS);
+    const study = await CaseStudy.findByIdAndUpdate(req.params.id, payload, {
       new: true,
       runValidators: true
     });

@@ -396,6 +396,7 @@ function SingleSlideTeamRow({ members, interval = 3000, initialDelay = 0 }) {
                   <img
                     src={member.image}
                     alt={member.name}
+                    style={member.imageStyle}
                     className="w-full h-full object-cover pointer-events-none select-none"
                     loading={idx === 0 ? "eager" : "lazy"}
                     decoding="async"
@@ -535,6 +536,7 @@ export function About() {
       name: "Arpit Kumar",
       role: "Video Editor",
       image: "https://res.cloudinary.com/eikgki2a/image/upload/v1795684683/MY_PIC_02.png",
+      imageStyle: { transform: "scale(1.18)", transformOrigin: "50% 14%" },
     },
     {
       name: "Mayank Saxena",
@@ -902,16 +904,19 @@ export function About() {
               >
                 <div className="w-full aspect-[3/4] rounded-2xl overflow-hidden border border-white/12 bg-[#000A0A] shadow-lg relative flex items-center justify-center transition-colors duration-500 group-hover:border-white/45">
                   {member.image ? (
-                    <img
-                      src={member.image}
-                      alt={member.name}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                      loading="lazy"
-                      decoding="async"
-                      onError={(e) => {
-                        e.target.style.display = "none";
-                      }}
-                    />
+                    <div className="w-full h-full group-hover:scale-105 transition-transform duration-500">
+                      <img
+                        src={member.image}
+                        alt={member.name}
+                        style={member.imageStyle}
+                        className="w-full h-full object-cover"
+                        loading="lazy"
+                        decoding="async"
+                        onError={(e) => {
+                          e.target.style.display = "none";
+                        }}
+                      />
+                    </div>
                   ) : (
                     <div className="w-full h-full flex flex-col items-center justify-center p-6 text-center bg-gradient-to-b from-white/[0.06] via-transparent to-transparent">
                       <div

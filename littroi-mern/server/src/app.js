@@ -23,13 +23,16 @@ dotenv.config();
 
 const app = express();
 
+// Trust first reverse proxy (Render / Vercel / Nginx) so rate limiting uses the real client IP
+app.set("trust proxy", 1);
+
 // Disable X-Powered-By header to obscure server technology stack
 app.disable("x-powered-by");
 
 // Security Headers
 app.use(helmet({ crossOriginResourcePolicy: false }));
 
-// CORS Config — Production domains, Vercel edge previews, and local development
+// CORS Config — Production domains, Littroi Vercel previews, and local development
 const allowedOrigins = [
   process.env.CLIENT_URL,
   "https://littroi.com",
@@ -43,33 +46,39 @@ const allowedOrigins = [
   "http://127.0.0.1:5175"
 ].filter(Boolean);
 
-app.use(
-  cors({
-    origin: (origin, callback) => {
-      if (!origin) return callback(null, true);
+const corsOptions = {
+  origin: (origin, callback) => {
+    if (!origin) return callback(null, true);
+    if (allowedOrigins.includes(origin)) {
+      return callback(null, true);
+    }
+    if (process.env.NODE_ENV !== "production") {
       if (
-        allowedOrigins.includes(origin) ||
-        /^http:\/\/(localhost|127\.0\.0\.1|192\.168\.\d+\.\d+|10\.\d+\.\d+\.\d+|172\.(1[6-9]|2\d|3[01])\.\d+\.\d+)(:\d+)?$/.test(origin)
+        /^http:\/\/(localhost|127\.0\.0\.1|192\.168\.\d+\.\d+|10\.\d+\.\d+\.\d+|172\.(1[6-9]|2\d|3[01])\.\d+\.\d+)(:\d+)?$/.test(
+          origin
+        )
       ) {
         return callback(null, true);
       }
-      try {
-        const parsed = new URL(origin);
-        if (parsed.hostname.endsWith(".vercel.app")) {
-          return callback(null, true);
-        }
-      } catch {}
       if (process.env.NODE_ENV === "development") {
         return callback(null, true);
       }
-      return callback(new Error("CORS policy violation: origin not permitted"));
-    },
-    credentials: true,
-    methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
-    allowedHeaders: ["Content-Type", "Authorization"]
-  })
-);
-app.options("*", cors());
+    }
+    try {
+      const parsed = new URL(origin);
+      if (parsed.protocol === "https:" && /^littroi(?:-[a-z0-9-]+)*\.vercel\.app$/i.test(parsed.hostname)) {
+        return callback(null, true);
+      }
+    } catch {}
+    return callback(new Error("CORS policy violation: origin not permitted"));
+  },
+  credentials: true,
+  methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+  allowedHeaders: ["Content-Type", "Authorization"]
+};
+
+app.use(cors(corsOptions));
+app.options("*", cors(corsOptions));
 
 
 // Logging
@@ -94,8 +103,8 @@ app.get(["/wp-sitemap.xml", "/wp-sitemap*"], (req, res) => {
 });
 
 // Request Parsers, Cookies & Rate Limiter
-app.use(express.json({ limit: "10mb" }));
-app.use(express.urlencoded({ extended: true, limit: "10mb" }));
+app.use(express.json({ limit: "2mb" }));
+app.use(express.urlencoded({ extended: true, limit: "2mb" }));
 app.use(cookieParser());
 app.use("/api/", apiLimiter);
 

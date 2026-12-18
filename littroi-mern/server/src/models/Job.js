@@ -39,4 +39,7 @@ jobSchema.pre("save", function (next) {
   next();
 });
 
+jobSchema.index({ isActive: 1, createdAt: -1 });
+jobSchema.index({ department: 1, isActive: 1 });
+
 export const Job = mongoose.model("Job", jobSchema);

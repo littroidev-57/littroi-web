@@ -1,10 +1,11 @@
 import jwt from "jsonwebtoken";
 import { User } from "../models/User.js";
+import { getJwtSecret } from "../utils/helpers.js";
 
 const generateToken = (user) => {
   return jwt.sign(
     { id: user._id, role: user.role, email: user.email },
-    process.env.JWT_SECRET || "littroi_super_secret_jwt_key_2026_production_ready",
+    getJwtSecret(),
     { expiresIn: process.env.JWT_EXPIRE || "30d" }
   );
 };
@@ -12,12 +13,13 @@ const generateToken = (user) => {
 export const login = async (req, res, next) => {
   try {
     const { email, password } = req.body;
+    const normalizedEmail = typeof email === "string" ? email.trim().toLowerCase() : "";
 
-    if (!email || !password) {
+    if (!normalizedEmail || typeof password !== "string" || !password) {
       return res.status(400).json({ success: false, message: "Please provide email and password" });
     }
 
-    const user = await User.findOne({ email });
+    const user = await User.findOne({ email: normalizedEmail });
     if (!user) {
       return res.status(401).json({ success: false, message: "Invalid email or password" });
     }
@@ -30,9 +32,8 @@ export const login = async (req, res, next) => {
     const token = generateToken(user);
     const isProduction = process.env.NODE_ENV === "production";
 
-    // Set HTTP-accessible cookie for 30 days
     res.cookie("littroi_token", token, {
-      httpOnly: false,
+      httpOnly: true,
       secure: isProduction,
       sameSite: isProduction ? "none" : "lax",
       maxAge: 30 * 24 * 60 * 60 * 1000 // 30 days
@@ -51,6 +52,7 @@ export const login = async (req, res, next) => {
 export const logout = async (req, res) => {
   const isProduction = process.env.NODE_ENV === "production";
   res.clearCookie("littroi_token", {
+    httpOnly: true,
     secure: isProduction,
     sameSite: isProduction ? "none" : "lax"
   });

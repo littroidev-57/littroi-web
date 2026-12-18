@@ -41,14 +41,22 @@ export function CtaMarqueeSection({
     const setup = () => {
       if (cancelled) return; // effect was already cleaned up, bail out
       ctx = gsap.context(() => {
-        el.innerHTML = text
-          .split("")
-          .map((ch) =>
-            ch === " "
-              ? `<span class="inline-block w-14 h-4 flex-shrink-0" style="font-family: inherit;"> </span>`
-              : `<span class="letter inline-block will-change-transform" style="display:inline-block; transform-origin:center center; font-family: inherit;">${ch}</span>`
-          )
-          .join("");
+        el.replaceChildren();
+        for (const ch of text) {
+          const span = document.createElement("span");
+          if (ch === " ") {
+            span.className = "inline-block w-14 h-4 flex-shrink-0";
+            span.style.fontFamily = "inherit";
+            span.textContent = " ";
+          } else {
+            span.className = "letter inline-block will-change-transform";
+            span.style.display = "inline-block";
+            span.style.transformOrigin = "center center";
+            span.style.fontFamily = "inherit";
+            span.textContent = ch;
+          }
+          el.appendChild(span);
+        }
 
         const letters = el.querySelectorAll(".letter");
         const getScrollDist = () => Math.max(0, el.scrollWidth - window.innerWidth);

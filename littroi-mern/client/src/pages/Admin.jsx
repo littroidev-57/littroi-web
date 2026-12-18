@@ -52,8 +52,9 @@ const DeleteConfirmModal = React.lazy(() => import("../components/admin/modals/D
 const LogoutConfirmModal = React.lazy(() => import("../components/admin/modals/LogoutConfirmModal").then(m => ({ default: m.LogoutConfirmModal })));
 
 export function Admin() {
-  const [isAuthenticated, setIsAuthenticated] = useState(() => {
-    const token = cookieUtils.get("littroi_token") || localStorage.getItem("littroi_token");
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [isCheckingSession, setIsCheckingSession] = useState(() => {
+    const token = localStorage.getItem("littroi_token") || cookieUtils.get("littroi_token");
     return Boolean(token);
   });
   const [adminUser, setAdminUser] = useState(() => {
@@ -101,13 +102,14 @@ export function Admin() {
   // Check Existing Session — validates real JWT token against server
   useEffect(() => {
     const checkSession = async () => {
-      const token = cookieUtils.get("littroi_token") || localStorage.getItem("littroi_token");
+      const token = localStorage.getItem("littroi_token") || cookieUtils.get("littroi_token");
       if (!token) {
         setIsAuthenticated(false);
         setAdminUser(null);
         cookieUtils.remove("littroi_token");
         localStorage.removeItem("littroi_token");
         localStorage.removeItem("littroi_user");
+        setIsCheckingSession(false);
         return;
       }
 
@@ -122,6 +124,9 @@ export function Admin() {
         }
       } catch (err) {
         console.warn("Session check notice:", err);
+        setIsAuthenticated(false);
+      } finally {
+        setIsCheckingSession(false);
       }
     };
     checkSession();
@@ -130,7 +135,7 @@ export function Admin() {
   // Granular Fetch Functions
   const loadCaseStudies = async () => {
     try {
-      const cs = await caseStudiesAPI.getAll();
+      const cs = await caseStudiesAPI.getAll({ all: "true" });
       setCaseStudiesList(cs || []);
     } catch (e) {
       console.warn("Error loading case studies:", e);
@@ -157,7 +162,7 @@ export function Admin() {
 
   const loadBlogs = async () => {
     try {
-      const blogs = await blogAPI.getAll();
+      const blogs = await blogAPI.getAll({ all: "true" });
       setBlogsList(blogs || []);
     } catch (e) {
       console.warn("Error loading blogs:", e);
@@ -166,7 +171,7 @@ export function Admin() {
 
   const loadJobs = async () => {
     try {
-      const jobs = await jobsAPI.getAll();
+      const jobs = await jobsAPI.getAll({ all: "true" });
       setJobsList(jobs || []);
     } catch (e) {
       console.warn("Error loading jobs:", e);
@@ -302,6 +307,15 @@ export function Admin() {
       highlight: jobApplicationsList.some((a) => a.status === "New" || !a.status)
     }
   ];
+
+  // ==================== SESSION VERIFICATION ====================
+  if (isCheckingSession) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-[#050505] text-white/60 text-xs font-mono">
+        Verifying session...
+      </div>
+    );
+  }
 
   // ==================== LOGIN SCREEN ====================
   if (!isAuthenticated) {

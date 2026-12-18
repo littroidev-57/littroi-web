@@ -1,4 +1,5 @@
 import { JobApplication } from "../models/JobApplication.js";
+import { escapeRegex, parsePagination } from "../utils/helpers.js";
 
 export const submitApplication = async (req, res, next) => {
   try {
@@ -102,51 +103,51 @@ export const submitApplication = async (req, res, next) => {
 
 export const getApplications = async (req, res, next) => {
   try {
-    const { status, search, jobId, page, limit } = req.query;
+    const { status, search, jobId } = req.query;
     const filter = {};
 
-    if (status && status !== "all") {
-      filter.status = status;
+    if (status && status !== "all" && typeof status === "string") {
+      filter.status = status.trim();
     }
 
-    if (jobId) {
+    if (jobId && typeof jobId === "string" && /^[0-9a-fA-F]{24}$/.test(jobId)) {
       filter.jobId = jobId;
     }
 
-    if (search) {
+    const safeSearch = escapeRegex(search);
+    if (safeSearch) {
       filter.$or = [
-        { name: { $regex: search, $options: "i" } },
-        { email: { $regex: search, $options: "i" } },
-        { jobTitle: { $regex: search, $options: "i" } },
-        { phone: { $regex: search, $options: "i" } },
-        { portfolioUrl: { $regex: search, $options: "i" } }
+        { name: { $regex: safeSearch, $options: "i" } },
+        { email: { $regex: safeSearch, $options: "i" } },
+        { jobTitle: { $regex: safeSearch, $options: "i" } },
+        { phone: { $regex: safeSearch, $options: "i" } },
+        { portfolioUrl: { $regex: safeSearch, $options: "i" } }
       ];
     }
 
-    const total = await JobApplication.countDocuments(filter);
-    let query = JobApplication.find(filter).sort({ createdAt: -1 });
+    const pagination = parsePagination(req.query);
+    const baseQuery = JobApplication.find(filter).sort({ createdAt: -1 });
 
-    if (page && limit) {
-      const pageNum = Math.max(1, parseInt(page, 10) || 1);
-      const limitNum = Math.max(1, parseInt(limit, 10) || 10);
-      query = query.skip((pageNum - 1) * limitNum).limit(limitNum);
-
-      const applications = await query;
+    if (pagination) {
+      const [total, applications] = await Promise.all([
+        JobApplication.countDocuments(filter),
+        baseQuery.skip(pagination.skip).limit(pagination.limitNum).lean()
+      ]);
       return res.json({
         success: true,
         count: applications.length,
         total,
-        totalPages: Math.ceil(total / limitNum) || 1,
-        currentPage: pageNum,
+        totalPages: Math.ceil(total / pagination.limitNum) || 1,
+        currentPage: pagination.pageNum,
         data: applications
       });
     }
 
-    const applications = await query;
+    const applications = await baseQuery.lean();
     res.json({
       success: true,
       count: applications.length,
-      total,
+      total: applications.length,
       data: applications
     });
   } catch (error) {
@@ -159,12 +160,12 @@ export const updateApplicationStatus = async (req, res, next) => {
     const { status, isRead } = req.body;
     const updateFields = {};
     if (status) updateFields.status = status;
-    if (isRead !== undefined) updateFields.isRead = isRead;
+    if (typeof isRead === "boolean") updateFields.isRead = isRead;
 
     const application = await JobApplication.findByIdAndUpdate(
       req.params.id,
       updateFields,
-      { new: true }
+      { new: true, runValidators: true }
     );
 
     if (!application) {
