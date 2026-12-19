@@ -42,7 +42,6 @@ const CATEGORIES = [
     slug: "long-form",
     id: "our-projects",
     label: "Podcast Editing",
-    eyebrow: "Podcast Editing",
     title: ["Podcast", "Editing"],
     layout: "landscape",
     desc: "Professional long-form podcast editing that keeps conversations engaging and audiences watching.",
@@ -51,7 +50,6 @@ const CATEGORIES = [
     slug: "short-form",
     id: "short-form",
     label: "Short Form",
-    eyebrow: "Reels · Shorts · TikTok",
     title: ["Short", "Form"],
     layout: "portrait",
     desc: "Reels, Shorts and TikToks with kinetic captions and sound design made to stop the scroll.",
@@ -60,7 +58,6 @@ const CATEGORIES = [
     slug: "podcast",
     id: "podcast-clips",
     label: "Podcast Clips",
-    eyebrow: "Podcast Clips",
     title: ["Podcast", "Clips"],
     layout: "portrait",
     desc: "Vertical moments cut from long conversations, built to hook viewers in the first three seconds.",
@@ -69,7 +66,6 @@ const CATEGORIES = [
     slug: "saas",
     id: "saas-video",
     label: "SaaS Videos",
-    eyebrow: "SaaS & Product",
     title: ["SaaS", "Video"],
     layout: "feature",
     desc: "Product walkthroughs and launch films that make complex software easy to grasp in seconds.",
@@ -115,6 +111,7 @@ function useColumnCount(itemCount) {
     return () => window.removeEventListener("resize", onResize);
   }, []);
   const responsive = width < 640 ? 2 : width < 1024 ? 3 : width < 1440 ? 4 : 5;
+  if (itemCount === 2) return 2;
   return Math.max(1, Math.min(responsive, Math.ceil(itemCount / 2)));
 }
 
@@ -142,13 +139,9 @@ function RevealWords({ text, accent, delay = 0 }) {
   const words = text.split(" ");
   return words.map((word, i) => (
     <React.Fragment key={`${word}-${i}`}>
-      {/* extra right padding keeps the slanted italic accent inside the clip box */}
-      <span
-        className={`inline-block overflow-hidden align-bottom pb-[0.08em] -mb-[0.08em] ${accent === word ? "pr-[0.14em] -mr-[0.08em]" : ""
-          }`}
-      >
+      <span className="inline-block overflow-hidden align-bottom pb-[0.08em] -mb-[0.08em]">
         <motion.span
-          className={`inline-block ${accent === word ? "accent-italic" : ""}`}
+          className={`inline-block ${accent === word ? "font-syne" : ""}`}
           variants={{ hidden: { y: "110%" }, show: { y: "0%" } }}
           transition={{ duration: 1, delay: delay + i * 0.08, ease: EASE }}
         >
@@ -190,17 +183,7 @@ function WorkHero({ reelItems, total, onSelect, reduced }) {
         animate="show"
         className="pointer-events-none relative z-10 mx-auto flex max-w-[1180px] flex-col items-center px-6 pt-[13vh] text-center sm:pt-[14vh]"
       >
-        <motion.div
-          variants={{ hidden: { opacity: 0, y: 12 }, show: { opacity: 1, y: 0 } }}
-          transition={{ duration: 0.8, ease: EASE }}
-          className="mb-5 inline-flex items-center gap-3"
-        >
-          <span className="h-px w-8 bg-gradient-to-r from-white/0 to-white/50" />
-          <span className="font-poppins text-[10.5px] font-medium uppercase tracking-[0.28em] text-white/65 sm:text-[11px]">
-            Our Work
-          </span>
-          <span className="h-px w-8 bg-gradient-to-l from-white/0 to-white/50" />
-        </motion.div>
+
 
         <h1
           className="m-0 uppercase text-white"
@@ -454,6 +437,16 @@ function PortraitWall({ items, label, onSelect, reduced, offset = 0, layoutCount
     return out;
   }, [items, cols]);
 
+  if (items.length === 2) {
+    return (
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 lg:gap-6">
+        {items.map((item, i) => (
+          <WorkCard key={item.key} item={item} index={offset + i} label={label} onSelect={onSelect} />
+        ))}
+      </div>
+    );
+  }
+
   return (
     <div ref={ref} className="flex gap-3 sm:gap-5 lg:gap-6">
       {columns.map((col, c) => (
@@ -468,6 +461,16 @@ function PortraitWall({ items, label, onSelect, reduced, offset = 0, layoutCount
 }
 
 function LandscapeGrid({ items, label, onSelect, featureFirst, offset = 0 }) {
+  if (items.length === 2) {
+    return (
+      <div className="grid grid-cols-1 gap-4 sm:gap-5 md:grid-cols-2 lg:gap-6">
+        {items.map((item, i) => (
+          <WorkCard key={item.key} item={item} index={offset + i} label={label} onSelect={onSelect} />
+        ))}
+      </div>
+    );
+  }
+
   return (
     <div className="grid grid-cols-1 gap-4 sm:gap-5 md:grid-cols-2 lg:grid-cols-3 lg:gap-6">
       {items.map((item, i) => {
@@ -500,6 +503,17 @@ function FeatureReel({ items, label, onSelect, reduced, offset = 0 }) {
   const ref = useRef(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "center center"] });
   const scale = useTransform(scrollYProgress, [0, 1], reduced ? [1, 1] : [0.86, 1]);
+
+  if (items.length === 2) {
+    return (
+      <div className="grid grid-cols-1 gap-4 sm:gap-5 md:grid-cols-2 lg:gap-6">
+        {items.map((item, i) => (
+          <WorkCard key={item.key} item={item} index={offset + i} label={label} onSelect={onSelect} />
+        ))}
+      </div>
+    );
+  }
+
   const [first, ...rest] = items;
 
   return (
@@ -708,13 +722,7 @@ function ClosingCta() {
         viewport={{ once: true, margin: "0px 0px -15% 0px" }}
         className="relative mx-auto flex max-w-[1000px] flex-col items-center px-6 text-center"
       >
-        <motion.span
-          variants={{ hidden: { opacity: 0, y: 12 }, show: { opacity: 1, y: 0 } }}
-          transition={{ duration: 0.7, ease: EASE }}
-          className="mb-5 font-poppins text-[11px] font-medium uppercase tracking-[0.26em] text-white/60"
-        >
-          — Your turn
-        </motion.span>
+
         <h2
           className="m-0 uppercase text-white"
           style={{

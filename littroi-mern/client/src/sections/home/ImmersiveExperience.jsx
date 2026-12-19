@@ -3,10 +3,14 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useLenis } from "../../components/animations/smoothScrollStore";
 import { SITE_CONFIG } from "../../utils/constants";
+import { FINALE_DURATION, FinaleWords } from "./FinaleWords";
+import { useStoryStops } from "./useStoryStops";
 import entranceDoorsImg from "../../assets/immersive/Group 1512.webp";
 
 const CinematicScene = lazy(() =>
-  import("../../components/three/CinematicScene").then((m) => ({ default: m.CinematicScene }))
+  import("../../components/three/CinematicScene").then((m) => ({
+    default: m.CinematicScene,
+  })),
 );
 
 gsap.registerPlugin(ScrollTrigger);
@@ -14,43 +18,41 @@ gsap.registerPlugin(ScrollTrigger);
 const CHAPTERS = [
   {
     id: "01",
-    eyebrow: "01 / OUR PHILOSOPHY",
-    title: "BUILT TO COMMAND ATTENTION.",
-    body: "We shape founder conversations and brand stories into engaging podcasts and videos that audiences stay for.",
+    title: "LET YOUR EXPERTISE SPEAK.",
+    body: "You have spent years mastering your industry. We turn that knowledge into business podcasts worth listening to.",
     side: "left",
     range: [0.36, 0.45],
   },
   {
     id: "02",
-    eyebrow: "02 / OUR APPROACH",
-    title: "HOOKS. PACING. PRECISION.",
-    body: "Every frame, sound cue, and cut is engineered around viewer psychology and platform retention curves.",
+    title: "EVERY SECOND EARNS ITS PLACE.",
+    body: "From the opening hook to the final cut, we shape the conversation so viewers stay for what truly matters.",
     side: "right",
     range: [0.46, 0.55],
   },
   {
     id: "03",
-    eyebrow: "03 / WHAT WE CREATE",
-    title: "PODCASTS THAT SCALE BRANDS.",
-    body: "From full-scale podcast productions to short-form content and SaaS launch videos built around the stories your business has to tell.",
+    title: "ONE RECORDING.  A WIDER REACH.",
+    body: "Full episodes, trailers, clips and YouTube optimization. We make every recording work across platforms.",
     side: "left",
     range: [0.56, 0.64],
   },
   {
     id: "04",
-    eyebrow: "04 / OUR VISION",
-    title: (
-      <>
-        REFUSE TO
-        <br />
-        BLEND IN.
-      </>
-    ),
-    body: "We work with companies and media-led personalities looking to build industry authority through strategic media.",
+    title: "BE THE NAME THEY TURN TO.",
+    body: "LITTROI helps business owners build podcasts that put their expertise in front of the people searching for answers.",
     side: "right",
     range: [0.65, 0.74],
   },
 ];
+
+const SCROLL_PX = 2500;
+
+// Scroll only decides when THINK / CREATE / DOMINATE come and go; they move on their own clock.
+const FINALE_IN = 0.75;
+const FINALE_OUT = 0.81;
+const FINALE_PLAY_S = 1.9;
+const FINALE_LEAVE_S = 0.5;
 
 function computeOpacity(p, start, end) {
   const fade = 0.025;
@@ -85,7 +87,15 @@ export function ImmersiveExperience() {
   const lenis = useLenis();
   const triggerRef = useRef(null);
   const scrollPromptRef = useRef(null);
-  const frame16Ref = useRef(null);
+  const vignetteRef = useRef(null);
+  const scrimRef = useRef(null);
+  const finaleSeekRef = useRef(null);
+  const finaleTimeRef = useRef(0);
+  const { onProgress, onEnterBack } = useStoryStops({
+    lenis,
+    triggerRef,
+    finaleReadyMs: FINALE_PLAY_S * 1000,
+  });
   const heroRef = useRef(null);
   const chapterRefs = useRef([]);
   const [sceneActive, setSceneActive] = useState(true);
@@ -96,7 +106,7 @@ export function ImmersiveExperience() {
     if (!el) return undefined;
     const io = new IntersectionObserver(
       ([entry]) => setSceneActive(entry.isIntersecting),
-      { threshold: 0.01 }
+      { threshold: 0.01 },
     );
     io.observe(el);
     return () => io.disconnect();
@@ -106,15 +116,49 @@ export function ImmersiveExperience() {
     let lastShow = false;
     let lastActive = 0;
 
+    const finale = { t: 0 };
+    let finaleTarget = 0;
+
+    const renderFinale = () => {
+      finaleTimeRef.current = finale.t;
+      finaleSeekRef.current?.(finale.t);
+      // The edge vignette and phone scrim would grey out the words, so they lift while those are up
+      const lift = gsap.utils.clamp(
+        0,
+        1,
+        Math.min(finale.t / 0.1, (FINALE_DURATION - finale.t) / 0.15),
+      );
+      [vignetteRef.current, scrimRef.current].forEach((el) => {
+        if (el) el.style.opacity = String(1 - lift);
+      });
+    };
+
+    // 0 = not arrived yet, 1 = all three words up, FINALE_DURATION = parted for the hero
+    const playFinaleTo = (target) => {
+      if (target === finaleTarget) return;
+      finaleTarget = target;
+      // Rushing past (skip intro) before the words are up: put them away instead of flashing them
+      const to = target > 1 && finale.t < 0.5 ? 0 : target;
+      gsap.to(finale, {
+        t: to,
+        duration:
+          to === 1 && finale.t < 1
+            ? FINALE_PLAY_S * (1 - finale.t)
+            : FINALE_LEAVE_S,
+        ease: "none",
+        overwrite: true,
+        onUpdate: renderFinale,
+      });
+    };
+
     const applyProgress = (p) => {
       scrollProgressRef.current = p;
+      playFinaleTo(p < FINALE_IN ? 0 : p <= FINALE_OUT ? 1 : FINALE_DURATION);
 
       const scrollPromptOpacity = p < 0.09 ? 1 - p / 0.09 : 0;
-      const frame16Opacity = computeOpacity(p, 0.75, 0.83);
       const heroOpacity = p >= 0.835 ? Math.min(1, (p - 0.835) / 0.08) : 0;
 
       setLayerOpacity(scrollPromptRef.current, scrollPromptOpacity, 0.02);
-      setLayerOpacity(frame16Ref.current, frame16Opacity, 0.01);
       setLayerOpacity(heroRef.current, heroOpacity, 0.01);
 
       CHAPTERS.forEach((ch, idx) => {
@@ -130,20 +174,25 @@ export function ImmersiveExperience() {
       }
     };
 
+    renderFinale();
     applyProgress(0);
 
     const ctx = gsap.context(() => {
       triggerRef.current = ScrollTrigger.create({
         trigger: containerRef.current,
         start: "top top",
-        end: "+=2500",
+        end: `+=${SCROLL_PX}`,
         pin: true,
         pinSpacing: true,
         refreshPriority: 10,
         scrub: 0.5,
         anticipatePin: 1,
         invalidateOnRefresh: true,
-        onUpdate: (self) => applyProgress(self.progress),
+        onUpdate: (self) => {
+          applyProgress(self.progress);
+          onProgress(self.progress);
+        },
+        onEnterBack,
       });
     }, containerRef);
 
@@ -153,13 +202,14 @@ export function ImmersiveExperience() {
 
     return () => {
       clearTimeout(refreshTimer);
+      gsap.killTweensOf(finale);
       ctx.revert();
       triggerRef.current = null;
     };
-  }, []);
+  }, [onProgress, onEnterBack]);
 
   const skipIntro = () => {
-    const targetY = triggerRef.current ? triggerRef.current.end : 2500;
+    const targetY = triggerRef.current ? triggerRef.current.end : SCROLL_PX;
     if (lenis) {
       lenis.scrollTo(targetY, { duration: 1.1 });
     } else {
@@ -175,6 +225,9 @@ export function ImmersiveExperience() {
       id="immersive-entrance"
       className="relative w-full h-[100svh] min-h-[640px] bg-[#000A0A] overflow-hidden select-none"
     >
+      {/* ── Act III Finale: THINK. CREATE. DOMINATE. (under the canvas, so the statue covers them) ── */}
+      <FinaleWords seekRef={finaleSeekRef} />
+
       {/* ── Live 3D Image-Driven WebGL Canvas ── */}
       <div className="absolute inset-0 z-0">
         <Suspense
@@ -188,7 +241,11 @@ export function ImmersiveExperience() {
             />
           }
         >
-          <CinematicScene scrollProgressRef={scrollProgressRef} active={sceneActive} />
+          <CinematicScene
+            scrollProgressRef={scrollProgressRef}
+            finaleTimeRef={finaleTimeRef}
+            active={sceneActive}
+          />
         </Suspense>
       </div>
 
@@ -201,6 +258,7 @@ export function ImmersiveExperience() {
         }}
       />
       <div
+        ref={vignetteRef}
         className="absolute inset-0 z-10 pointer-events-none"
         style={{
           background:
@@ -208,6 +266,7 @@ export function ImmersiveExperience() {
         }}
       />
       <div
+        ref={scrimRef}
         className="absolute inset-x-0 bottom-0 h-[52%] z-10 pointer-events-none lg:hidden"
         style={{
           background:
@@ -236,8 +295,11 @@ export function ImmersiveExperience() {
       {/* ── Act III: 5-Tick Chapter Progress Indicator ── */}
       {showTicks && (
         <div
-          className={`hidden lg:flex flex-col gap-3 z-20 absolute top-1/2 -translate-y-1/2 transition-all duration-300 ${activeTick === 1 || activeTick === 3 ? "left-10 lg:left-14" : "right-10 lg:right-14"
-            }`}
+          className={`hidden lg:flex flex-col gap-3 z-20 absolute top-1/2 -translate-y-1/2 transition-all duration-300 ${
+            activeTick === 1 || activeTick === 3
+              ? "left-10 lg:left-14"
+              : "right-10 lg:right-14"
+          }`}
           aria-hidden="true"
         >
           {[0, 1, 2, 3, 4].map((idx) => {
@@ -245,10 +307,11 @@ export function ImmersiveExperience() {
             return (
               <div key={idx} className="flex items-center justify-center">
                 <span
-                  className={`block w-[2px] transition-all duration-300 ${isActive
-                    ? "h-8 bg-white shadow-[0_0_12px_rgba(255,255,255,0.5)]"
-                    : "h-4 bg-white/25"
-                    }`}
+                  className={`block w-[2px] transition-all duration-300 ${
+                    isActive
+                      ? "h-8 bg-white shadow-[0_0_12px_rgba(255,255,255,0.5)]"
+                      : "h-4 bg-white/25"
+                  }`}
                 />
               </div>
             );
@@ -279,8 +342,9 @@ export function ImmersiveExperience() {
             />
             <div className="relative z-10 max-w-[1440px] w-full mx-auto px-6 sm:px-10 lg:px-14">
               <div
-                className={`max-w-[390px] lg:max-w-[430px] ${isRight ? "lg:ml-auto lg:text-right" : "lg:mr-auto text-left"
-                  }`}
+                className={`max-w-[390px] lg:max-w-[430px] ${
+                  isRight ? "lg:ml-auto lg:text-right" : "lg:mr-auto text-left"
+                }`}
               >
                 <h2 className="font-inria font-medium uppercase text-white text-[30px] sm:text-[38px] lg:text-[44px] leading-[1.08] tracking-[-0.01em] mb-4">
                   {ch.title}
@@ -294,22 +358,6 @@ export function ImmersiveExperience() {
         );
       })}
 
-      {/* ── Act III Finale (Frame 16): THINK. CREATE. DOMINATE. ── */}
-      <div
-        ref={frame16Ref}
-        className="absolute inset-x-0 bottom-0 pt-24 pb-10 sm:pb-14 z-20 pointer-events-none px-6 text-center"
-        style={{
-          opacity: 0,
-          visibility: "hidden",
-          background:
-            "linear-gradient(to top, rgba(0,10,10,0.94) 0%, rgba(0,10,10,0.72) 55%, transparent 100%)",
-        }}
-      >
-        <p className="font-inria font-medium uppercase text-white text-[26px] sm:text-[36px] lg:text-[46px] tracking-[0.06em] leading-[1.08] max-w-[1100px] mx-auto">
-          THINK. CREATE. DOMINATE.
-        </p>
-      </div>
-
       {/* ── Act IV (Frames 17–18): Podcast & Creative Agency Hero ── */}
       <div
         ref={heroRef}
@@ -318,21 +366,16 @@ export function ImmersiveExperience() {
       >
         <div className="max-w-[1440px] w-full mx-auto px-6 sm:px-10 lg:px-14">
           <div className="max-w-[600px] xl:max-w-[680px] pointer-events-auto">
-            <div className="flex items-center gap-3 mb-4 sm:mb-5">
-              <span className="w-8 h-px bg-white/40" />
-              <span className="font-poppins text-[11px] sm:text-[12px] font-medium tracking-[0.22em] uppercase text-white/70">
-                PODCAST &amp; CREATIVE MEDIA AGENCY
-              </span>
-            </div>
-
-            <h1 className="font-inria font-medium uppercase text-white text-[38px] sm:text-[56px] lg:text-[74px] leading-[1.0] tracking-[-0.015em] mb-5 sm:mb-6">
-              PODCASTS BUILT
+            <h1 className="font-inria font-medium uppercase text-white whitespace-nowrap text-[min(7vw,56px)] lg:text-[min(4.5vw,74px)] leading-[1.05] tracking-[-0.015em] mb-5 sm:mb-6">
+              COMMAND YOUR NICHE.
               <br />
-              <span className="accent-italic">TO SCALE.</span>
+              <span className="font-syne">EARN THEIR TRUST.</span>
             </h1>
 
             <p className="font-poppins font-light text-white/70 text-[14px] sm:text-[17px] leading-[1.7] max-w-[500px] mb-8 sm:mb-10">
-              End-to-end podcast editing, viral short-form clips, long-form YouTube, and SaaS video production for brands that refuse to blend in.
+              You know your industry. Let LITTROI make your expertise known. We
+              edit, package and optimize your business podcast so the right
+              people can discover you.
             </p>
 
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5 sm:gap-4">

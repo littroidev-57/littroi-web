@@ -679,7 +679,7 @@ function getCoverSize(cam, zPos, imgAspect) {
 // Base Y rotation (radians) so model.glb faces the camera at scroll start.
 const STATUE_BASE_YAW = -Math.PI / 2;
 
-function ImmersiveRig({ scrollProgressRef, isMobile, isCompact }) {
+function ImmersiveRig({ scrollProgressRef, finaleTimeRef, isMobile, isCompact }) {
   const textures = useLoader(THREE.TextureLoader, [entranceDoorsImg, chamberImg]);
   const gltf = useLoader(GLTFLoader, statueModelUrl);
 
@@ -958,11 +958,20 @@ function ImmersiveRig({ scrollProgressRef, isMobile, isCompact }) {
 
       const heroDim = isCompact ? 1 - heroT * 0.72 : 1 - heroT * 0.25;
       const lightScale = statueIn * heroDim;
-      if (ambientLightRef.current) ambientLightRef.current.intensity = 0.35 * lightScale;
-      if (hemiLightRef.current) hemiLightRef.current.intensity = 0.55 * lightScale;
-      if (keyLightRef.current) keyLightRef.current.intensity = 2.2 * lightScale;
-      if (rimWarmLightRef.current) rimWarmLightRef.current.intensity = 1.6 * lightScale;
-      if (rimCoolLightRef.current) rimCoolLightRef.current.intensity = 0.6 * lightScale;
+
+      // Finale: the front light falls away so the type reads over the marble, then the rim
+      // lights flare around the silhouette as DOMINATE lands (see FinaleWords).
+      const ft = finaleTimeRef?.current ?? 0;
+      const finaleOut = 1 - THREE.MathUtils.smoothstep(ft, 1, 1.25);
+      const front =
+        lightScale * (1 - 0.68 * THREE.MathUtils.smoothstep(ft, 0, 0.3) * finaleOut);
+      const rim =
+        lightScale * (1 + 4 * THREE.MathUtils.smoothstep(ft, 0.68, 0.84) * finaleOut);
+      if (ambientLightRef.current) ambientLightRef.current.intensity = 0.35 * front;
+      if (hemiLightRef.current) hemiLightRef.current.intensity = 0.55 * front;
+      if (keyLightRef.current) keyLightRef.current.intensity = 2.2 * front;
+      if (rimWarmLightRef.current) rimWarmLightRef.current.intensity = 1.6 * rim;
+      if (rimCoolLightRef.current) rimCoolLightRef.current.intensity = 0.6 * rim;
     }
 
     // Floating golden dust motes
@@ -974,7 +983,8 @@ function ImmersiveRig({ scrollProgressRef, isMobile, isCompact }) {
 
   return (
     <>
-      <color attach="background" args={["#000A0A"]} />
+      {/* No scene background: the canvas stays transparent over the section's #000A0A, so the
+          finale words can sit behind it and be covered by the statue. */}
 
       {/* ── Studio Lighting for the 3D Statue (meshBasicMaterial planes ignore lights) ── */}
       <ambientLight ref={ambientLightRef} intensity={0.35} color="#f5f8fa" />
@@ -1075,7 +1085,7 @@ function StaticImageFallback() {
   );
 }
 
-export function CinematicScene({ scrollProgressRef, active = true }) {
+export function CinematicScene({ scrollProgressRef, finaleTimeRef, active = true }) {
   const [viewport, setViewport] = useState(() => ({
     isMobile: typeof window !== "undefined" ? window.innerWidth < 768 : false,
     isCompact: typeof window !== "undefined" ? window.innerWidth < 1024 : false,
@@ -1119,7 +1129,12 @@ export function CinematicScene({ scrollProgressRef, active = true }) {
         className="w-full h-full block"
       >
         <Suspense fallback={null}>
-          <ImmersiveRig scrollProgressRef={scrollProgressRef} isMobile={isMobile} isCompact={isCompact} />
+          <ImmersiveRig
+            scrollProgressRef={scrollProgressRef}
+            finaleTimeRef={finaleTimeRef}
+            isMobile={isMobile}
+            isCompact={isCompact}
+          />
         </Suspense>
       </Canvas>
     </WebGLErrorBoundary>

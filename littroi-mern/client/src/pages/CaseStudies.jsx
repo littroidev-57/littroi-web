@@ -669,9 +669,10 @@ export function CaseStudies() {
           margin-bottom: 10px;
         }
         .cs-detail-num {
-          font-family: 'Syne', 'Benzin', sans-serif;
+          font-family: 'Poppins', sans-serif;
+          font-variant-numeric: tabular-nums;
           font-size: 20px;
-          font-weight: 500;
+          font-weight: 600;
           color: #fff;
           line-height: 1;
         }
@@ -959,9 +960,10 @@ export function CaseStudies() {
           padding: 16px;
         }
         .cs-modal-stat-num {
-          font-family: 'Syne', 'Benzin', sans-serif;
+          font-family: 'Poppins', sans-serif;
+          font-variant-numeric: tabular-nums;
           font-size: 22px;
-          font-weight: 500;
+          font-weight: 600;
           color: #fff;
           line-height: 1.1;
           margin-bottom: 6px;
@@ -1344,24 +1346,11 @@ export function CaseStudies() {
         {/* ==================== HERO ==================== */}
         <section className="cs-hero-container">
           <div>
-            <motion.div
-              className="cs-eyebrow mb-7 sm:mb-9"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: 0.8, delay: 0.05 }}
-            >
-              <motion.span
-                className="cs-eyebrow-line"
-                initial={{ scaleX: 0 }}
-                animate={{ scaleX: 1 }}
-                transition={{ duration: 0.9, delay: 0.1, ease: EASE }}
-              />
-              Case studies
-            </motion.div>
+
             <h1 className="cs-hero-title">
               <RevealLine delay={0.15}>Work that</RevealLine>
               <RevealLine delay={0.27}>
-                <span className="accent-italic">speaks.</span>
+                <span className="font-syne">speaks.</span>
               </RevealLine>
             </h1>
           </div>

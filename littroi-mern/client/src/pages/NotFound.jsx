@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { motion, MotionConfig } from "framer-motion";
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import { SEO } from "../utils/seo";
-import { RevealLine, Eyebrow, SplitLetters } from "../components/animations/EditorialText";
+import { RevealLine, SplitLetters } from "../components/animations/EditorialText";
 import { PondRipple } from "../components/animations/PondRipple";
 
 const EASE = [0.16, 1, 0.3, 1];
@@ -25,7 +25,6 @@ export function NotFound() {
 
       <div className="home-editorial relative text-white overflow-x-clip">
         <section className="relative mx-auto flex min-h-[100svh] w-full max-w-[1400px] flex-col items-center justify-center px-5 pt-32 pb-20 text-center sm:px-10">
-          <Eyebrow delay={0.05}>Error 404</Eyebrow>
 
           <motion.p
             aria-hidden="true"
@@ -44,7 +43,7 @@ export function NotFound() {
             style={{ fontFamily: HEADING_FONT, fontWeight: 500, fontSize: "clamp(28px, 4vw, 56px)", lineHeight: 1, letterSpacing: "-0.03em" }}
           >
             <RevealLine delay={0.45}>
-              Frame <span className="accent-italic">not found</span>
+              Frame <span className="font-syne">not found</span>
             </RevealLine>
           </motion.h1>
 

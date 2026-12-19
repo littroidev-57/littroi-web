@@ -6,7 +6,7 @@ import { SEO } from "../utils/seo";
 import { blogAPI } from "../services/api";
 import { blogPosts as fallbackBlogs } from "../data/blogPosts";
 import { BlogImage, BlogCard, BlogCardSkeleton, Pill } from "../components/blog/blogShared";
-import { RevealLine, Eyebrow } from "../components/animations/EditorialText";
+import { RevealLine } from "../components/animations/EditorialText";
 import { EASE, HEADING_FONT, formatViews, getPostSlug, getPostImage, getAuthorName, getInitials } from "../utils/blogHelpers";
 import { PondRipple } from "../components/animations/PondRipple";
 
@@ -43,7 +43,7 @@ function TopicMarquee() {
             {half.map((word, i) => (
               <span key={`${copy}-${i}`} className="flex items-center">
                 <span
-                  className={`px-6 sm:px-9 uppercase ${i % 2 ? "accent-italic text-white/35" : "text-white/70"}`}
+                  className={`px-6 sm:px-9 uppercase ${i % 2 ? "font-syne text-white/35" : "text-white/70"}`}
                   style={{ fontFamily: HEADING_FONT, fontWeight: 500, fontSize: "clamp(15px, 1.5vw, 22px)", letterSpacing: "0.02em" }}
                 >
                   {word}
@@ -239,9 +239,7 @@ export function Blog() {
       <div className="home-editorial relative text-white min-h-screen select-none overflow-x-clip">
         {/* ============================== HERO ============================== */}
         <section className={`${CONTAINER} pt-36 sm:pt-44 pb-12 sm:pb-16`}>
-          <div className="mb-7 sm:mb-9">
-            <Eyebrow delay={0.05}>Blog &amp; insights</Eyebrow>
-          </div>
+
 
           <div className="flex flex-col xl:flex-row xl:items-end justify-between gap-8 sm:gap-12">
             <motion.h1
@@ -258,7 +256,7 @@ export function Blog() {
             >
               <RevealLine delay={0.15}>Ideas that</RevealLine>
               <RevealLine delay={0.27}>
-                <span className="accent-italic">move</span> markets.
+                <span className="font-syne">move</span> markets.
               </RevealLine>
             </motion.h1>
 
@@ -297,11 +295,10 @@ export function Blog() {
                     role="tab"
                     aria-selected={isActive}
                     onClick={() => setSelectedCategory(cat.key)}
-                    className={`relative shrink-0 whitespace-nowrap px-4 sm:px-5 py-2.5 rounded-full border font-poppins text-[11px] font-semibold uppercase tracking-[0.14em] transition-colors duration-300 cursor-pointer ${
-                      isActive
-                        ? "border-white text-[#000A0A]"
-                        : "border-white/15 bg-[#000A0A]/30 text-white/70 hover:text-white hover:border-white/40"
-                    }`}
+                    className={`relative shrink-0 whitespace-nowrap px-4 sm:px-5 py-2.5 rounded-full border font-poppins text-[11px] font-semibold uppercase tracking-[0.14em] transition-colors duration-300 cursor-pointer ${isActive
+                      ? "border-white text-[#000A0A]"
+                      : "border-white/15 bg-[#000A0A]/30 text-white/70 hover:text-white hover:border-white/40"
+                      }`}
                   >
                     {isActive && (
                       <motion.span

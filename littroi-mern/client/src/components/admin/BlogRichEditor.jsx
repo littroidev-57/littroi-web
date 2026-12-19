@@ -416,7 +416,7 @@ export function BlogRichEditor({
                 dangerouslySetInnerHTML={{ __html: autoFormatTextToHtml(value) }}
               />
             ) : (
-              <div className="text-white/30 text-xs font-mono italic py-12 text-center">
+              <div className="text-white/30 text-xs font-mono py-12 text-center">
                 No content entered yet. Switch to Visual Editor to paste or write.
               </div>
             )}

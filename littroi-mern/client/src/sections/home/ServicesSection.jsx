@@ -1,6 +1,12 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { motion, useInView, useReducedMotion, useScroll, useTransform } from "framer-motion";
+import {
+  motion,
+  useInView,
+  useReducedMotion,
+  useScroll,
+  useTransform,
+} from "framer-motion";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -36,16 +42,26 @@ function ScaledStage({ children }) {
   useLayoutEffect(() => {
     const el = ref.current;
     if (!el) return undefined;
-    const ro = new ResizeObserver(([entry]) => setScale(entry.contentRect.width / STAGE_W));
+    const ro = new ResizeObserver(([entry]) =>
+      setScale(entry.contentRect.width / STAGE_W),
+    );
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
 
   return (
-    <div ref={ref} className="relative w-full" style={{ aspectRatio: `${STAGE_W} / ${STAGE_H}` }}>
+    <div
+      ref={ref}
+      className="relative w-full"
+      style={{ aspectRatio: `${STAGE_W} / ${STAGE_H}` }}
+    >
       <div
         className="absolute left-0 top-0 origin-top-left"
-        style={{ width: STAGE_W, height: STAGE_H, transform: `scale(${scale})` }}
+        style={{
+          width: STAGE_W,
+          height: STAGE_H,
+          transform: `scale(${scale})`,
+        }}
       >
         {children}
       </div>
@@ -63,7 +79,7 @@ function LoopClip({ src, active, startRatio = 0, className = "" }) {
     const video = ref.current;
     if (!video) return;
     if (active && !reduced) {
-      video.play().catch(() => { });
+      video.play().catch(() => {});
     } else {
       video.pause();
     }
@@ -89,11 +105,18 @@ function LoopClip({ src, active, startRatio = 0, className = "" }) {
   );
 }
 
-function YoutubeLoopClip({ videoId, active, title = "Long-form preview", scaleClass = "scale-[1.16]" }) {
+function YoutubeLoopClip({
+  videoId,
+  active,
+  title = "Long-form preview",
+  scaleClass = "scale-[1.16]",
+}) {
   const iframeRef = useRef(null);
   const [loaded, setLoaded] = useState(false);
   const [activated, setActivated] = useState(active);
-  const [thumbSrc, setThumbSrc] = useState(`https://img.youtube.com/vi/${videoId}/maxresdefault.jpg`);
+  const [thumbSrc, setThumbSrc] = useState(
+    `https://img.youtube.com/vi/${videoId}/maxresdefault.jpg`,
+  );
   const reduced = useReducedMotion();
 
   if (active && !activated) {
@@ -104,7 +127,10 @@ function YoutubeLoopClip({ videoId, active, title = "Long-form preview", scaleCl
     const win = iframeRef.current?.contentWindow;
     if (!win) return;
     try {
-      win.postMessage(JSON.stringify({ event: "command", func, args: [] }), "*");
+      win.postMessage(
+        JSON.stringify({ event: "command", func, args: [] }),
+        "*",
+      );
     } catch {
       // Cross-origin safety
     }
@@ -151,8 +177,9 @@ function YoutubeLoopClip({ videoId, active, title = "Long-form preview", scaleCl
             sendCommand("mute");
             if (!active) sendCommand("pauseVideo");
           }}
-          className={`pointer-events-none absolute inset-0 h-full w-full ${scaleClass} border-0 transition-opacity duration-500 ${loaded ? "opacity-100" : "opacity-0"
-            }`}
+          className={`pointer-events-none absolute inset-0 h-full w-full ${scaleClass} border-0 transition-opacity duration-500 ${
+            loaded ? "opacity-100" : "opacity-0"
+          }`}
         />
       )}
     </>
@@ -164,7 +191,11 @@ const PODCAST_CAMS = [
   { label: "A", src: clipPodcastA, delay: "0s" },
   { label: "B", src: clipPodcastB, delay: "-2.5s" },
 ];
-const WAVE = [22, 40, 64, 38, 82, 55, 30, 70, 96, 48, 74, 36, 88, 52, 28, 62, 92, 44, 68, 34, 58, 80, 42, 26, 50, 76, 98, 54, 32, 66, 86, 40, 24, 60, 78, 46, 30, 72, 90, 38, 56, 28];
+const WAVE = [
+  22, 40, 64, 38, 82, 55, 30, 70, 96, 48, 74, 36, 88, 52, 28, 62, 92, 44, 68,
+  34, 58, 80, 42, 26, 50, 76, 98, 54, 32, 66, 86, 40, 24, 60, 78, 46, 30, 72,
+  90, 38, 56, 28,
+];
 const CLIPS = [
   { t: "0:42", h: "Hot take" },
   { t: "0:58", h: "Story" },
@@ -174,7 +205,9 @@ const CLIPS = [
 function PodcastScene({ live }) {
   return (
     <>
-      <div className={`absolute left-5 right-5 top-4 flex items-center justify-between text-white/60 ${tiny}`}>
+      <div
+        className={`absolute left-5 right-5 top-4 flex items-center justify-between text-white/60 ${tiny}`}
+      >
         <span className="flex items-center gap-2">
           <span className="svc-blink h-2 w-2 rounded-full bg-[#FF5A5A]" />
           REC · EP. 42
@@ -188,9 +221,17 @@ function PodcastScene({ live }) {
           className="svc-cam absolute top-[42px] h-[128px] w-[200px] overflow-hidden rounded-[14px] border border-white/15 bg-[#021412]"
           style={{ left: 20 + i * 220, animationDelay: cam.delay }}
         >
-          <LoopClip src={cam.src} active={live} className="absolute inset-0 h-full w-full object-cover" />
+          <LoopClip
+            src={cam.src}
+            active={live}
+            className="absolute inset-0 h-full w-full object-cover"
+          />
           <span className="absolute inset-0 bg-gradient-to-t from-[#000A0A]/80 via-[#000A0A]/15 to-[#000A0A]/30" />
-          <span className={`absolute bottom-2.5 left-3 text-white/80 drop-shadow ${tiny}`}>Cam {cam.label}</span>
+          <span
+            className={`absolute bottom-2.5 left-3 text-white/80 drop-shadow ${tiny}`}
+          >
+            Cam {cam.label}
+          </span>
           <span
             className="svc-live absolute right-2.5 top-2.5 rounded-full bg-white px-2 py-[3px] font-poppins text-[8px] font-semibold tracking-[0.16em] text-[#000A0A]"
             style={{ animationDelay: cam.delay }}
@@ -218,7 +259,9 @@ function PodcastScene({ live }) {
         >
           <span className="h-[50px] w-[28px] shrink-0 rounded-md bg-gradient-to-b from-white/60 to-white/10" />
           <span className="flex flex-col gap-1">
-            <span className="font-poppins text-[10px] font-semibold tracking-[0.14em] text-white">CLIP 0{i + 1}</span>
+            <span className="font-poppins text-[10px] font-semibold tracking-[0.14em] text-white">
+              CLIP 0{i + 1}
+            </span>
             <span className="font-poppins text-[9px] text-white/55">
               {c.h} · {c.t}
             </span>
@@ -236,7 +279,9 @@ function Phone({ className = "", style, children }) {
       className={`absolute rounded-[24px] border border-white/45 bg-[#000A0A] p-[5px] shadow-[0_24px_50px_-20px_rgba(0,0,0,0.9)] ${className}`}
       style={style}
     >
-      <div className="relative h-full w-full overflow-hidden rounded-[19px]">{children}</div>
+      <div className="relative h-full w-full overflow-hidden rounded-[19px]">
+        {children}
+      </div>
     </div>
   );
 }
@@ -251,8 +296,18 @@ function ShortFormScene({ live }) {
   return (
     <>
       {[
-        { left: 40, rotate: -9, videoId: SHORT_FORM_VIDEOS.left, title: "Short-form left preview" },
-        { left: 308, rotate: 9, videoId: SHORT_FORM_VIDEOS.right, title: "Short-form right preview" },
+        {
+          left: 40,
+          rotate: -9,
+          videoId: SHORT_FORM_VIDEOS.left,
+          title: "Short-form left preview",
+        },
+        {
+          left: 308,
+          rotate: 9,
+          videoId: SHORT_FORM_VIDEOS.right,
+          title: "Short-form right preview",
+        },
       ].map((p) => (
         <Phone
           key={p.left}
@@ -298,7 +353,9 @@ function ShortFormScene({ live }) {
           <Repeat2 size={14} />
         </div>
         <div className="absolute bottom-4 left-3 right-10 flex flex-col gap-1.5">
-          <span className="font-poppins text-[9px] font-semibold text-white">@yourbrand</span>
+          <span className="font-poppins text-[9px] font-semibold text-white">
+            @yourbrand
+          </span>
           <span className="h-[4px] w-full rounded-full bg-white/60" />
           <span className="h-[4px] w-2/3 rounded-full bg-white/35" />
         </div>
@@ -314,7 +371,12 @@ function ShortFormScene({ live }) {
           size={h.size}
           fill="currentColor"
           className="svc-float absolute text-white"
-          style={{ left: h.left, bottom: h.bottom, animationDelay: h.delay, "--rise": "90px" }}
+          style={{
+            left: h.left,
+            bottom: h.bottom,
+            animationDelay: h.delay,
+            "--rise": "90px",
+          }}
         />
       ))}
 
@@ -336,7 +398,11 @@ function LongFormScene({ live }) {
   return (
     <>
       <div className="absolute left-5 top-5 h-[206px] w-[420px] overflow-hidden rounded-2xl border border-white/20 bg-[#021412]">
-        <YoutubeLoopClip videoId="c1Bb2gW248A" active={live} title="Long-form editing preview" />
+        <YoutubeLoopClip
+          videoId="c1Bb2gW248A"
+          active={live}
+          title="Long-form editing preview"
+        />
         <span className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#000A0A]/85 via-transparent to-[#000A0A]/45" />
         <span className="absolute left-4 top-4 h-[5px] w-24 rounded-full bg-white/60" />
         <span className="absolute left-4 top-[15px] h-[4px] w-14 rounded-full bg-white/30" />
@@ -346,10 +412,14 @@ function LongFormScene({ live }) {
           style={{ animationDuration: "5s" }}
         >
           <Sparkles size={11} />
-          <span className="font-poppins text-[9px] font-semibold tracking-[0.14em]">KEY INSIGHT</span>
+          <span className="font-poppins text-[9px] font-semibold tracking-[0.14em]">
+            KEY INSIGHT
+          </span>
         </div>
 
-        <span className={`absolute bottom-7 left-4 text-white/70 ${tiny}`}>Ch. 03 · The turn</span>
+        <span className={`absolute bottom-7 left-4 text-white/70 ${tiny}`}>
+          Ch. 03 · The turn
+        </span>
         <span className="absolute bottom-7 right-4 font-poppins text-[9px] tabular-nums tracking-[0.1em] text-white/70">
           12:48 / 38:20
         </span>
@@ -358,7 +428,11 @@ function LongFormScene({ live }) {
             <span className="svc-progress absolute inset-0 origin-left rounded-full bg-white" />
           </div>
           {[22, 48, 74].map((left) => (
-            <span key={left} className="absolute -top-[2px] h-[8px] w-[3px] bg-[#04201D]" style={{ left: `${left}%` }} />
+            <span
+              key={left}
+              className="absolute -top-[2px] h-[8px] w-[3px] bg-[#04201D]"
+              style={{ left: `${left}%` }}
+            />
           ))}
         </div>
       </div>
@@ -368,20 +442,35 @@ function LongFormScene({ live }) {
           <span className={`text-white/55 ${tiny}`}>Audience retention</span>
           <span className="flex items-center gap-3">
             <span className="flex items-center gap-1.5 font-poppins text-[8px] text-white/45">
-              <span className="h-px w-3 border-t border-dashed border-white/50" /> Typical
+              <span className="h-px w-3 border-t border-dashed border-white/50" />{" "}
+              Typical
             </span>
-            <span className="font-syne text-[15px] font-bold text-white">68% avg</span>
+            <span className="font-poppins tabular-nums text-[15px] font-semibold text-white">
+              68% avg
+            </span>
           </span>
         </div>
-        <svg viewBox="0 0 388 54" className="mt-2 h-[54px] w-[388px] overflow-visible" fill="none">
+        <svg
+          viewBox="0 0 388 54"
+          className="mt-2 h-[54px] w-[388px] overflow-visible"
+          fill="none"
+        >
           <defs>
             <linearGradient id="svc-ret-fill" x1="0" y1="0" x2="0" y2="1">
               <stop offset="0%" stopColor="#fff" stopOpacity="0.18" />
               <stop offset="100%" stopColor="#fff" stopOpacity="0" />
             </linearGradient>
           </defs>
-          <path d="M0 4 C 50 34, 120 44, 388 50" stroke="rgba(255,255,255,0.35)" strokeWidth="1.5" strokeDasharray="4 4" />
-          <path d="M0 4 C 40 12, 90 15, 160 16 S 300 19, 388 21 V54 H0 Z" fill="url(#svc-ret-fill)" />
+          <path
+            d="M0 4 C 50 34, 120 44, 388 50"
+            stroke="rgba(255,255,255,0.35)"
+            strokeWidth="1.5"
+            strokeDasharray="4 4"
+          />
+          <path
+            d="M0 4 C 40 12, 90 15, 160 16 S 300 19, 388 21 V54 H0 Z"
+            fill="url(#svc-ret-fill)"
+          />
           <path
             className="svc-draw"
             pathLength="1"
@@ -429,7 +518,9 @@ function SaasScene({ live }) {
           <span className="flex h-4 w-4 items-center justify-center rounded-full bg-[#000A0A] text-white">
             <Check size={10} strokeWidth={3} />
           </span>
-          <span className="font-poppins text-[9.5px] font-semibold">Demo video exported</span>
+          <span className="font-poppins text-[9.5px] font-semibold">
+            Demo video exported
+          </span>
         </div>
       </div>
 
@@ -446,8 +537,12 @@ function SaasScene({ live }) {
 function ThumbnailScene() {
   return (
     <>
-      <span className={`absolute left-5 top-4 text-white/50 ${tiny}`}>Variant A</span>
-      <span className={`absolute left-[240px] top-4 text-white/80 ${tiny}`}>Variant B</span>
+      <span className={`absolute left-5 top-4 text-white/50 ${tiny}`}>
+        Variant A
+      </span>
+      <span className={`absolute left-[240px] top-4 text-white/80 ${tiny}`}>
+        Variant B
+      </span>
 
       <div className="absolute left-5 top-[34px] h-[113px] w-[200px] overflow-hidden rounded-xl border border-white/20 bg-[#0B2523]">
         <img
@@ -479,20 +574,30 @@ function ThumbnailScene() {
         { k: "A", to: 0.32, v: "3.1%" },
         { k: "B", to: 0.94, v: "9.8%" },
       ].map((r, i) => (
-        <div key={r.k} className="absolute left-5 flex w-[420px] items-center gap-3" style={{ top: 172 + i * 30 }}>
-          <span className="w-3 font-poppins text-[10px] font-semibold text-white/70">{r.k}</span>
+        <div
+          key={r.k}
+          className="absolute left-5 flex w-[420px] items-center gap-3"
+          style={{ top: 172 + i * 30 }}
+        >
+          <span className="w-3 font-poppins text-[10px] font-semibold text-white/70">
+            {r.k}
+          </span>
           <span className="relative h-[8px] flex-1 overflow-hidden rounded-full bg-white/10">
             <span
               className={`svc-ctr absolute inset-0 origin-left rounded-full ${i ? "bg-white" : "bg-white/40"}`}
               style={{ "--to": r.to }}
             />
           </span>
-          <span className="w-16 text-right font-poppins text-[10px] tabular-nums text-white/70">{r.v} CTR</span>
+          <span className="w-16 text-right font-poppins text-[10px] tabular-nums text-white/70">
+            {r.v} CTR
+          </span>
         </div>
       ))}
 
       <div className="absolute left-5 top-[252px] flex h-[88px] w-[420px] items-center gap-5 rounded-2xl border border-white/15 bg-white/[0.05] px-5">
-        <span className="font-syne text-[42px] font-bold leading-none tracking-[-0.03em] text-white">+216%</span>
+        <span className="font-poppins tabular-nums text-[42px] font-bold leading-none tracking-[-0.03em] text-white">
+          +216%
+        </span>
         <span className="max-w-[170px] font-poppins text-[11px] leading-[1.5] text-white/60">
           more clicks than the original thumbnail
         </span>
@@ -507,8 +612,12 @@ const SLIDES = [
     bg: "from-[#16B39A] to-[#04302A]",
     body: (
       <>
-        <span className="font-syne text-[22px] font-extrabold leading-[0.95] text-white">5 TOOLS</span>
-        <span className="mt-1 block font-poppins text-[9px] leading-[1.35] text-white/80">for podcast post-production</span>
+        <span className="font-syne text-[22px] font-extrabold leading-[0.95] text-white">
+          5 TOOLS
+        </span>
+        <span className="mt-1 block font-poppins text-[9px] leading-[1.35] text-white/80">
+          for podcast post-production
+        </span>
       </>
     ),
   },
@@ -516,8 +625,12 @@ const SLIDES = [
     bg: "from-[#0F4F5C] to-[#03181C]",
     body: (
       <>
-        <span className="font-syne text-[38px] font-extrabold leading-none text-transparent [-webkit-text-stroke:1.5px_#fff]">01</span>
-        <span className="mt-1 block font-syne text-[12px] font-bold leading-[1.15] text-white">Clean audio in one click</span>
+        <span className="font-poppins tabular-nums text-[38px] font-extrabold leading-none text-transparent [-webkit-text-stroke:1.5px_#fff]">
+          01
+        </span>
+        <span className="mt-1 block font-syne text-[12px] font-bold leading-[1.15] text-white">
+          Clean audio in one click
+        </span>
       </>
     ),
   },
@@ -525,7 +638,9 @@ const SLIDES = [
     bg: "from-[#2A8F72] to-[#042820]",
     body: (
       <>
-        <span className="font-syne text-[14px] font-extrabold leading-[1.1] text-white">FOLLOW FOR MORE</span>
+        <span className="font-syne text-[14px] font-extrabold leading-[1.1] text-white">
+          FOLLOW FOR MORE
+        </span>
         <span className="mt-2 flex h-6 w-6 items-center justify-center rounded-full bg-white text-[#042820]">
           <ArrowRight size={12} />
         </span>
@@ -544,9 +659,13 @@ function CarouselScene() {
             className={`svc-stack absolute left-0 top-0 flex h-[195px] w-[156px] flex-col overflow-hidden justify-between rounded-xl border border-white/40 bg-gradient-to-br p-3.5 shadow-[0_20px_40px_-16px_rgba(0,0,0,0.85)] ${s.bg}`}
             style={{ animationDelay: `${(-i * 4.8) / 3}s` }}
           >
-            <span className="font-poppins text-[8px] font-medium tracking-[0.18em] text-white/70">0{i + 1} / 05</span>
+            <span className="font-poppins text-[8px] font-medium tracking-[0.18em] text-white/70">
+              0{i + 1} / 05
+            </span>
             <div className="flex flex-col">{s.body}</div>
-            <span className="font-poppins text-[7.5px] tracking-[0.2em] text-white/60">SWIPE →</span>
+            <span className="font-poppins text-[7.5px] tracking-[0.2em] text-white/60">
+              SWIPE →
+            </span>
           </div>
         ))}
       </div>
@@ -574,18 +693,27 @@ function CarouselScene() {
           <div key={v} className="mb-3">
             <div className="mb-1.5 flex items-center justify-between text-white/80">
               <Icon size={12} />
-              <span className="font-poppins text-[10px] font-semibold tabular-nums">{v}</span>
+              <span className="font-poppins text-[10px] font-semibold tabular-nums">
+                {v}
+              </span>
             </div>
             <span className="relative block h-[5px] overflow-hidden rounded-full bg-white/10">
-              <span className="svc-ctr absolute inset-0 origin-left rounded-full bg-white/80" style={{ "--to": to }} />
+              <span
+                className="svc-ctr absolute inset-0 origin-left rounded-full bg-white/80"
+                style={{ "--to": to }}
+              />
             </span>
           </div>
         ))}
       </div>
 
       <div className="absolute left-[290px] top-[236px] w-[150px] rounded-xl border border-white/15 bg-white/[0.05] p-3">
-        <span className="block font-syne text-[26px] font-bold leading-none text-white">4.2×</span>
-        <span className="mt-1 block font-poppins text-[9px] leading-[1.4] text-white/55">engagement vs. text posts</span>
+        <span className="block font-poppins tabular-nums text-[26px] font-bold leading-none text-white">
+          4.2×
+        </span>
+        <span className="mt-1 block font-poppins text-[9px] leading-[1.4] text-white/55">
+          engagement vs. text posts
+        </span>
       </div>
     </>
   );
@@ -598,12 +726,46 @@ function BrandScene() {
   return (
     <>
       <div className="absolute left-5 top-5 h-[180px] w-[200px] rounded-2xl border border-white/12 bg-white/[0.04]">
-        <span className={`absolute left-3.5 top-3 text-white/45 ${tiny}`}>Logo mark</span>
-        <svg viewBox="0 0 120 120" className="absolute left-1/2 top-[34px] h-[130px] w-[130px] -translate-x-1/2" fill="none">
-          <circle cx="60" cy="60" r="54" stroke="rgba(255,255,255,0.14)" strokeDasharray="3 4" />
-          <line x1="60" y1="2" x2="60" y2="118" stroke="rgba(255,255,255,0.1)" strokeDasharray="3 4" />
-          <line x1="2" y1="60" x2="118" y2="60" stroke="rgba(255,255,255,0.1)" strokeDasharray="3 4" />
-          <circle className="svc-draw" pathLength="1" cx="60" cy="60" r="38" stroke="#fff" strokeWidth="3" />
+        <span className={`absolute left-3.5 top-3 text-white/45 ${tiny}`}>
+          Logo mark
+        </span>
+        <svg
+          viewBox="0 0 120 120"
+          className="absolute left-1/2 top-[34px] h-[130px] w-[130px] -translate-x-1/2"
+          fill="none"
+        >
+          <circle
+            cx="60"
+            cy="60"
+            r="54"
+            stroke="rgba(255,255,255,0.14)"
+            strokeDasharray="3 4"
+          />
+          <line
+            x1="60"
+            y1="2"
+            x2="60"
+            y2="118"
+            stroke="rgba(255,255,255,0.1)"
+            strokeDasharray="3 4"
+          />
+          <line
+            x1="2"
+            y1="60"
+            x2="118"
+            y2="60"
+            stroke="rgba(255,255,255,0.1)"
+            strokeDasharray="3 4"
+          />
+          <circle
+            className="svc-draw"
+            pathLength="1"
+            cx="60"
+            cy="60"
+            r="38"
+            stroke="#fff"
+            strokeWidth="3"
+          />
           <path
             className="svc-draw"
             pathLength="1"
@@ -614,23 +776,38 @@ function BrandScene() {
             strokeLinejoin="round"
             style={{ animationDelay: "0.4s" }}
           />
-          <circle className="svc-pop" cx="77" cy="44" r="6" fill="#7FE8D3" style={{ transformOrigin: "77px 44px" }} />
+          <circle
+            className="svc-pop"
+            cx="77"
+            cy="44"
+            r="6"
+            fill="#7FE8D3"
+            style={{ transformOrigin: "77px 44px" }}
+          />
         </svg>
       </div>
 
       <div className="absolute left-[240px] top-5 h-[180px] w-[200px] overflow-hidden rounded-2xl border border-white/12 bg-white/[0.04]">
-        <span className={`absolute left-3.5 top-3 text-white/45 ${tiny}`}>Typeface</span>
+        <span className={`absolute left-3.5 top-3 text-white/45 ${tiny}`}>
+          Typeface
+        </span>
         <span className="absolute inset-x-0 top-[58px] border-t border-dashed border-white/15" />
         <span className="absolute inset-x-0 top-[128px] border-t border-dashed border-white/15" />
         <span className="absolute left-4 top-[44px] font-syne text-[84px] font-bold leading-none tracking-[-0.04em] text-white">
           Aa
         </span>
-        <span className="absolute bottom-3 left-4 font-poppins text-[9px] tracking-[0.1em] text-white/55">Syne · Bold</span>
-        <span className="absolute bottom-3 right-4 font-poppins text-[9px] tracking-[0.1em] text-white/35">01</span>
+        <span className="absolute bottom-3 left-4 font-poppins text-[9px] tracking-[0.1em] text-white/55">
+          Syne · Bold
+        </span>
+        <span className="absolute bottom-3 right-4 font-poppins text-[9px] tracking-[0.1em] text-white/35">
+          01
+        </span>
       </div>
 
       <div className="absolute left-5 top-[216px] h-[124px] w-[420px] rounded-2xl border border-white/12 bg-white/[0.04] px-3.5">
-        <span className={`absolute left-3.5 top-3 text-white/45 ${tiny}`}>Palette</span>
+        <span className={`absolute left-3.5 top-3 text-white/45 ${tiny}`}>
+          Palette
+        </span>
         <div className="absolute bottom-3 left-3.5 right-3.5 flex gap-2.5">
           {PALETTE.map((hex, i) => (
             <div key={hex} className="flex flex-1 flex-col gap-1.5">
@@ -638,7 +815,9 @@ function BrandScene() {
                 className="svc-rise block h-[64px] rounded-lg border border-white/20"
                 style={{ background: hex, animationDelay: `${i * 0.12}s` }}
               />
-              <span className="font-poppins text-[8px] tracking-[0.08em] text-white/55">{hex}</span>
+              <span className="font-poppins text-[8px] tracking-[0.08em] text-white/55">
+                {hex}
+              </span>
             </div>
           ))}
         </div>
@@ -659,7 +838,7 @@ const SERVICES_ITEMS = [
     label: "Podcast Editing &",
     accent: "Packaging",
     title: "Raw episodes losing listeners early",
-    desc: "From a single recording, we create the reason to click, the reason to stay, and the moments worth sharing, everywhere your audience watches.",
+    desc: "Record your podcast. Start planning the next one. We handle everything inbetween: episode editing, trailers, short clips, thumbnails, optimization and distribution.",
     tags: ["Studio-grade mix", "Multi-cam edit", "10+ clips / week"],
     theme: { base: "#01403A", glow: "#13A08C" },
   },
@@ -670,7 +849,7 @@ const SERVICES_ITEMS = [
     label: "Short Form",
     accent: "Content",
     title: "Reels that blend into the feed",
-    desc: "Generic captions get swiped away in a second. We craft 3-second visual hooks, kinetic typography, and sound design built to stop the scroll.",
+    desc: "Let no great moment go unheard. We turn your strongest ideas and podcast insights into short-form clips made to reach the people who need your expertise.",
     tags: ["3-second hooks", "Kinetic captions", "Sound design"],
     theme: { base: "#023640", glow: "#1C93A3" },
   },
@@ -681,7 +860,7 @@ const SERVICES_ITEMS = [
     label: "Long Form",
     accent: "Content",
     title: "Viewer drop-off after the intro",
-    desc: "Great insights fail without narrative tension. We structure documentary pacing, custom callouts, and packaging that hold flat retention curves.",
+    desc: "Your best advice deserves to be heard in full. We use narrative structure, purposeful pacing and contextual visuals to make long-form content easy to follow and worth finishing.",
     tags: ["Story structure", "Custom callouts", "Retention pacing"],
     theme: { base: "#013A30", glow: "#22A578" },
   },
@@ -692,7 +871,7 @@ const SERVICES_ITEMS = [
     label: "SaaS & Motion Graphics",
     accent: "Video",
     title: "Complex software prospects don't grasp",
-    desc: "Static screenshots never sell velocity. We turn complex SaaS workflows into sleek UI motion demos and launch films that convert.",
+    desc: "Give your product a launch worth noticing. We create launch films and SaaS demos with custom motion graphics, animated interfaces and storytelling that makes what you built easy to understand.",
     tags: ["UI motion demos", "Launch films", "Explainers"],
     theme: { base: "#06343B", glow: "#2C8FA0" },
   },
@@ -702,7 +881,7 @@ const SERVICES_ITEMS = [
     label: "Thumbnail",
     accent: "Creation",
     title: "Strong episodes nobody clicks",
-    desc: "The difference between 10K and 1M views is the click. We design psychology-driven thumbnails with vivid contrast and A/B test variants.",
+    desc: "Every episode has an idea worth clicking on. We find it and build the thumbnail around it, with clear visual messaging and variations to test what earns attention.",
     tags: ["CTR-first design", "A/B variants", "Vivid contrast"],
     theme: { base: "#033A3E", glow: "#1A8C96" },
   },
@@ -712,7 +891,7 @@ const SERVICES_ITEMS = [
     label: "Static Creatives &",
     accent: "Carousels",
     title: "Social feeds failing to convert",
-    desc: "Complex ideas get scrolled past in dense text. We distill your insights into thumb-stopping LinkedIn decks, carousels, and ad creatives.",
+    desc: "Not everyone has an hour to listen. We turn the most useful insights from your podcast into carousels and static creatives your audience can read, save and return to.",
     tags: ["LinkedIn decks", "Carousels", "Ad creatives"],
     theme: { base: "#00382F", glow: "#3AA57F" },
   },
@@ -722,7 +901,7 @@ const SERVICES_ITEMS = [
     label: "Brand Identity",
     accent: "Development",
     title: "Inconsistent visuals diluting trust",
-    desc: "Great content needs a cohesive visual system behind it. We build podcast show art, typography, and omni-channel brand kits that stand out.",
+    desc: "Starting a podcast? Start with a brand kit. We define your color palette, typography, fonts, show artwork, thumbnail and social templates, with clear guidelines for a consistent identity from day one.",
     tags: ["Show art", "Type & colour", "Brand kits"],
     theme: { base: "#02352F", glow: "#5BC2AE" },
   },
@@ -732,7 +911,7 @@ const EASE = [0.22, 1, 0.36, 1];
 
 function useMediaQuery(query) {
   const [matches, setMatches] = useState(
-    () => typeof window !== "undefined" && window.matchMedia(query).matches
+    () => typeof window !== "undefined" && window.matchMedia(query).matches,
   );
   useEffect(() => {
     const mq = window.matchMedia(query);
@@ -753,7 +932,11 @@ function ServiceCard({ item, index, total, progress, stacked }) {
   const start = Math.min((index + 0.6) / total, 1);
   const behind = total - index - 1;
   const scale = useTransform(progress, [start, 1], [1, 1 - behind * 0.028]);
-  const dim = useTransform(progress, [start, 1], [0, Math.min(behind * 0.09, 0.55)]);
+  const dim = useTransform(
+    progress,
+    [start, 1],
+    [0, Math.min(behind * 0.09, 0.55)],
+  );
 
   return (
     <div
@@ -767,8 +950,9 @@ function ServiceCard({ item, index, total, progress, stacked }) {
         viewport={{ once: true, amount: 0.15 }}
         transition={{ duration: 0.7, ease: EASE }}
         style={stacked ? { scale, transformOrigin: "50% 0%" } : undefined}
-        className={`relative overflow-hidden rounded-[28px] border border-white/[0.14] shadow-[0_-30px_70px_-30px_rgba(0,0,0,0.9)] ${live ? "" : "svc-paused"
-          }`}
+        className={`relative overflow-hidden rounded-[28px] border border-white/[0.14] shadow-[0_-30px_70px_-30px_rgba(0,0,0,0.9)] ${
+          live ? "" : "svc-paused"
+        }`}
       >
         {/* Card surface: tinted gradient and top hairline */}
         <span
@@ -786,8 +970,6 @@ function ServiceCard({ item, index, total, progress, stacked }) {
         <div className="relative grid gap-8 p-5 sm:p-8 lg:grid-cols-[1.06fr_1fr] lg:gap-12 lg:p-11">
           {/* Copy */}
           <div className="flex flex-col">
-
-
             <h3
               className="m-0 mt-5 uppercase text-white"
               style={{
@@ -797,7 +979,10 @@ function ServiceCard({ item, index, total, progress, stacked }) {
                 letterSpacing: "-0.025em",
               }}
             >
-              {item.label} <span className="accent-italic font-medium text-white/90">{item.accent}</span>
+              {item.label}{" "}
+              <span className="font-syne font-medium text-white/90">
+                {item.accent}
+              </span>
             </h3>
 
             <div className="mt-6 border-t border-white/12 pt-6">
@@ -810,11 +995,21 @@ function ServiceCard({ item, index, total, progress, stacked }) {
               <Link
                 to={item.work ? `/our-work?type=${item.work}` : "/our-work"}
                 aria-label={`See our ${item.label} ${item.accent} work`}
-                className="group/cta inline-flex items-center gap-3 rounded-full bg-white py-1.5 pl-5 pr-1.5 font-poppins text-[10.5px] font-semibold uppercase tracking-[0.16em] text-[#000A0A] transition-colors hover:bg-white/90"
+                className="group/cta relative inline-flex min-w-[220px] items-center justify-between gap-5 overflow-hidden rounded-full bg-white py-3 pl-8 pr-3 font-poppins text-[12px] font-bold uppercase tracking-[0.18em] text-[#000A0A] transition-transform duration-300 hover:-translate-y-0.5 hover:bg-white/95 focus-visible:outline-none sm:min-w-[240px]"
               >
-                See work
-                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#000A0A] text-white transition-transform duration-300 group-hover/cta:rotate-45">
-                  <ArrowUpRight size={14} />
+                <span
+                  aria-hidden="true"
+                  className="svc-cta-sheen pointer-events-none absolute inset-y-0 left-0 w-12"
+                  style={{
+                    background: `linear-gradient(90deg, transparent, ${theme.glow}45, transparent)`,
+                  }}
+                />
+                <span className="relative z-10">See work</span>
+                <span
+                  className="relative z-10 flex h-11 w-11 items-center justify-center rounded-full text-[#000A0A] transition-transform duration-300 group-hover/cta:rotate-45 group-hover/cta:scale-105"
+                  style={{ backgroundColor: theme.glow }}
+                >
+                  <ArrowUpRight size={17} strokeWidth={2.4} />
                 </span>
               </Link>
             </div>
@@ -825,7 +1020,8 @@ function ServiceCard({ item, index, total, progress, stacked }) {
             aria-hidden="true"
             className="svc-visual relative order-first self-center overflow-hidden rounded-[22px] border border-white/12 bg-[#000A0A]/45 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] lg:order-none"
             style={{
-              backgroundImage: "radial-gradient(rgba(255,255,255,0.07) 1px, transparent 1px)",
+              backgroundImage:
+                "radial-gradient(rgba(255,255,255,0.07) 1px, transparent 1px)",
               backgroundSize: "16px 16px",
             }}
           >
@@ -836,17 +1032,15 @@ function ServiceCard({ item, index, total, progress, stacked }) {
         </div>
 
         {/* Darkens the card once others stack on top of it */}
-        {
-          stacked && (
-            <motion.span
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0 bg-[#000A0A]"
-              style={{ opacity: dim }}
-            />
-          )
-        }
-      </motion.article >
-    </div >
+        {stacked && (
+          <motion.span
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 bg-[#000A0A]"
+            style={{ opacity: dim }}
+          />
+        )}
+      </motion.article>
+    </div>
   );
 }
 
@@ -856,7 +1050,10 @@ export function ServicesSection() {
   const isDesktop = useMediaQuery("(min-width: 1024px)");
   const stacked = isDesktop && !reduceMotion;
 
-  const { scrollYProgress } = useScroll({ target: stackRef, offset: ["start start", "end end"] });
+  const { scrollYProgress } = useScroll({
+    target: stackRef,
+    offset: ["start start", "end end"],
+  });
 
   const rise = {
     hidden: { opacity: 0, y: reduceMotion ? 0 : 36 },
@@ -864,7 +1061,10 @@ export function ServicesSection() {
   };
 
   return (
-    <section id="services" className="relative border-t border-white/10 py-20 text-white sm:py-28">
+    <section
+      id="services"
+      className="relative border-t border-white/10 py-20 text-white sm:py-28"
+    >
       <div className="relative mx-auto w-full max-w-[1320px] px-6 sm:px-10 lg:px-14">
         {/* Header */}
         <motion.div
@@ -875,12 +1075,6 @@ export function ServicesSection() {
           className="mb-12 grid items-end gap-8 sm:mb-16 lg:grid-cols-12"
         >
           <div className="lg:col-span-8">
-            <div className="mb-5 inline-flex items-center gap-3">
-              <span className="h-px w-8 bg-white/40" />
-              <span className="font-poppins text-[11px] font-medium uppercase tracking-[0.24em] text-white/60">
-                Our services &amp; solutions
-              </span>
-            </div>
             <h2
               className="m-0 uppercase text-white"
               style={{
@@ -891,15 +1085,14 @@ export function ServicesSection() {
                 letterSpacing: "-0.03em",
               }}
             >
-              Where most brand content <span className="accent-italic">falls short</span>
+              YOUR EXPERTISE. LITTROI’S CRAFT.
             </h2>
           </div>
           <div className="lg:col-span-4 lg:pb-2">
             <p className="m-0 text-[15px] font-light leading-[1.7] text-white/65 sm:text-[16px]">
-              Seven services, one production team. Each one starts with the problem holding your content back and
-              ends with work that performs.
+              From the first cut to the final upload, we handle the details that
+              bring your content up to the standard of your business.
             </p>
-
           </div>
         </motion.div>
 
@@ -930,11 +1123,13 @@ export function ServicesSection() {
             className="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full bg-[#13A08C]/25 blur-3xl"
           />
           <div className="relative">
-            <p className="m-0 font-syne text-[24px] font-medium uppercase leading-[1.1] tracking-[-0.02em] text-white sm:text-[32px]">
-              Not sure where <span className="accent-italic">to start?</span>
-            </p>
+            <h3 className="m-0 font-syne text-[24px] font-medium uppercase leading-[1.1] tracking-[-0.02em] text-white sm:text-[32px]">
+              Not sure where <span className="font-syne">to start?</span>
+            </h3>
             <p className="m-0 mt-3 max-w-[460px] text-[14px] font-light leading-[1.6] text-white/60 sm:text-[15px]">
-              Tell us where your content stalls. We&apos;ll map the right mix on a free strategy call.
+              Tell us what you want to achieve with your podcast. We’ll
+              recommend the right post-production and distribution plan on a
+              free strategy call.
             </p>
           </div>
           <div className="relative flex shrink-0 flex-wrap items-center gap-3">
@@ -944,7 +1139,7 @@ export function ServicesSection() {
               rel="noopener noreferrer"
               className="inline-flex items-center gap-2 rounded-full bg-white px-6 py-3.5 font-poppins text-[11px] font-semibold uppercase tracking-[0.16em] text-[#000A0A] shadow-[0_12px_28px_-8px_rgba(0,0,0,0.45)] transition-all hover:bg-white/85"
             >
-              BOOK A CALL <ArrowRight size={13} />
+             BOOK A STRATEGY CALL <ArrowRight size={13} />
             </a>
           </div>
         </motion.div>

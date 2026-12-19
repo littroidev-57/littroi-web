@@ -84,13 +84,7 @@ export function TestimonialsSection() {
       <div className="max-w-[1360px] w-full mx-auto px-6 sm:px-10 lg:px-14 relative z-10">
         {/* Top Monumental Heading */}
         <div className="text-center max-w-[820px] mx-auto mb-12 sm:mb-16">
-          <div className="inline-flex items-center justify-center gap-3 mb-4">
-            <span className="w-7 h-px bg-gradient-to-r from-white/0 to-white/40" />
-            <span className="font-poppins text-[11px] font-medium tracking-[0.24em] uppercase text-white/60">
-              TESTIMONIALS
-            </span>
-            <span className="w-7 h-px bg-gradient-to-l from-white/0 to-white/40" />
-          </div>
+
 
           <h2
             className="m-0 font-inria font-medium text-white"
@@ -102,7 +96,7 @@ export function TestimonialsSection() {
             }}
           >
             Client{" "}
-            <span className="accent-italic italic">
+            <span className="font-syne">
               stories
             </span>
           </h2>
@@ -217,8 +211,8 @@ export function TestimonialsSection() {
                           }
                         }}
                         className={`absolute inset-0 rounded-2xl border p-5 sm:p-8 lg:p-10 shadow-[0_30px_70px_-20px_rgba(0,0,0,0.7)] overflow-hidden ${isFront
-                            ? "border-white/20 cursor-grab active:cursor-grabbing"
-                            : "border-white/10 cursor-pointer"
+                          ? "border-white/20 cursor-grab active:cursor-grabbing"
+                          : "border-white/10 cursor-pointer"
                           }`}
                       >
                         {/* Two Divided Sections: Left/Top = Text, Right/Bottom = Video */}
@@ -244,10 +238,9 @@ export function TestimonialsSection() {
                             </div>
 
                             <blockquote
-                              className="my-4 lg:my-0 text-white font-light leading-[1.35] tracking-[-0.01em]"
+                              className="my-4 lg:my-0 font-poppins text-white font-light leading-[1.5] tracking-[-0.01em]"
                               style={{
-                                fontFamily: "'Syne', 'Benzin', sans-serif",
-                                fontSize: "clamp(16px, 1.5vw, 20px)",
+                                fontSize: "clamp(15px, 1.35vw, 19px)",
                               }}
                             >
                               &ldquo;{quoteText}&rdquo;

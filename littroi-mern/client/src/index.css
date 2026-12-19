@@ -585,7 +585,7 @@
   margin: 1.5rem 0 !important;
   background: rgba(179, 255, 201, 0.04) !important;
   border-radius: 0 14px 14px 0 !important;
-  font-style: italic !important;
+  font-style: normal !important;
   color: #FFFFFF !important;
 }
 
@@ -646,6 +646,8 @@
 .home-editorial h2 span,
 .home-editorial h3 span,
 .home-editorial h4 span,
+.home-editorial h5 span,
+.home-editorial h6 span,
 .home-editorial #brand-marquee p span,
 .home-editorial #brand-marquee .letter {
   font-family: 'Syne', 'Benzin', sans-serif !important;
@@ -675,7 +677,7 @@
    One viewport-sized radial gradient sits behind the whole home page
    (sections are transparent), so every screen matches the reference:
    #00554B 0% → #00302B 37% → #000A0A 92%, lit from the top right.
-   Text is white only; emphasis uses italic serif instead of a colour.
+   Text is white only; headings and emphasis use normal Syne font.
    ══════════════════════════════════════════════════════════════════ */
 .home-teal-bg {
   /* z-index 0, not -1: <body> paints its own bg-brand-bg colour, which would cover a
@@ -721,10 +723,17 @@
   font-family: inherit;
 }
 
-/* Emphasised words in headings: italic, still uses heading font */
+/* Emphasised words in headings: normal Syne font */
 .accent-italic {
-  font-style: italic;
-  font-family: inherit;
+  font-style: normal;
+  font-family: 'Syne', 'Benzin', sans-serif;
+}
+
+.home-editorial .article-body em,
+.home-editorial .article-body i,
+.home-editorial .blog-rich-content em,
+.home-editorial .blog-rich-content i {
+  font-style: normal;
 }
 
 /* Client logo tiles: darkest palette stop instead of neutral grey */
@@ -1015,11 +1024,68 @@ html.lenis {
   to { transform: translateY(200%); }
 }
 
-.svc-paused .svc-visual * {
+.svc-cta-sheen {
+  animation: svc-cta-sheen 4.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+@keyframes svc-cta-sheen {
+  0%, 58% { transform: translateX(-160%) skewX(-22deg); opacity: 0; }
+  65% { opacity: 0.9; }
+  88%, 100% { transform: translateX(360%) skewX(-22deg); opacity: 0; }
+}
+
+.svc-paused .svc-visual *,
+.svc-paused .svc-cta-sheen {
   animation-play-state: paused !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .svc-visual *,
-  .svc-scroll { animation: none !important; }
+  .svc-scroll,
+  .svc-cta-sheen { animation: none !important; }
+}
+
+/* Immersive finale: THINK. CREATE. DOMINATE. behind the statue (sections/home/FinaleWords.jsx).
+   --statue is the gap the marble fills; it is a little narrower than the marble, so the letters
+   beside it tuck in behind. The statue scales with the section's height, hence svh. */
+.finale-line {
+  --statue: 15svh;
+  --drape: 2.6svh; /* the robe hangs further out on the right */
+  display: grid;
+  align-content: center;
+  row-gap: 0.55em;
+  font-size: min(7.6vw, 5.4svh);
+}
+.finale-word {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: var(--statue);
+  white-space: nowrap;
+}
+.finale-word > :last-child {
+  margin-left: var(--drape);
+}
+@media (min-width: 768px) and (min-aspect-ratio: 11/10) {
+  .finale-line {
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    column-gap: 0.65em;
+    font-size: min(4.1vw, 118px);
+  }
+  .finale-think,
+  .finale-dominate {
+    grid-template-columns: auto auto;
+    column-gap: 0;
+  }
+  .finale-think > :last-child,
+  .finale-dominate > :last-child {
+    margin-left: 0;
+  }
+  .finale-think {
+    justify-self: end;
+    /* CREATE's left half is the shorter one: close the slack so both gaps match */
+    margin-right: calc(-0.06em - var(--drape));
+  }
+  .finale-dominate {
+    justify-self: start;
+  }
 }

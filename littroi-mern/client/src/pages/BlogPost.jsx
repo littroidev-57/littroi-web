@@ -114,7 +114,7 @@ export function BlogPost() {
             className="max-w-md w-full flex flex-col items-center gap-5 p-8 sm:p-10 rounded-3xl bg-[#000A0A]/55 border border-white/12 backdrop-blur-sm"
           >
             <h1 className="m-0 text-white uppercase text-3xl" style={{ fontFamily: HEADING_FONT, fontWeight: 500, letterSpacing: "-0.02em" }}>
-              Article <span className="accent-italic">not found</span>
+              Article <span className="font-syne">not found</span>
             </h1>
             <p className="m-0 font-poppins font-light text-sm text-white/65 leading-relaxed">
               The article you’re looking for may have been updated or moved.
@@ -280,7 +280,7 @@ export function BlogPost() {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, margin: "-40px" }}
                 transition={{ duration: 0.8, ease: EASE }}
-                className="m-0 mb-10 sm:mb-14 pl-5 sm:pl-7 border-l-2 border-white/60 font-poppins font-light italic text-[18px] sm:text-[22px] leading-[1.6] text-white/90 text-pretty"
+                className="m-0 mb-10 sm:mb-14 pl-5 sm:pl-7 border-l-2 border-white/60 font-poppins font-light text-[18px] sm:text-[22px] leading-[1.6] text-white/90 text-pretty"
               >
                 {post.excerpt}
               </motion.p>
@@ -333,7 +333,7 @@ export function BlogPost() {
               >
                 <RevealLine delay={0.1}>Ready to transform</RevealLine>
                 <RevealLine delay={0.22}>
-                  your <span className="accent-italic">content strategy?</span>
+                  your <span className="font-syne">content strategy?</span>
                 </RevealLine>
               </motion.h2>
               <motion.p
@@ -377,7 +377,7 @@ export function BlogPost() {
                   style={{ fontFamily: HEADING_FONT, fontWeight: 500, fontSize: "clamp(28px, 3.4vw, 48px)", lineHeight: 1, letterSpacing: "-0.03em" }}
                 >
                   <RevealLine>
-                    Keep <span className="accent-italic">reading</span>
+                    Keep <span className="font-syne">reading</span>
                   </RevealLine>
                 </motion.h2>
                 <Link

@@ -99,26 +99,6 @@ function RevealLine({ children, delay = 0 }) {
   );
 }
 
-function Eyebrow({ children, delay = 0 }) {
-  return (
-    <motion.div
-      className="flex items-center gap-3.5 font-poppins text-[11px] font-medium uppercase tracking-[0.3em] text-white/70"
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      transition={{ duration: 0.8, delay }}
-    >
-      <motion.span
-        className="block w-8 h-px bg-white/50 origin-left"
-        initial={{ scaleX: 0 }}
-        animate={{ scaleX: 1 }}
-        transition={{ duration: 0.9, delay: delay + 0.05, ease: EASE }}
-      />
-      {children}
-    </motion.div>
-  );
-}
-
-/** Slow, endless strip of client names */
 function NameMarquee({ names }) {
   if (names.length === 0) return null;
   // Repeat so one copy is always wider than the screen, then render it twice for a seamless loop
@@ -129,7 +109,7 @@ function NameMarquee({ names }) {
       {base.map((name, i) => (
         <span key={i} className="flex items-center">
           <span
-            className={`px-6 sm:px-10 uppercase whitespace-nowrap ${i % 2 ? "accent-italic text-white/40" : "text-white/80"}`}
+            className={`px-6 sm:px-10 uppercase whitespace-nowrap ${i % 2 ? "font-syne text-white/40" : "text-white/80"}`}
             style={{ fontFamily: HEADING_FONT, fontWeight: 500, fontSize: "clamp(22px, 3vw, 44px)", letterSpacing: "-0.02em" }}
           >
             {name}
@@ -530,10 +510,6 @@ export function Testimonials() {
       <div className="home-editorial relative text-white min-h-screen select-none overflow-x-clip">
         {/* ============================== HERO ============================== */}
         <section className={`${CONTAINER} pt-36 sm:pt-44 pb-10 sm:pb-14`}>
-          <div className="mb-7 sm:mb-9">
-            <Eyebrow delay={0.05}>Testimonials</Eyebrow>
-          </div>
-
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-8 sm:gap-14 pb-10 sm:pb-12 border-b border-white/10">
             <motion.h1
               initial="hidden"
@@ -549,7 +525,7 @@ export function Testimonials() {
             >
               <RevealLine delay={0.15}>Client</RevealLine>
               <RevealLine delay={0.27}>
-                <span className="accent-italic">Stories</span>
+                <span className="font-syne">Stories</span>
               </RevealLine>
             </motion.h1>
 
@@ -583,8 +559,8 @@ export function Testimonials() {
                     <Icon size={16} className="text-white/35 shrink-0" />
                   </div>
                   <p
-                    className="m-0 text-white"
-                    style={{ fontFamily: HEADING_FONT, fontWeight: 500, fontSize: "clamp(26px, 3.2vw, 48px)", lineHeight: 1.05 }}
+                    className="m-0 font-poppins tabular-nums text-white"
+                    style={{ fontWeight: 600, fontSize: "clamp(26px, 3.2vw, 48px)", lineHeight: 1.05 }}
                   >
                     <CountUpNumber value={stat.value} duration={2.2} delay={0.6 + sIdx * 0.12} />
                   </p>
@@ -677,7 +653,7 @@ export function Testimonials() {
             >
               <RevealLine delay={0.1}>How much longer will you</RevealLine>
               <RevealLine delay={0.22}>
-                <span className="accent-italic">settle for average?</span>
+                <span className="font-syne">settle for average?</span>
               </RevealLine>
             </motion.h2>
 

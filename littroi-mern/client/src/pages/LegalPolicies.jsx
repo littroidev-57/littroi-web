@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { motion, AnimatePresence, MotionConfig } from "framer-motion";
 import { ShieldCheck, Lock, RefreshCcw, MailCheck, Plus, ArrowUpRight, FileText, Mail } from "lucide-react";
 import { SEO } from "../utils/seo";
-import { RevealLine, Eyebrow } from "../components/animations/EditorialText";
+import { RevealLine } from "../components/animations/EditorialText";
 import { PondRipple } from "../components/animations/PondRipple";
 
 const EASE = [0.16, 1, 0.3, 1];
@@ -99,11 +99,10 @@ function SpotlightCard({ children, className = "", ...motionProps }) {
   );
 }
 
-/** Section heading: eyebrow, a heading that reveals on scroll, and an optional intro line */
-function SectionHeading({ eyebrow, children, intro, className = "" }) {
+/** Section heading: a heading that reveals on scroll, and an optional intro line */
+function SectionHeading({ children, intro, className = "" }) {
   return (
     <div className={`flex flex-col gap-5 ${className}`}>
-      <Eyebrow inView>{eyebrow}</Eyebrow>
       <motion.h2
         initial="hidden"
         whileInView="show"
@@ -358,9 +357,7 @@ export function LegalPolicies() {
       <div className="home-editorial relative text-white min-h-screen overflow-x-clip">
         {/* ============================== HERO ============================== */}
         <section className={`${CONTAINER} pt-36 sm:pt-44 pb-12 sm:pb-16 select-none`}>
-          <div className="mb-7 sm:mb-9">
-            <Eyebrow delay={0.05}>Legal &amp; privacy</Eyebrow>
-          </div>
+
 
           <div className="relative flex flex-col lg:flex-row lg:items-end justify-between gap-8 sm:gap-12 pb-10 sm:pb-12">
             <motion.h1
@@ -371,7 +368,7 @@ export function LegalPolicies() {
             >
               <RevealLine delay={0.15}>Legal &amp;</RevealLine>
               <RevealLine delay={0.27}>
-                <span className="accent-italic">policies</span>
+                <span className="font-syne">policies</span>
               </RevealLine>
             </motion.h1>
 
@@ -426,9 +423,8 @@ export function LegalPolicies() {
                       aria-selected={isActive}
                       aria-controls="policy-panel"
                       onClick={() => selectTab(tab.id)}
-                      className={`group relative shrink-0 flex items-center gap-3 lg:gap-4 px-4 lg:px-5 py-3 lg:py-4 rounded-full lg:rounded-2xl border text-left transition-colors duration-300 cursor-pointer ${
-                        isActive ? "border-white text-[#000A0A]" : "border-white/12 bg-[#000A0A]/35 text-white/70 hover:text-white hover:border-white/35"
-                      }`}
+                      className={`group relative shrink-0 flex items-center gap-3 lg:gap-4 px-4 lg:px-5 py-3 lg:py-4 rounded-full lg:rounded-2xl border text-left transition-colors duration-300 cursor-pointer ${isActive ? "border-white text-[#000A0A]" : "border-white/12 bg-[#000A0A]/35 text-white/70 hover:text-white hover:border-white/35"
+                        }`}
                     >
                       {isActive && (
                         <motion.span
@@ -487,7 +483,7 @@ export function LegalPolicies() {
                   >
                     <RevealLine delay={0.05}>{active.title[0]}</RevealLine>
                     <RevealLine delay={0.14}>
-                      <span className="accent-italic">{active.title[1]}</span>
+                      <span className="font-syne">{active.title[1]}</span>
                     </RevealLine>
                   </motion.h2>
 
@@ -500,10 +496,10 @@ export function LegalPolicies() {
 
         {/* ============================== GUARANTEES ============================== */}
         <section className={`${CONTAINER} pb-20 sm:pb-28 select-none`}>
-          <SectionHeading eyebrow="Trust & security" className="mb-10 sm:mb-14">
+          <SectionHeading className="mb-10 sm:mb-14">
             <RevealLine>Our core compliance</RevealLine>
             <RevealLine delay={0.1}>
-              <span className="accent-italic">guarantees</span>
+              <span className="font-syne">guarantees</span>
             </RevealLine>
           </SectionHeading>
 
@@ -532,13 +528,12 @@ export function LegalPolicies() {
         <section className={`${CONTAINER} pb-20 sm:pb-28`}>
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-start">
             <SectionHeading
-              eyebrow="Common questions"
               intro="Everything you need to know about our service agreements, data protection protocols, and retainer policies."
               className="lg:col-span-5 lg:sticky lg:top-32 select-none"
             >
               <RevealLine>Frequently</RevealLine>
               <RevealLine delay={0.1}>
-                asked <span className="accent-italic">questions</span>
+                asked <span className="font-syne">questions</span>
               </RevealLine>
             </SectionHeading>
 
@@ -550,9 +545,8 @@ export function LegalPolicies() {
                   <motion.div
                     key={faq.question}
                     {...rise(index * 0.06)}
-                    className={`rounded-2xl border backdrop-blur-sm overflow-hidden transition-colors duration-500 ${
-                      isOpen ? "border-white/30 bg-[#000A0A]/65" : "border-white/10 bg-[#000A0A]/45 hover:border-white/20"
-                    }`}
+                    className={`rounded-2xl border backdrop-blur-sm overflow-hidden transition-colors duration-500 ${isOpen ? "border-white/30 bg-[#000A0A]/65" : "border-white/10 bg-[#000A0A]/45 hover:border-white/20"
+                      }`}
                   >
                     <button
                       onClick={() => toggleFaq(index)}
@@ -570,9 +564,8 @@ export function LegalPolicies() {
                       <motion.span
                         animate={{ rotate: isOpen ? 45 : 0 }}
                         transition={{ duration: 0.4, ease: EASE }}
-                        className={`w-9 h-9 rounded-full border flex items-center justify-center shrink-0 transition-colors duration-300 ${
-                          isOpen ? "bg-white text-[#000A0A] border-white" : "border-white/20 text-white/70"
-                        }`}
+                        className={`w-9 h-9 rounded-full border flex items-center justify-center shrink-0 transition-colors duration-300 ${isOpen ? "bg-white text-[#000A0A] border-white" : "border-white/20 text-white/70"
+                          }`}
                       >
                         <Plus size={16} />
                       </motion.span>
@@ -612,9 +605,6 @@ export function LegalPolicies() {
             style={{ background: "linear-gradient(210deg, #00554B 0%, #00302B 45%, #000A0A 100%)" }}
           >
             <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-white/[0.04] rounded-full blur-3xl pointer-events-none" />
-            <div className="relative flex justify-center mb-6">
-              <Eyebrow inView>Need custom terms or direct assistance?</Eyebrow>
-            </div>
             <motion.h2
               initial="hidden"
               whileInView="show"
@@ -624,7 +614,7 @@ export function LegalPolicies() {
             >
               <RevealLine delay={0.1}>Speak with our legal</RevealLine>
               <RevealLine delay={0.22}>
-                &amp; <span className="accent-italic">compliance team</span>
+                &amp; <span className="font-syne">compliance team</span>
               </RevealLine>
             </motion.h2>
             <motion.p

@@ -74,24 +74,6 @@ function RevealLine({ children, delay = 0 }) {
   );
 }
 
-function Eyebrow({ children, delay = 0 }) {
-  return (
-    <motion.div
-      className="flex items-center gap-3.5 font-poppins text-[11px] font-medium uppercase tracking-[0.3em] text-white/70"
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      transition={{ duration: 0.8, delay }}
-    >
-      <motion.span
-        className="block w-8 h-px bg-white/50 origin-left"
-        initial={{ scaleX: 0 }}
-        animate={{ scaleX: 1 }}
-        transition={{ duration: 0.9, delay: delay + 0.05, ease: EASE }}
-      />
-      {children}
-    </motion.div>
-  );
-}
 
 /** Card with a soft white light that follows the cursor. Accepts motion props. */
 function SpotlightCard({ children, className = "", ...motionProps }) {
@@ -213,8 +195,8 @@ function JobCard({ job, jobId, index, isExpanded, onToggle, onApply }) {
         <div className="flex items-start gap-5 sm:gap-7 min-w-0">
           <span
             aria-hidden="true"
-            className="hidden md:block shrink-0 w-[1.5em] text-white/25 leading-none pt-1 transition-colors duration-500 group-hover/spot:text-white/60"
-            style={{ fontFamily: HEADING_FONT, fontWeight: 500, fontSize: "clamp(28px, 2.6vw, 40px)" }}
+            className="hidden md:block shrink-0 w-[1.5em] font-poppins tabular-nums text-white/25 leading-none pt-1 transition-colors duration-500 group-hover/spot:text-white/60"
+            style={{ fontWeight: 600, fontSize: "clamp(28px, 2.6vw, 40px)" }}
           >
             {String(index + 1).padStart(2, "0")}
           </span>
@@ -271,9 +253,8 @@ function JobCard({ job, jobId, index, isExpanded, onToggle, onApply }) {
             aria-hidden="true"
             animate={{ rotate: isExpanded ? 180 : 0 }}
             transition={{ duration: 0.5, ease: EASE }}
-            className={`w-10 h-10 sm:w-11 sm:h-11 rounded-full border flex items-center justify-center transition-colors duration-300 ${
-              isExpanded ? "bg-white/10 border-white/40 text-white" : "border-white/15 text-white/60 group-hover/spot:text-white"
-            }`}
+            className={`w-10 h-10 sm:w-11 sm:h-11 rounded-full border flex items-center justify-center transition-colors duration-300 ${isExpanded ? "bg-white/10 border-white/40 text-white" : "border-white/15 text-white/60 group-hover/spot:text-white"
+              }`}
           >
             <ChevronDown size={18} />
           </motion.span>
@@ -355,10 +336,9 @@ function FormField({ id, label, hint, optional, error, children, className = "" 
 }
 
 const inputClass = (hasError) =>
-  `w-full px-4 py-3 rounded-xl bg-white/[0.04] text-white font-poppins text-sm placeholder:text-white/30 outline-none transition-all duration-300 ${
-    hasError
-      ? "border border-red-400/70 ring-1 ring-red-400/25 bg-red-400/[0.04]"
-      : "border border-white/12 hover:border-white/25 focus:border-white/60 focus:bg-white/[0.07]"
+  `w-full px-4 py-3 rounded-xl bg-white/[0.04] text-white font-poppins text-sm placeholder:text-white/30 outline-none transition-all duration-300 ${hasError
+    ? "border border-red-400/70 ring-1 ring-red-400/25 bg-red-400/[0.04]"
+    : "border border-white/12 hover:border-white/25 focus:border-white/60 focus:bg-white/[0.07]"
   }`;
 
 function ApplyModal({
@@ -430,7 +410,7 @@ function ApplyModal({
                     className="m-0 text-white uppercase"
                     style={{ fontFamily: HEADING_FONT, fontWeight: 500, fontSize: "clamp(24px, 3vw, 32px)", letterSpacing: "-0.02em" }}
                   >
-                    Application <span className="accent-italic">submitted</span>
+                    Application <span className="font-syne">submitted</span>
                   </h3>
                   <p className="m-0 font-poppins font-light text-sm text-white/70 max-w-md mx-auto leading-relaxed">
                     Thank you, <strong className="font-semibold text-white">{form.name}</strong>. We have received your application
@@ -473,7 +453,7 @@ function ApplyModal({
                     className="m-0 text-white uppercase"
                     style={{ fontFamily: HEADING_FONT, fontWeight: 500, fontSize: "clamp(24px, 3.2vw, 34px)", lineHeight: 1.05, letterSpacing: "-0.02em" }}
                   >
-                    Apply for <span className="accent-italic">{job?.title || "Role"}</span>
+                    Apply for <span className="font-syne">{job?.title || "Role"}</span>
                   </h3>
                   <p className="m-0 mt-2 font-poppins font-light text-xs sm:text-sm text-white/60 leading-relaxed">
                     Share your details and showreel. We value hands-on craft and attention to detail.
@@ -861,9 +841,7 @@ export function Careers() {
       <div className="home-editorial relative text-white min-h-screen select-none overflow-x-clip">
         {/* ============================== HERO ============================== */}
         <section className={`${CONTAINER} pt-36 sm:pt-44 pb-12 sm:pb-16`}>
-          <div className="mb-7 sm:mb-9">
-            <Eyebrow delay={0.05}>Careers</Eyebrow>
-          </div>
+
 
           <div className="flex flex-col xl:flex-row xl:items-end justify-between gap-8 sm:gap-12 pb-10 sm:pb-12 border-b border-white/10">
             <motion.h1
@@ -880,7 +858,7 @@ export function Careers() {
             >
               <RevealLine delay={0.15}>Join the team</RevealLine>
               <RevealLine delay={0.27}>
-                <span className="accent-italic">behind the cut.</span>
+                <span className="font-syne">behind the cut.</span>
               </RevealLine>
             </motion.h1>
 
@@ -894,7 +872,7 @@ export function Careers() {
                 From editing to sales to ops, we’re hiring people who take their craft seriously — no matter the role. Based in
                 Bareilly, working with brands who refuse to be average. If you own your work, there’s a seat for you here.
               </p>
-             
+
             </motion.div>
           </div>
         </section>
@@ -910,7 +888,7 @@ export function Careers() {
               style={{ fontFamily: HEADING_FONT, fontWeight: 500, fontSize: "clamp(30px, 4vw, 60px)", lineHeight: 1, letterSpacing: "-0.03em" }}
             >
               <RevealLine>
-                Current <span className="accent-italic">openings</span>
+                Current <span className="font-syne">openings</span>
               </RevealLine>
             </motion.h2>
             <motion.p
@@ -928,19 +906,19 @@ export function Careers() {
             {isLoading
               ? [0, 1, 2, 3].map((idx) => <JobCardSkeleton key={idx} />)
               : jobList.map((job, idx) => {
-                  const jobId = getJobId(job, idx);
-                  return (
-                    <JobCard
-                      key={jobId}
-                      job={job}
-                      jobId={jobId}
-                      index={idx}
-                      isExpanded={expandedJob === jobId}
-                      onToggle={() => toggleJob(jobId)}
-                      onApply={() => handleOpenApplyModal(job)}
-                    />
-                  );
-                })}
+                const jobId = getJobId(job, idx);
+                return (
+                  <JobCard
+                    key={jobId}
+                    job={job}
+                    jobId={jobId}
+                    index={idx}
+                    isExpanded={expandedJob === jobId}
+                    onToggle={() => toggleJob(jobId)}
+                    onApply={() => handleOpenApplyModal(job)}
+                  />
+                );
+              })}
           </div>
         </section>
       </div>

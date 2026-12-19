@@ -84,7 +84,7 @@ export function CountUpNumber({
   }, [isInView, value, duration, delay]);
 
   return (
-    <span ref={ref} className={`inline-block tabular-nums ${className}`}>
+    <span ref={ref} className={`inline-block font-poppins tabular-nums ${className}`}>
       {displayValue}
     </span>
   );

@@ -3,7 +3,7 @@ import { motion, AnimatePresence, MotionConfig, useScroll, useTransform, useSpri
 import { Mail, MapPin, ArrowUpRight, Plus, Copy, Check, Video, ShieldCheck, Sparkles, X, ExternalLink, Clock } from "lucide-react";
 import { SEO } from "../utils/seo";
 import { CountUpNumber } from "../components/animations/CountUpNumber";
-import { RevealLine, Eyebrow, SplitLetters } from "../components/animations/EditorialText";
+import { RevealLine, SplitLetters } from "../components/animations/EditorialText";
 import { Magnetic } from "../components/animations/Magnetic";
 import { SITE_CONFIG } from "../utils/constants";
 import { PondRipple } from "../components/animations/PondRipple";
@@ -153,11 +153,10 @@ function SpotlightCard({ children, className = "", tilt = false, ...motionProps 
   );
 }
 
-/** Section heading: eyebrow, a heading that reveals on scroll, and an optional intro line */
-function SectionHeading({ eyebrow, children, intro, className = "" }) {
+/** Section heading: a heading that reveals on scroll, and an optional intro line */
+function SectionHeading({ children, intro, className = "" }) {
   return (
     <div className={`flex flex-col gap-5 ${className}`}>
-      <Eyebrow inView>{eyebrow}</Eyebrow>
       <motion.h2
         initial="hidden"
         whileInView="show"
@@ -195,7 +194,7 @@ function ScrollBand() {
     [...words, ...words, ...words].map((word, i) => (
       <span key={i} className="flex items-center shrink-0">
         <span
-          className={`px-6 sm:px-10 uppercase whitespace-nowrap ${i % 2 ? "accent-italic" : ""}`}
+          className={`px-6 sm:px-10 uppercase whitespace-nowrap ${i % 2 ? "font-syne" : ""}`}
           style={outline ? { WebkitTextStroke: "1px rgba(255,255,255,0.45)", color: "transparent" } : { color: "rgba(255,255,255,0.9)" }}
         >
           {word}
@@ -341,9 +340,7 @@ export function Contact() {
       <div className="home-editorial relative text-white min-h-screen select-none overflow-x-clip">
         {/* ============================== HERO ============================== */}
         <section ref={heroRef} className={`${CONTAINER} pt-32 sm:pt-44 pb-12 sm:pb-16`}>
-          <div className="mb-7 sm:mb-9">
-            <Eyebrow delay={0.05}>Contact</Eyebrow>
-          </div>
+
 
           <div className="relative flex flex-col lg:flex-row lg:items-end justify-between gap-8 sm:gap-12 pb-10 sm:pb-12">
             <motion.h1
@@ -360,7 +357,7 @@ export function Contact() {
               }}
             >
               <SplitLetters text="Let's work" delay={0.15} className="pb-[0.04em]" />
-              <SplitLetters text="together" delay={0.45} className="accent-italic pr-[0.12em]" />
+              <SplitLetters text="together" delay={0.45} className="font-syne" />
             </motion.h1>
 
             <motion.div
@@ -475,10 +472,10 @@ export function Contact() {
 
         {/* ============================== AGENDA ============================== */}
         <section className={`${CONTAINER} py-16 sm:py-24 ${DIVIDER}`}>
-          <SectionHeading eyebrow="What to expect" className="mb-10 sm:mb-14">
+          <SectionHeading className="mb-10 sm:mb-14">
             <RevealLine>Our 3-step</RevealLine>
             <RevealLine delay={0.1}>
-              <span className="accent-italic">discovery agenda</span>
+              <span className="font-syne">discovery agenda</span>
             </RevealLine>
           </SectionHeading>
 
@@ -494,8 +491,8 @@ export function Contact() {
                         <Icon size={20} />
                       </span>
                       <span
-                        className="md:hidden text-white/20 leading-none transition-colors duration-500 group-hover/spot:text-white/55"
-                        style={{ fontFamily: HEADING_FONT, fontWeight: 500, fontSize: "clamp(36px, 3.4vw, 52px)" }}
+                        className="md:hidden font-poppins tabular-nums text-white/20 leading-none transition-colors duration-500 group-hover/spot:text-white/55"
+                        style={{ fontWeight: 600, fontSize: "clamp(36px, 3.4vw, 52px)" }}
                       >
                         {step.number}
                       </span>
@@ -548,16 +545,16 @@ export function Contact() {
             </motion.div>
 
             <div className="lg:col-span-7 flex flex-col gap-8">
-              <SectionHeading eyebrow="Direct access to leadership">
+              <SectionHeading>
                 <RevealLine>You speak with builders,</RevealLine>
                 <RevealLine delay={0.1}>
-                  <span className="accent-italic">not sales reps.</span>
+                  <span className="font-syne">not sales reps.</span>
                 </RevealLine>
               </SectionHeading>
 
               <motion.blockquote
                 {...rise(0.15)}
-                className="m-0 pl-5 sm:pl-7 border-l-2 border-white/50 font-poppins font-light italic text-[16px] sm:text-[19px] leading-[1.7] text-white/85 text-pretty"
+                className="m-0 pl-5 sm:pl-7 border-l-2 border-white/50 font-poppins font-light text-[16px] sm:text-[19px] leading-[1.7] text-white/85 text-pretty"
               >
                 “At Littroi, we don't pass you around through layers of SDRs or account executives who have never edited a frame in their
                 life. When you schedule a call, you speak directly with the creative leaders who strategize and supervise our editing
@@ -568,8 +565,8 @@ export function Contact() {
                 {STATS.map((stat, i) => (
                   <SpotlightCard key={stat.label} className="p-3.5 sm:p-6" {...rise(0.2 + i * 0.08)}>
                     <p
-                      className="m-0 text-white"
-                      style={{ fontFamily: HEADING_FONT, fontWeight: 500, fontSize: "clamp(19px, 2.6vw, 40px)", lineHeight: 1.05 }}
+                      className="m-0 font-poppins tabular-nums text-white"
+                      style={{ fontWeight: 600, fontSize: "clamp(19px, 2.6vw, 40px)", lineHeight: 1.05 }}
                     >
                       <CountUpNumber value={stat.value} duration={2.2} delay={0.1 + i * 0.15} />
                     </p>
@@ -604,13 +601,12 @@ export function Contact() {
         {/* ============================== FIT ============================== */}
         <section className={`${CONTAINER} py-16 sm:py-24 ${DIVIDER}`}>
           <SectionHeading
-            eyebrow="Qualifying partnership"
             intro="We operate as an agile creative content arm for a selected number of brands and creators at any given time."
             className="mb-10 sm:mb-14"
           >
             <RevealLine>Is Littroi the</RevealLine>
             <RevealLine delay={0.1}>
-              <span className="accent-italic pr-[0.12em]">right fit</span> for you?
+              <span className="font-syne">right fit</span> for you?
             </RevealLine>
           </SectionHeading>
 
@@ -620,7 +616,7 @@ export function Contact() {
                 className="m-0 mb-7 text-white uppercase"
                 style={{ fontFamily: HEADING_FONT, fontWeight: 500, fontSize: "clamp(20px, 1.8vw, 26px)", letterSpacing: "-0.01em" }}
               >
-                We are your <span className="accent-italic pr-[0.12em]">ideal partner</span> if:
+                We are your <span className="font-syne">ideal partner</span> if:
               </h3>
               <ul className="m-0 p-0 list-none flex flex-col gap-4">
                 {FIT_CRITERIA.ideal.map((point, idx) => (
@@ -639,7 +635,7 @@ export function Contact() {
                 className="m-0 mb-7 text-white/80 uppercase"
                 style={{ fontFamily: HEADING_FONT, fontWeight: 500, fontSize: "clamp(20px, 1.8vw, 26px)", letterSpacing: "-0.01em" }}
               >
-                We may <span className="accent-italic pr-[0.12em]">not</span> be a fit if:
+                We may <span className="font-syne">not</span> be a fit if:
               </h3>
               <ul className="m-0 p-0 list-none flex flex-col gap-4">
                 {FIT_CRITERIA.notIdeal.map((point, idx) => (
@@ -659,13 +655,12 @@ export function Contact() {
         <section className={`${CONTAINER} py-16 sm:py-24 ${DIVIDER}`}>
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-start">
             <SectionHeading
-              eyebrow="Common questions"
               intro="Everything you need to know about our strategy calls, production workflows, and turnaround times."
               className="lg:col-span-5 lg:sticky lg:top-32"
             >
               <RevealLine>Frequently</RevealLine>
               <RevealLine delay={0.1}>
-                asked <span className="accent-italic">questions</span>
+                asked <span className="font-syne">questions</span>
               </RevealLine>
             </SectionHeading>
 
@@ -677,9 +672,8 @@ export function Contact() {
                   <motion.div
                     key={faq.question}
                     {...rise(index * 0.06)}
-                    className={`rounded-2xl border backdrop-blur-sm overflow-hidden transition-colors duration-500 ${
-                      isOpen ? "border-white/30 bg-[#000A0A]/65" : "border-white/10 bg-[#000A0A]/45 hover:border-white/20"
-                    }`}
+                    className={`rounded-2xl border backdrop-blur-sm overflow-hidden transition-colors duration-500 ${isOpen ? "border-white/30 bg-[#000A0A]/65" : "border-white/10 bg-[#000A0A]/45 hover:border-white/20"
+                      }`}
                   >
                     <button
                       onClick={() => toggleFaq(index)}
@@ -697,9 +691,8 @@ export function Contact() {
                       <motion.span
                         animate={{ rotate: isOpen ? 45 : 0 }}
                         transition={{ duration: 0.4, ease: EASE }}
-                        className={`w-9 h-9 rounded-full border flex items-center justify-center shrink-0 transition-colors duration-300 ${
-                          isOpen ? "bg-white text-[#000A0A] border-white" : "border-white/20 text-white/70"
-                        }`}
+                        className={`w-9 h-9 rounded-full border flex items-center justify-center shrink-0 transition-colors duration-300 ${isOpen ? "bg-white text-[#000A0A] border-white" : "border-white/20 text-white/70"
+                          }`}
                       >
                         <Plus size={16} />
                       </motion.span>
@@ -731,12 +724,11 @@ export function Contact() {
         {/* ============================== DIRECT CONTACT ============================== */}
         <section className={`${CONTAINER} pt-16 sm:pt-24 pb-28 sm:pb-40 ${DIVIDER}`}>
           <SectionHeading
-            eyebrow="Prefer text or direct reachout?"
             intro="If you don't need a call right now, reach our desk directly below."
             className="mb-10 sm:mb-14"
           >
             <RevealLine>
-              Direct studio <span className="accent-italic">coordinates</span>
+              Direct studio <span className="font-syne">coordinates</span>
             </RevealLine>
           </SectionHeading>
 
@@ -753,8 +745,8 @@ export function Contact() {
                   <p className="m-0 font-poppins text-[13px] text-white/55">Guaranteed response within 12 business hours.</p>
                   <a
                     href={`mailto:${SITE_CONFIG.email}`}
-                    className="text-white break-all hover:opacity-80 transition-opacity"
-                    style={{ fontFamily: HEADING_FONT, fontWeight: 500, fontSize: "clamp(22px, 2.4vw, 34px)", letterSpacing: "-0.02em" }}
+                    className="font-poppins text-white break-all hover:opacity-80 transition-opacity"
+                    style={{ fontWeight: 500, fontSize: "clamp(20px, 2.2vw, 30px)", letterSpacing: "-0.02em" }}
                   >
                     {SITE_CONFIG.email}
                   </a>
@@ -800,10 +792,10 @@ export function Contact() {
                   <span className="font-poppins text-[10px] font-semibold uppercase tracking-[0.2em] text-white/50">Production HQ</span>
                 </div>
                 <div className="flex flex-col gap-2">
-                  <p className="m-0 font-poppins text-[13px] text-white/55">Our core post-production suites &amp; creative studio.</p>
+                  <p className="m-0 font-poppins text-[13px] text-white/55">Our core post-production studio.</p>
                   <p
-                    className="m-0 text-white"
-                    style={{ fontFamily: HEADING_FONT, fontWeight: 500, fontSize: "clamp(20px, 2vw, 28px)", lineHeight: 1.25, letterSpacing: "-0.02em" }}
+                    className="m-0 font-poppins text-white"
+                    style={{ fontWeight: 500, fontSize: "clamp(18px, 1.8vw, 24px)", lineHeight: 1.35, letterSpacing: "-0.01em" }}
                   >
                     {SITE_CONFIG.address}
                   </p>

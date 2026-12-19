@@ -4,7 +4,7 @@ import { motion, MotionConfig, useScroll, useTransform } from "framer-motion";
 import { ArrowLeft, ArrowUpRight, Check, ImageOff, Quote } from "lucide-react";
 import { SEO } from "../utils/seo";
 import { SITE_CONFIG } from "../utils/constants";
-import { RevealLine, Eyebrow } from "../components/animations/EditorialText";
+import { RevealLine } from "../components/animations/EditorialText";
 import { PondRipple } from "../components/animations/PondRipple";
 import { caseStudiesAPI } from "../services/api";
 import { CaseStudyDetailSkeleton } from "../components/skeletons/PageSkeletons";
@@ -134,12 +134,11 @@ function BeforeAfter({ pairs }) {
     <section className={`${CONTAINER} pb-20 sm:pb-28`}>
       <SpotlightCard {...rise()} className="p-6 sm:p-10 lg:p-12">
         <div className="mb-8 flex flex-col gap-4 sm:mb-10">
-          <Eyebrow inView>Transformation proof</Eyebrow>
           <h2
             className="m-0 text-white uppercase"
             style={{ fontFamily: HEADING_FONT, fontWeight: 500, fontSize: "clamp(26px, 3vw, 44px)", lineHeight: 1.02, letterSpacing: "-0.03em" }}
           >
-            Before <span className="accent-italic">vs</span> after
+            Before <span className="font-syne">vs</span> after
           </h2>
         </div>
         <div className="flex flex-col gap-10">
@@ -256,11 +255,7 @@ export function CaseStudyDetail() {
           </Link>
         </motion.div>
 
-        <div className="mt-10 sm:mt-14 mb-7">
-          <Eyebrow delay={0.1}>{study.category || "Case study"}</Eyebrow>
-        </div>
-
-        <div className="relative flex flex-col lg:flex-row lg:items-end justify-between gap-8 sm:gap-12 pb-10 sm:pb-12">
+        <div className="mt-10 sm:mt-14 relative flex flex-col lg:flex-row lg:items-end justify-between gap-8 sm:gap-12 pb-10 sm:pb-12">
           <motion.h1
             initial="hidden"
             animate="show"
@@ -312,16 +307,13 @@ export function CaseStudyDetail() {
       {/* ============================== RESULTS ============================== */}
       {metrics.length > 0 && (
         <section className={`${CONTAINER} pb-20 sm:pb-28`}>
-          <div className="mb-8 sm:mb-10">
-            <Eyebrow inView>The results</Eyebrow>
-          </div>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 sm:gap-5">
             {metrics.map((m, idx) => (
               <SpotlightCard key={`${m.label}-${idx}`} {...rise(idx * 0.08)} className="p-7 sm:p-8">
                 <p className="m-0 font-poppins text-[10px] font-semibold uppercase tracking-[0.25em] text-white/50">{m.label}</p>
                 <p
-                  className="m-0 mt-6 flex flex-wrap items-baseline gap-x-3 gap-y-1 text-white"
-                  style={{ fontFamily: HEADING_FONT, fontWeight: 500, letterSpacing: "-0.03em", lineHeight: 1 }}
+                  className="m-0 mt-6 flex flex-wrap items-baseline gap-x-3 gap-y-1 font-poppins tabular-nums text-white"
+                  style={{ fontWeight: 600, letterSpacing: "-0.03em", lineHeight: 1 }}
                 >
                   {m.from && (
                     <>
@@ -351,7 +343,7 @@ export function CaseStudyDetail() {
                   className="m-0 text-white uppercase"
                   style={{ fontFamily: HEADING_FONT, fontWeight: 500, fontSize: "clamp(26px, 2.8vw, 40px)", lineHeight: 1.02, letterSpacing: "-0.03em" }}
                 >
-                  The <span className="accent-italic">friction</span>
+                  The <span className="font-syne">friction</span>
                 </h2>
                 <p className={BODY}>{study.challenge}</p>
               </motion.div>
@@ -363,7 +355,7 @@ export function CaseStudyDetail() {
                   className="m-0 text-white uppercase"
                   style={{ fontFamily: HEADING_FONT, fontWeight: 500, fontSize: "clamp(26px, 2.8vw, 40px)", lineHeight: 1.02, letterSpacing: "-0.03em" }}
                 >
-                  The <span className="accent-italic">execution</span>
+                  The <span className="font-syne">execution</span>
                 </h2>
                 <p className={BODY}>{solution}</p>
               </motion.div>
@@ -376,9 +368,6 @@ export function CaseStudyDetail() {
       {(study.deliverables || []).length > 0 && (
         <section className={`${CONTAINER} pb-20 sm:pb-28`}>
           <SpotlightCard {...rise()} className="p-7 sm:p-10">
-            <div className="mb-8">
-              <Eyebrow inView>Production deliverables</Eyebrow>
-            </div>
             <ul className="m-0 grid list-none grid-cols-1 gap-4 p-0 sm:grid-cols-2">
               {study.deliverables.map((item, idx) => (
                 <li key={idx} className="flex items-start gap-3 font-poppins text-[15px] font-light text-white/80">
@@ -400,8 +389,8 @@ export function CaseStudyDetail() {
             <Quote aria-hidden="true" className="absolute -bottom-6 -right-4 h-32 w-32 text-white/[0.06]" />
             <blockquote className="m-0">
               <p
-                className="m-0 text-white text-balance"
-                style={{ fontFamily: HEADING_FONT, fontWeight: 500, fontSize: "clamp(20px, 2.2vw, 32px)", lineHeight: 1.3, letterSpacing: "-0.015em" }}
+                className="m-0 font-poppins font-light text-white text-balance"
+                style={{ fontSize: "clamp(18px, 2vw, 28px)", lineHeight: 1.45, letterSpacing: "-0.01em" }}
               >
                 “{study.testimonial.quote}”
               </p>
@@ -425,9 +414,6 @@ export function CaseStudyDetail() {
           style={{ background: "linear-gradient(210deg, #00554B 0%, #00302B 45%, #000A0A 100%)" }}
         >
           <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-white/[0.04] rounded-full blur-3xl pointer-events-none" />
-          <div className="relative flex justify-center mb-6">
-            <Eyebrow inView>Your channel next</Eyebrow>
-          </div>
           <motion.h2
             initial="hidden"
             whileInView="show"
@@ -437,7 +423,7 @@ export function CaseStudyDetail() {
           >
             <RevealLine delay={0.1}>Ready for similar</RevealLine>
             <RevealLine delay={0.22}>
-              <span className="accent-italic">outcomes?</span>
+              <span className="font-syne">outcomes?</span>
             </RevealLine>
           </motion.h2>
           <motion.p

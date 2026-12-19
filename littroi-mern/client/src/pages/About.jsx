@@ -88,11 +88,10 @@ function StatCounterCard({ label, value, suffix, delay = 0 }) {
         {label}
       </div>
       <div
-        className="elementor-counter-number-wrapper text-white tracking-tight min-w-0"
+        className="elementor-counter-number-wrapper font-poppins tabular-nums text-white tracking-tight min-w-0"
         style={{
-          fontFamily: HEADING_FONT,
           fontSize: "clamp(26px, 3.2vw, 48px)",
-          fontWeight: 500,
+          fontWeight: 600,
           lineHeight: 1.05,
         }}
       >
@@ -280,7 +279,7 @@ function CtaBuildHeading() {
           className="block transition-all duration-300 ease-out"
           style={{
             color: hoveredLine === 2 || isBlockHovered ? "#ffffff" : "rgba(255, 255, 255, 0.4)",
-            fontStyle: hoveredLine === 2 ? "italic" : "normal",
+            fontStyle: "normal",
             textShadow:
               hoveredLine === 2
                 ? "0 0 35px rgba(255, 255, 255, 0.5), 0 0 10px rgba(255, 255, 255, 0.25)"
@@ -299,7 +298,7 @@ function CtaBuildHeading() {
           className="block transition-all duration-300 ease-out"
           style={{
             color: hoveredLine === 3 || isBlockHovered ? "#ffffff" : "rgba(255, 255, 255, 0.4)",
-            fontStyle: hoveredLine === 3 ? "italic" : "normal",
+            fontStyle: "normal",
             textShadow:
               hoveredLine === 3
                 ? "0 0 35px rgba(255, 255, 255, 0.5), 0 0 10px rgba(255, 255, 255, 0.25)"
@@ -460,10 +459,10 @@ function SingleSlideTeamRow({ members, interval = 3000, initialDelay = 0 }) {
 
 export function About() {
   const stats = [
-    { label: "Views", value: 100, suffix: "M+", delay: 0.05 },
+    { label: "Views", value: 200, suffix: "M+", delay: 0.05 },
     { label: "Years", value: 5, suffix: "+", delay: 0.1 },
-    { label: "Channel Helped", value: 40, suffix: "+", delay: 0.15 },
-    { label: "Videos", value: 1200, suffix: "+", delay: 0.2 },
+    { label: "Channel Helped", value: 50, suffix: "+", delay: 0.15 },
+    { label: "Videos", value: 2000, suffix: "+", delay: 0.2 },
   ];
 
   const team = [
@@ -573,18 +572,8 @@ export function About() {
       <div className="home-editorial relative text-white min-h-screen select-none overflow-hidden">
         {/* 1. Page Header (elementor-element-ed9e992) */}
         <section className="pt-32 sm:pt-44 pb-12 sm:pb-16 max-w-[1400px] 3xl:max-w-[1720px] 4xl:max-w-[2160px] mx-auto px-6 sm:px-10 lg:px-16 4xl:px-20">
-          {/* Eyebrow */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-            className="mb-6 sm:mb-8 flex items-center gap-3"
-          >
-            <span className="w-8 h-px bg-gradient-to-r from-white/0 to-white/50" />
-            <span className="font-poppins text-[11px] font-medium tracking-[0.26em] uppercase text-white/65">
-              About Us
-            </span>
-          </motion.div>
+
+
 
           <div className="elementor-element elementor-element-ed9e992 flex flex-col md:flex-row md:items-center justify-between gap-8 sm:gap-14">
             {/* Left: About Us Heading (elementor-element-cbfa4ce) */}
@@ -604,7 +593,7 @@ export function About() {
                   letterSpacing: "-0.035em",
                 }}
               >
-                About <span className="accent-italic">Us</span>
+                About <span className="font-syne">Us</span>
               </h2>
             </motion.div>
 
@@ -655,14 +644,6 @@ export function About() {
           <div className="flex flex-col space-y-8 sm:space-y-12 md:space-y-16 lg:space-y-20">
             {/* Top Belief Statement */}
             <div className="space-y-4 sm:space-y-6 max-w-[1340px]">
-              {/* Category label: Our belief */}
-              <motion.div {...smoothFadeInUp} className="flex items-center gap-3">
-                <span className="w-8 h-px bg-gradient-to-r from-white/0 to-white/50" />
-                <h2 className="elementor-heading-title elementor-size-default m-0 font-poppins text-white/65 text-[11px] font-medium uppercase tracking-[0.26em]">
-                  Our belief
-                </h2>
-              </motion.div>
-
               {/* Big Belief statement: Responsive Dual Mode */}
               <motion.div
                 {...smoothFadeInUp}
@@ -763,7 +744,7 @@ export function About() {
               className="elementor-heading-title elementor-size-default m-0 text-white uppercase"
               style={sectionHeading}
             >
-              Our Proven <span className="accent-italic">Result</span>
+              Our Proven <span className="font-syne">Result</span>
             </h2>
           </motion.div>
 
@@ -787,7 +768,7 @@ export function About() {
               className="elementor-heading-title elementor-size-default m-0 text-white uppercase"
               style={sectionHeading}
             >
-              Our <span className="accent-italic">Founder</span>
+              Our <span className="font-syne">Founder</span>
             </h2>
           </motion.div>
 
@@ -818,9 +799,9 @@ export function About() {
               transition={{ duration: 1.1, ease: [0.16, 1, 0.3, 1] }}
               className="lg:col-span-7 flex flex-col items-start space-y-6"
             >
-              <h3 className="m-0 font-poppins font-light text-white/80 leading-[1.75] text-base sm:text-[19px]">
+              <p className="m-0 font-poppins font-light text-white/80 leading-[1.75] text-base sm:text-[19px]">
                 I got addicted to great content. The problem was, I couldn't find enough of it. Everywhere I looked, businesses with incredible products were posting content nobody cared about. Bad hooks. No story. Zero personality. After watching the same mistakes over and over again, I stopped complaining and started LITTROI. Now we're on a mission to make content so good people choose to watch it instead of scrolling past it.
-              </h3>
+              </p>
 
               <div className="pt-2">
                 <h4
@@ -875,7 +856,7 @@ export function About() {
               className="elementor-heading-title elementor-size-default m-0 text-white uppercase"
               style={sectionHeading}
             >
-              <span className="accent-italic">Team</span>
+              <span className="font-syne">Team</span>
             </h2>
           </motion.div>
 

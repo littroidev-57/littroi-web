@@ -19,7 +19,7 @@ function seededWobble(i) {
 }
 
 export function CtaMarqueeSection({
-  text = "Ready to make your brand impossible to ignore?",
+  text = "Become the voice of your industry with littroi",
 }) {
   const sectionRef = useRef(null);
   const pinRef = useRef(null);

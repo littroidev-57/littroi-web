@@ -26,7 +26,7 @@ const SHOWCASE_TABS = [
     label: "Our Projects",
     headingFirst: "Our",
     headingSecond: "Projects",
-    desc: "Cinematic brand campaigns and long-form films crafted to turn attention into pipeline.",
+    desc: "Business podcasts, sharp edits andquality storytelling. Produced to thestandard your expertise deserves.",
   },
   {
     id: "short-form",
@@ -40,7 +40,7 @@ const SHOWCASE_TABS = [
     label: "Podcast Clips",
     headingFirst: "Podcast",
     headingSecond: "Clips",
-    desc: "Scroll or drag the arc to explore viral podcast moments engineered for the first three seconds.",
+    desc: "A single conversation deserves morethan a single audience. LITTROI turnsits best moments into clips built fordistribution. Drag to explore.",
   },
   {
     id: "saas-video",
@@ -65,7 +65,7 @@ function ShowcaseLockup({ meta, className = "" }) {
         }}
       >
         {meta.headingFirst}{" "}
-        <span className="accent-italic">
+        <span className="font-syne">
           {meta.headingSecond}
         </span>
       </h2>

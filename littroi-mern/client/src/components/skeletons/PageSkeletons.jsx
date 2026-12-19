@@ -36,15 +36,6 @@ function Frame({ children, className = "" }) {
   );
 }
 
-function Eyebrow({ center = false, width = "w-24" }) {
-  return (
-    <div className={cx("flex items-center gap-3", center && "justify-center")}>
-      <span className="h-px w-8 bg-white/25" />
-      <Bone className={cx("h-2.5 rounded-full", width)} />
-    </div>
-  );
-}
-
 /** Title bars: one per line of the real heading, each as wide as its text would be */
 function TitleBars({ lines, size = TITLE_SIZE, center = false }) {
   return (
@@ -75,13 +66,10 @@ function Pill({ className = "w-24", solid = false }) {
   );
 }
 
-/** Eyebrow, title on the left, intro text (and optional buttons) on the right: the hero most pages share */
-function SplitHero({ eyebrow, title, textWidths, actions, divider = false, top = "pt-36 sm:pt-44", bottom = "pb-12 sm:pb-16" }) {
+/** Title on the left, intro text (and optional buttons) on the right: the hero most pages share */
+function SplitHero({ title, textWidths, actions, divider = false, top = "pt-36 sm:pt-44", bottom = "pb-12 sm:pb-16" }) {
   return (
     <section className={cx(CONTAINER, top, bottom)}>
-      <div className="mb-7 sm:mb-9">
-        <Eyebrow width={eyebrow} />
-      </div>
       <div className={cx("flex flex-col md:flex-row md:items-end justify-between gap-8 sm:gap-12", divider && "pb-10 sm:pb-12 border-b border-white/10")}>
         <div className="md:shrink-0 md:w-[55%]">
           <TitleBars lines={title} />
@@ -112,7 +100,7 @@ function FilterPills({ count = 7, className = "" }) {
 export function AboutSkeleton() {
   return (
     <Frame>
-      <SplitHero eyebrow="w-20" title={["About us"]} textWidths={[100, 96, 70]} />
+      <SplitHero title={["About us"]} textWidths={[100, 96, 70]} />
       <section className={cx(CONTAINER, "mb-16")}>
         <Bone className="w-full aspect-[4/2.6] sm:aspect-[16/8] rounded-3xl" />
       </section>
@@ -126,7 +114,6 @@ export function OurWorkSkeleton() {
   return (
     <Frame className="overflow-hidden">
       <section className="mx-auto flex max-w-[1180px] flex-col items-center px-6 pt-[13vh] text-center sm:pt-[14vh]">
-        <Eyebrow center width="w-20" />
         <div className="mt-7 w-full">
           <TitleBars center lines={["Work built to hold", "attention"]} size="clamp(34px, 5.2vw, 80px)" />
         </div>
@@ -168,7 +155,7 @@ function CaseCardSkeleton() {
 export function CaseStudiesSkeleton() {
   return (
     <Frame>
-      <SplitHero eyebrow="w-24" title={["Work that", "speaks."]} textWidths={[100, 60]} bottom="pb-8 sm:pb-10" />
+      <SplitHero title={["Work that", "speaks."]} textWidths={[100, 60]} bottom="pb-8 sm:pb-10" />
       <section className={cx(CONTAINER, "pb-20")}>
         <FilterPills />
         <div className="mt-8 grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-8">
@@ -184,7 +171,7 @@ export function CaseStudiesSkeleton() {
 export function TestimonialsSkeleton() {
   return (
     <Frame>
-      <SplitHero eyebrow="w-24" title={["Client", "stories"]} textWidths={[100, 96, 90, 55]} divider bottom="pb-10 sm:pb-14" />
+      <SplitHero title={["Client", "stories"]} textWidths={[100, 96, 90, 55]} divider bottom="pb-10 sm:pb-14" />
       <section className={cx(CONTAINER, "pb-10")}>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
           {[0, 1, 2, 3].map((i) => (
@@ -235,7 +222,7 @@ function JobCardSkeleton() {
 export function CareersSkeleton() {
   return (
     <Frame>
-      <SplitHero eyebrow="w-20" title={["Join the team", "behind the cut."]} textWidths={[100, 95, 97, 90, 40]} />
+      <SplitHero title={["Join the team", "behind the cut."]} textWidths={[100, 95, 97, 90, 40]} />
       <section className={cx(CONTAINER, "pb-24")}>
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-8">
           <TitleBars lines={["Current openings"]} size="clamp(26px, 2.8vw, 40px)" />
@@ -254,7 +241,7 @@ export function CareersSkeleton() {
 export function BlogSkeleton() {
   return (
     <Frame>
-      <SplitHero eyebrow="w-28" title={["Ideas that", "move markets."]} textWidths={[100, 96, 92, 50]} />
+      <SplitHero title={["Ideas that", "move markets."]} textWidths={[100, 96, 92, 50]} />
       <div className="flex items-center gap-8 overflow-hidden border-y border-white/10 py-5 pl-5">
         {[40, 52, 44, 56, 40, 48].map((w, i) => (
           <Bone key={i} className="h-4 shrink-0 rounded-full" style={{ width: `${w * 4}px`, opacity: i % 2 ? 1 : 0.5 }} />
@@ -289,7 +276,6 @@ export function ContactSkeleton() {
   return (
     <Frame>
       <SplitHero
-        eyebrow="w-20"
         title={["Let's work", "together"]}
         textWidths={[100, 70]}
         actions={
@@ -332,7 +318,7 @@ export function ContactSkeleton() {
 export function LegalSkeleton() {
   return (
     <Frame>
-      <SplitHero eyebrow="w-28" title={["Legal &", "policies"]} textWidths={[100, 96, 70]} />
+      <SplitHero title={["Legal &", "policies"]} textWidths={[100, 96, 70]} />
       <section className={cx(CONTAINER, "pb-24")}>
         <div className="border-t border-white/10 pt-10 grid grid-cols-1 lg:grid-cols-[260px_1fr] gap-6 lg:gap-10">
           <div className="flex lg:flex-col gap-2.5 overflow-hidden">
@@ -359,7 +345,6 @@ export function NotFoundSkeleton() {
   return (
     <Frame>
       <section className="mx-auto flex min-h-[100svh] w-full max-w-[1400px] flex-col items-center justify-center px-5 pt-32 pb-20 sm:px-10">
-        <Eyebrow center width="w-20" />
         <Bone className="mt-8 rounded-[0.12em]" style={{ fontSize: "clamp(110px, 18vw, 240px)", height: "0.78em", width: "1.9em" }} />
         <div className="mt-8 sm:mt-10 w-full">
           <TitleBars center lines={["Frame not found"]} size="clamp(26px, 3vw, 44px)" />
@@ -418,10 +403,7 @@ export function CaseStudyDetailSkeleton() {
     <Frame>
       <section className={cx(CONTAINER, "pt-32 sm:pt-40 pb-10")}>
         <Bone className="h-3 w-32 rounded-full" />
-        <div className="mt-10">
-          <Eyebrow width="w-28" />
-        </div>
-        <div className="mt-7 max-w-5xl">
+        <div className="mt-10 max-w-5xl">
           <TitleBars lines={["Turning a quiet", "channel around"]} size="clamp(36px, 5.4vw, 84px)" />
         </div>
         <div className="mt-10 flex flex-wrap items-center gap-x-10 gap-y-4">

@@ -128,7 +128,7 @@ export function ClientsSection() {
                   }}
                 >
                   Our{" "}
-                  <span className="accent-italic">
+                  <span className="font-syne">
                     Clients
                   </span>
                 </h2>
@@ -165,11 +165,9 @@ export function ClientsSection() {
                     letterSpacing: "0.01em",
                   }}
                 >
-                  Your brand has a voice. We make sure it&apos;s heard, watched, and{" "}
-                  <br className="hidden md:inline" />
-                  remembered. We produce retention-engineered podcasts, short-form{" "}
-                  <br className="hidden md:inline" />
-                  clips, and brand films that turn attention into pipeline.
+                These brands put their trust in
+LITTROI. Our work proved them right.
+                 
                 </p>
               </motion.div>
             </div>

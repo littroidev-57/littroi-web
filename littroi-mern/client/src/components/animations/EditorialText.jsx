@@ -27,37 +27,6 @@ export function RevealLine({ children, delay = 0 }) {
   );
 }
 
-/**
- * Small uppercase label with a line that draws in. Set inView to animate on scroll instead of on load.
- * The label drives the line through variants: a line scaled to zero width has no area, so it can not
- * watch for scrolling into view itself.
- */
-export function Eyebrow({ children, delay = 0, inView = false }) {
-  const trigger = inView
-    ? { whileInView: "show", viewport: { once: true, margin: "-40px" } }
-    : { animate: "show" };
-  return (
-    <motion.div
-      className="flex items-center gap-3.5 font-poppins text-[11px] font-medium uppercase tracking-[0.3em] text-white/70"
-      initial="hidden"
-      {...trigger}
-      variants={{
-        hidden: { opacity: 0 },
-        show: { opacity: 1, transition: { duration: 0.8, delay } },
-      }}
-    >
-      <motion.span
-        className="block w-8 h-px bg-white/50 origin-left shrink-0"
-        variants={{
-          hidden: { scaleX: 0 },
-          show: { scaleX: 1, transition: { duration: 0.9, delay: delay + 0.05, ease: EASE } },
-        }}
-      />
-      {children}
-    </motion.div>
-  );
-}
-
 // Deterministic per-letter offset (-60%..60% and -15deg..15deg), so letters scatter the same way every time
 function letterWobble(i) {
   const a = Math.sin(i * 12.9898) * 43758.5453;
