@@ -85,15 +85,15 @@ const AGENDA_STEPS = [
 
 const FIT_CRITERIA = {
   ideal: [
-    "Founders, creators, and brands producing podcasts, YouTube, or SaaS content",
-    "Teams seeking hands-off, elite post-production without hiring an in-house department",
-    "Creators who care about retention, sound design, and premium motion graphics",
-    "Businesses aiming to turn organic video content into scalable pipeline & authority",
+    "You are a business owner, executive or company looking to establish authority in your industry",
+    "You want to start a business podcast or improve an existing one",
+    "You want an experienced post-production team without building one in-house",
+    "You want your content to reach potential customers and generate business opportunities"
   ],
   notIdeal: [
-    "Those looking for low-effort, $5 generic template cuts without narrative storytelling",
-    "Projects without raw audio/video footage or plans to record",
-    "One-off rush jobs with no interest in compounding long-term media presence",
+    "You are looking for basic, template-based editing",
+    "You have no plans to record content consistently",
+    "You expect overnight results without a long-term content strategy"
   ],
 };
 
@@ -634,24 +634,6 @@ export function Contact() {
                   </SpotlightCard>
                 ))}
               </div>
-
-              <motion.div {...rise(0.3)} className="flex items-center gap-3">
-                {SOCIALS.map((s) => (
-                  <a
-                    key={s.label}
-                    href={s.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={`Littroi on ${s.label}`}
-                    title={s.label}
-                    className="w-11 h-11 rounded-full border border-white/25 text-white flex items-center justify-center transition-all duration-300 hover:bg-white hover:text-[#000A0A] hover:border-white hover:-translate-y-0.5"
-                  >
-                    <svg className="w-4 h-4 fill-current" viewBox="0 0 448 512" aria-hidden="true">
-                      <path d={s.path} />
-                    </svg>
-                  </a>
-                ))}
-              </motion.div>
             </div>
           </div>
         </section>
