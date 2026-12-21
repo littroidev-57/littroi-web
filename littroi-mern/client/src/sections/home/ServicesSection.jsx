@@ -21,8 +21,6 @@ import {
   Zap,
 } from "lucide-react";
 import { SITE_CONFIG } from "../../utils/constants";
-import clipPodcastA from "../../assets/immersive/clips/podcast-a.mp4";
-import clipPodcastB from "../../assets/immersive/clips/podcast-b.mp4";
 import thumbnailVariantA from "../../assets/thumbnail-variant-a.jpg";
 import thumbnailVariantB from "../../assets/thumbnail-variant-b.jpg";
 
@@ -71,48 +69,29 @@ function ScaledStage({ children }) {
 
 const tiny = "font-poppins text-[9px] font-medium uppercase tracking-[0.2em]";
 
-function LoopClip({ src, active, startRatio = 0, className = "" }) {
-  const ref = useRef(null);
-  const reduced = useReducedMotion();
+const YT_ORIGIN = "https://www.youtube.com";
+const YT_PLAYING = 1;
+// YouTube shows its title and buttons for about 3s after every start or seek. Clips begin this
+// many seconds early, behind the thumbnail, so only clean footage is ever on screen.
+const CLIP_LEAD = 4;
+const CLIP_FADE = 0.6;
 
-  useEffect(() => {
-    const video = ref.current;
-    if (!video) return;
-    if (active && !reduced) {
-      video.play().catch(() => {});
-    } else {
-      video.pause();
-    }
-  }, [active, reduced]);
-
-  const handleLoadedMetadata = () => {
-    const video = ref.current;
-    if (!video || !startRatio || !Number.isFinite(video.duration)) return;
-    video.currentTime = video.duration * startRatio;
-  };
-
-  return (
-    <video
-      ref={ref}
-      src={src}
-      muted
-      loop
-      playsInline
-      preload="metadata"
-      onLoadedMetadata={handleLoadedMetadata}
-      className={className}
-    />
-  );
-}
-
+/**
+ * Muted YouTube preview without controls. Pass `clip={{ start, length }}` (seconds, start >= 4)
+ * to loop just that section like a GIF, crossfading through the thumbnail on each restart.
+ */
 function YoutubeLoopClip({
   videoId,
   active,
   title = "Long-form preview",
   scaleClass = "scale-[1.16]",
+  clip,
 }) {
   const iframeRef = useRef(null);
   const [loaded, setLoaded] = useState(false);
+  const [clipVisible, setClipVisible] = useState(false);
+  const clipStart = clip?.start;
+  const clipEnd = clip ? clip.start + clip.length : undefined;
   const [activated, setActivated] = useState(active);
   const [thumbSrc, setThumbSrc] = useState(
     `https://img.youtube.com/vi/${videoId}/maxresdefault.jpg`,
@@ -123,28 +102,69 @@ function YoutubeLoopClip({
     setActivated(true);
   }
 
-  const sendCommand = (func) => {
+  const post = (message) => {
     const win = iframeRef.current?.contentWindow;
     if (!win) return;
     try {
-      win.postMessage(
-        JSON.stringify({ event: "command", func, args: [] }),
-        "*",
-      );
+      win.postMessage(JSON.stringify(message), "*");
     } catch {
       // Cross-origin safety
     }
   };
+  const sendCommand = (func, args = []) =>
+    post({ event: "command", func, args });
 
   useEffect(() => {
     if (!loaded) return;
     if (active && !reduced) {
       sendCommand("mute");
+      if (clipStart !== undefined) {
+        sendCommand("seekTo", [clipStart - CLIP_LEAD, true]);
+      }
       sendCommand("playVideo");
     } else {
       sendCommand("pauseVideo");
     }
-  }, [active, loaded, reduced]);
+  }, [active, loaded, reduced, clipStart]);
+
+  // The player reports its time and state: show it only inside the chosen section, then rewind
+  // once it has faded out. (YouTube's own loop ignores start/end after the first pass.)
+  useEffect(() => {
+    if (!loaded || clipStart === undefined) return undefined;
+
+    let state;
+    const onMessage = (e) => {
+      if (e.origin !== YT_ORIGIN) return;
+      if (e.source !== iframeRef.current?.contentWindow) return;
+      let info;
+      try {
+        info = JSON.parse(e.data).info;
+      } catch {
+        return;
+      }
+      if (!info) return;
+      if (info.playerState !== undefined) {
+        state = info.playerState;
+        // Muted players switch automatic subtitles on; they would cover the edit
+        if (state === YT_PLAYING) sendCommand("unloadModule", ["captions"]);
+      }
+      const time = info.currentTime;
+      if (typeof time !== "number") return;
+      setClipVisible(state === YT_PLAYING && time >= clipStart && time < clipEnd);
+      if (time >= clipEnd + CLIP_FADE) {
+        sendCommand("seekTo", [clipStart - CLIP_LEAD, true]);
+      }
+    };
+
+    window.addEventListener("message", onMessage);
+    post({ event: "listening", id: videoId });
+    return () => window.removeEventListener("message", onMessage);
+  }, [loaded, clipStart, clipEnd, videoId]);
+
+  const visible = clip ? clipVisible && active : loaded;
+  const loopParams = clip
+    ? `&start=${clip.start - CLIP_LEAD}`
+    : `&loop=1&playlist=${videoId}`;
 
   const originParam =
     typeof window !== "undefined" && window.location.origin
@@ -169,7 +189,7 @@ function YoutubeLoopClip({
         <iframe
           ref={iframeRef}
           title={title}
-          src={`https://www.youtube.com/embed/${videoId}?autoplay=1&mute=1&loop=1&playlist=${videoId}&controls=0&disablekb=1&fs=0&modestbranding=1&playsinline=1&rel=0&iv_load_policy=3&enablejsapi=1${originParam}`}
+          src={`https://www.youtube.com/embed/${videoId}?autoplay=1&mute=1${loopParams}&controls=0&disablekb=1&fs=0&modestbranding=1&playsinline=1&rel=0&iv_load_policy=3&enablejsapi=1${originParam}`}
           allow="autoplay; encrypted-media; picture-in-picture"
           tabIndex={-1}
           onLoad={() => {
@@ -177,9 +197,14 @@ function YoutubeLoopClip({
             sendCommand("mute");
             if (!active) sendCommand("pauseVideo");
           }}
-          className={`pointer-events-none absolute inset-0 h-full w-full ${scaleClass} border-0 transition-opacity duration-500 ${
-            loaded ? "opacity-100" : "opacity-0"
-          }`}
+          className={`pointer-events-none absolute inset-0 h-full w-full ${scaleClass} border-0 transition-opacity duration-500 ${visible ? "opacity-100" : "opacity-0"
+            }`}
+          // Laid out at double size so YouTube serves a sharper stream for these small tiles
+          style={
+            clip
+              ? { inset: "-50%", width: "200%", height: "200%", transform: "scale(0.5)" }
+              : undefined
+          }
         />
       )}
     </>
@@ -188,8 +213,20 @@ function YoutubeLoopClip({
 
 /* 01 — Podcast: multi-cam switching, live waveform, clips being cut */
 const PODCAST_CAMS = [
-  { label: "A", src: clipPodcastA, delay: "0s" },
-  { label: "B", src: clipPodcastB, delay: "-2.5s" },
+  {
+    label: "A",
+    videoId: "yAf1ZXF98uM",
+    title: "Four Fs Podcast preview",
+    clip: { start: 24, length: 15 },
+    delay: "0s",
+  },
+  {
+    label: "B",
+    videoId: "39gWdflyadk",
+    title: "Robotics.Scaled. podcast preview",
+    clip: { start: 17, length: 15 },
+    delay: "-2.5s",
+  },
 ];
 const WAVE = [
   22, 40, 64, 38, 82, 55, 30, 70, 96, 48, 74, 36, 88, 52, 28, 62, 92, 44, 68,
@@ -218,13 +255,15 @@ function PodcastScene({ live }) {
       {PODCAST_CAMS.map((cam, i) => (
         <div
           key={cam.label}
-          className="svc-cam absolute top-[42px] h-[128px] w-[200px] overflow-hidden rounded-[14px] border border-white/15 bg-[#021412]"
+          className="svc-cam absolute top-[46px] h-[113px] w-[200px] overflow-hidden rounded-[14px] border border-white/15 bg-[#021412]"
           style={{ left: 20 + i * 220, animationDelay: cam.delay }}
         >
-          <LoopClip
-            src={cam.src}
+          <YoutubeLoopClip
+            videoId={cam.videoId}
+            clip={cam.clip}
             active={live}
-            className="absolute inset-0 h-full w-full object-cover"
+            title={cam.title}
+            scaleClass="scale-[1.02]"
           />
           <span className="absolute inset-0 bg-gradient-to-t from-[#000A0A]/80 via-[#000A0A]/15 to-[#000A0A]/30" />
           <span
@@ -241,7 +280,7 @@ function PodcastScene({ live }) {
         </div>
       ))}
 
-      <div className="absolute left-5 right-5 top-[184px] flex h-[68px] items-center justify-between">
+      <div className="absolute left-5 right-5 top-[178px] flex h-[74px] items-center justify-between">
         {WAVE.map((h, i) => (
           <span
             key={i}
@@ -394,12 +433,15 @@ function ShortFormScene({ live }) {
 }
 
 /* 03 — Long form: cinematic player, callouts and a retention curve that holds */
+const LONG_FORM_CLIP = { start: 11, length: 15 };
+
 function LongFormScene({ live }) {
   return (
     <>
       <div className="absolute left-5 top-5 h-[206px] w-[420px] overflow-hidden rounded-2xl border border-white/20 bg-[#021412]">
         <YoutubeLoopClip
-          videoId="c1Bb2gW248A"
+          videoId="yoPBjWw3f5I"
+          clip={LONG_FORM_CLIP}
           active={live}
           title="Long-form editing preview"
         />
@@ -950,9 +992,8 @@ function ServiceCard({ item, index, total, progress, stacked }) {
         viewport={{ once: true, amount: 0.15 }}
         transition={{ duration: 0.7, ease: EASE }}
         style={stacked ? { scale, transformOrigin: "50% 0%" } : undefined}
-        className={`relative overflow-hidden rounded-[28px] border border-white/[0.14] shadow-[0_-30px_70px_-30px_rgba(0,0,0,0.9)] ${
-          live ? "" : "svc-paused"
-        }`}
+        className={`relative overflow-hidden rounded-[28px] border border-white/[0.14] shadow-[0_-30px_70px_-30px_rgba(0,0,0,0.9)] ${live ? "" : "svc-paused"
+          }`}
       >
         {/* Card surface: tinted gradient and top hairline */}
         <span
@@ -1004,7 +1045,7 @@ function ServiceCard({ item, index, total, progress, stacked }) {
                     background: `linear-gradient(90deg, transparent, ${theme.glow}45, transparent)`,
                   }}
                 />
-                <span className="relative z-10">See work</span>
+                <span className="relative z-10 font-poppins text-xl ">See work</span>
                 <span
                   className="relative z-10 flex h-11 w-11 items-center justify-center rounded-full text-[#000A0A] transition-transform duration-300 group-hover/cta:rotate-45 group-hover/cta:scale-105"
                   style={{ backgroundColor: theme.glow }}
@@ -1139,7 +1180,7 @@ export function ServicesSection() {
               rel="noopener noreferrer"
               className="inline-flex items-center gap-2 rounded-full bg-white px-6 py-3.5 font-poppins text-[11px] font-semibold uppercase tracking-[0.16em] text-[#000A0A] shadow-[0_12px_28px_-8px_rgba(0,0,0,0.45)] transition-all hover:bg-white/85"
             >
-             BOOK A STRATEGY CALL <ArrowRight size={13} />
+              BOOK A STRATEGY CALL <ArrowRight size={13} />
             </a>
           </div>
         </motion.div>

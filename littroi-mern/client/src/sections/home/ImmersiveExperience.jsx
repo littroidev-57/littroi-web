@@ -3,8 +3,6 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useLenis } from "../../components/animations/smoothScrollStore";
 import { SITE_CONFIG } from "../../utils/constants";
-import { FINALE_DURATION, FinaleWords } from "./FinaleWords";
-import { useStoryStops } from "./useStoryStops";
 import entranceDoorsImg from "../../assets/immersive/Group 1512.webp";
 
 const CinematicScene = lazy(() =>
@@ -32,7 +30,7 @@ const CHAPTERS = [
   },
   {
     id: "03",
-    title: "ONE RECORDING.  A WIDER REACH.",
+    title: "ONE RECORDING. A WIDER REACH.",
     body: "Full episodes, trailers, clips and YouTube optimization. We make every recording work across platforms.",
     side: "left",
     range: [0.56, 0.64],
@@ -48,12 +46,6 @@ const CHAPTERS = [
 
 const SCROLL_PX = 2500;
 
-// Scroll only decides when THINK / CREATE / DOMINATE come and go; they move on their own clock.
-const FINALE_IN = 0.75;
-const FINALE_OUT = 0.81;
-const FINALE_PLAY_S = 1.9;
-const FINALE_LEAVE_S = 0.5;
-
 function computeOpacity(p, start, end) {
   const fade = 0.025;
   if (p < start || p > end) return 0;
@@ -63,7 +55,7 @@ function computeOpacity(p, start, end) {
 }
 
 function getTickState(p) {
-  const show = p >= 0.35 && p <= 0.81;
+  const show = p >= 0.35 && p <= 0.825;
   let active = 0;
   if (p >= 0.35 && p < 0.455) active = 0;
   else if (p >= 0.455 && p < 0.555) active = 1;
@@ -89,13 +81,8 @@ export function ImmersiveExperience() {
   const scrollPromptRef = useRef(null);
   const vignetteRef = useRef(null);
   const scrimRef = useRef(null);
-  const finaleSeekRef = useRef(null);
-  const finaleTimeRef = useRef(0);
-  const { onProgress, onEnterBack } = useStoryStops({
-    lenis,
-    triggerRef,
-    finaleReadyMs: FINALE_PLAY_S * 1000,
-  });
+  const spotlightRef = useRef(null);
+  const finaleRef = useRef(null);
   const heroRef = useRef(null);
   const chapterRefs = useRef([]);
   const [sceneActive, setSceneActive] = useState(true);
@@ -116,50 +103,28 @@ export function ImmersiveExperience() {
     let lastShow = false;
     let lastActive = 0;
 
-    const finale = { t: 0 };
-    let finaleTarget = 0;
-
-    const renderFinale = () => {
-      finaleTimeRef.current = finale.t;
-      finaleSeekRef.current?.(finale.t);
-      // The edge vignette and phone scrim would grey out the words, so they lift while those are up
-      const lift = gsap.utils.clamp(
-        0,
-        1,
-        Math.min(finale.t / 0.1, (FINALE_DURATION - finale.t) / 0.15),
-      );
-      [vignetteRef.current, scrimRef.current].forEach((el) => {
-        if (el) el.style.opacity = String(1 - lift);
-      });
-    };
-
-    // 0 = not arrived yet, 1 = all three words up, FINALE_DURATION = parted for the hero
-    const playFinaleTo = (target) => {
-      if (target === finaleTarget) return;
-      finaleTarget = target;
-      // Rushing past (skip intro) before the words are up: put them away instead of flashing them
-      const to = target > 1 && finale.t < 0.5 ? 0 : target;
-      gsap.to(finale, {
-        t: to,
-        duration:
-          to === 1 && finale.t < 1
-            ? FINALE_PLAY_S * (1 - finale.t)
-            : FINALE_LEAVE_S,
-        ease: "none",
-        overwrite: true,
-        onUpdate: renderFinale,
-      });
-    };
-
     const applyProgress = (p) => {
       scrollProgressRef.current = p;
-      playFinaleTo(p < FINALE_IN ? 0 : p <= FINALE_OUT ? 1 : FINALE_DURATION);
 
       const scrollPromptOpacity = p < 0.09 ? 1 - p / 0.09 : 0;
+      const finaleOpacity = computeOpacity(p, 0.75, 0.83);
       const heroOpacity = p >= 0.835 ? Math.min(1, (p - 0.835) / 0.08) : 0;
+      const statueLight = p >= 0.28 ? Math.min(1, (p - 0.28) / 0.12) : 0;
+      const heroShift = p >= 0.82 ? Math.min(1, (p - 0.82) / 0.14) : 0;
+      const heroEase = heroShift * heroShift * (3 - 2 * heroShift);
 
       setLayerOpacity(scrollPromptRef.current, scrollPromptOpacity, 0.02);
+      setLayerOpacity(finaleRef.current, finaleOpacity, 0.01);
       setLayerOpacity(heroRef.current, heroOpacity, 0.01);
+      if (spotlightRef.current) {
+        spotlightRef.current.style.opacity = String(statueLight);
+        spotlightRef.current.style.transform = `translate3d(${heroEase * 23}vw, 0, 0)`;
+      }
+
+      // Lift edge vignette & mobile scrim during the finale so the words stay bright white
+      [vignetteRef.current, scrimRef.current].forEach((el) => {
+        if (el) el.style.opacity = String(1 - finaleOpacity);
+      });
 
       CHAPTERS.forEach((ch, idx) => {
         const op = computeOpacity(p, ch.range[0], ch.range[1]);
@@ -174,7 +139,6 @@ export function ImmersiveExperience() {
       }
     };
 
-    renderFinale();
     applyProgress(0);
 
     const ctx = gsap.context(() => {
@@ -188,11 +152,7 @@ export function ImmersiveExperience() {
         scrub: 0.5,
         anticipatePin: 1,
         invalidateOnRefresh: true,
-        onUpdate: (self) => {
-          applyProgress(self.progress);
-          onProgress(self.progress);
-        },
-        onEnterBack,
+        onUpdate: (self) => applyProgress(self.progress),
       });
     }, containerRef);
 
@@ -202,11 +162,10 @@ export function ImmersiveExperience() {
 
     return () => {
       clearTimeout(refreshTimer);
-      gsap.killTweensOf(finale);
       ctx.revert();
       triggerRef.current = null;
     };
-  }, [onProgress, onEnterBack]);
+  }, []);
 
   const skipIntro = () => {
     const targetY = triggerRef.current ? triggerRef.current.end : SCROLL_PX;
@@ -223,10 +182,36 @@ export function ImmersiveExperience() {
     <section
       ref={containerRef}
       id="immersive-entrance"
-      className="relative w-full h-[100svh] min-h-[640px] bg-[#000A0A] overflow-hidden select-none"
+      className="relative w-full h-[100svh] min-h-[640px] bg-[#000908] overflow-hidden select-none"
+      style={{
+        background:
+          "radial-gradient(ellipse 90% 95% at 50% 45%, #001512 0%, #000A09 55%, #000505 100%)",
+      }}
     >
-      {/* ── Act III Finale: THINK. CREATE. DOMINATE. (under the canvas, so the statue covers them) ── */}
-      <FinaleWords seekRef={finaleSeekRef} />
+      {/* ── Subtle Statue Spotlight (behind text & statue for depth) ── */}
+      <div
+        ref={spotlightRef}
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-0 will-change-transform"
+        style={{
+          opacity: 0,
+          background:
+            "radial-gradient(ellipse 34% 48% at 50% 43%, rgba(28, 130, 114, 0.22) 0%, rgba(0, 68, 58, 0.11) 42%, transparent 74%)",
+        }}
+      />
+
+      {/* ── Act III Finale: THINK. CREATE. DOMINATE. (behind statue chest, preserving 3D depth overlap) ── */}
+      <p className="sr-only">Think. Create. Dominate.</p>
+      <div
+        ref={finaleRef}
+        aria-hidden="true"
+        className="finale-line pointer-events-none absolute inset-x-0 top-[clamp(105px,17svh,165px)] lg:top-[clamp(155px,23.5svh,240px)] z-0 flex flex-wrap items-center justify-center gap-x-[0.8em] gap-y-1.5 px-6 text-center font-syne font-semibold uppercase leading-none tracking-[0.06em] text-white"
+        style={{ opacity: 0, visibility: "hidden" }}
+      >
+        <span>THINK.</span>
+        <span>CREATE.</span>
+        <span>DOMINATE.</span>
+      </div>
 
       {/* ── Live 3D Image-Driven WebGL Canvas ── */}
       <div className="absolute inset-0 z-0">
@@ -243,7 +228,6 @@ export function ImmersiveExperience() {
         >
           <CinematicScene
             scrollProgressRef={scrollProgressRef}
-            finaleTimeRef={finaleTimeRef}
             active={sceneActive}
           />
         </Suspense>
@@ -292,14 +276,10 @@ export function ImmersiveExperience() {
         <div className="w-px h-7 bg-gradient-to-b from-white/70 to-transparent" />
       </div>
 
-      {/* ── Act III: 5-Tick Chapter Progress Indicator ── */}
+      {/* ── Act III: Minimal Right-Side Vertical Progress Indicator ── */}
       {showTicks && (
         <div
-          className={`hidden lg:flex flex-col gap-3 z-20 absolute top-1/2 -translate-y-1/2 transition-all duration-300 ${
-            activeTick === 1 || activeTick === 3
-              ? "left-10 lg:left-14"
-              : "right-10 lg:right-14"
-          }`}
+          className="hidden lg:flex flex-col gap-2.5 z-20 absolute top-1/2 -translate-y-1/2 right-5 lg:right-6"
           aria-hidden="true"
         >
           {[0, 1, 2, 3, 4].map((idx) => {
@@ -307,11 +287,10 @@ export function ImmersiveExperience() {
             return (
               <div key={idx} className="flex items-center justify-center">
                 <span
-                  className={`block w-[2px] transition-all duration-300 ${
-                    isActive
-                      ? "h-8 bg-white shadow-[0_0_12px_rgba(255,255,255,0.5)]"
-                      : "h-4 bg-white/25"
-                  }`}
+                  className={`block w-[1.5px] rounded-full transition-all duration-300 ${isActive
+                    ? "h-6 bg-white/85"
+                    : "h-3 bg-white/20"
+                    }`}
                 />
               </div>
             );
@@ -342,9 +321,8 @@ export function ImmersiveExperience() {
             />
             <div className="relative z-10 max-w-[1440px] w-full mx-auto px-6 sm:px-10 lg:px-14">
               <div
-                className={`max-w-[390px] lg:max-w-[430px] ${
-                  isRight ? "lg:ml-auto lg:text-right" : "lg:mr-auto text-left"
-                }`}
+                className={`max-w-[390px] lg:max-w-[430px] ${isRight ? "lg:ml-auto lg:pr-8 lg:text-right" : "lg:mr-auto text-left"
+                  }`}
               >
                 <h2 className="font-inria font-medium uppercase text-white text-[30px] sm:text-[38px] lg:text-[44px] leading-[1.08] tracking-[-0.01em] mb-4">
                   {ch.title}

@@ -679,7 +679,7 @@ function getCoverSize(cam, zPos, imgAspect) {
 // Base Y rotation (radians) so model.glb faces the camera at scroll start.
 const STATUE_BASE_YAW = -Math.PI / 2;
 
-function ImmersiveRig({ scrollProgressRef, finaleTimeRef, isMobile, isCompact }) {
+function ImmersiveRig({ scrollProgressRef, isMobile, isCompact }) {
   const textures = useLoader(THREE.TextureLoader, [entranceDoorsImg, chamberImg]);
   const gltf = useLoader(GLTFLoader, statueModelUrl);
 
@@ -914,13 +914,13 @@ function ImmersiveRig({ scrollProgressRef, finaleTimeRef, isMobile, isCompact })
 
       const dist = cam.position.z - 0.1;
       const visH = 2 * Math.tan(THREE.MathUtils.degToRad(cam.fov) / 2) * dist;
-      const sHeight = isMobile ? visH * 0.8 : isCompact ? visH * 0.76 : visH * 0.88;
+      const sHeight = isMobile ? visH * 0.82 : isCompact ? visH * 0.78 : visH * 0.86;
 
       statueGroupRef.current.scale.setScalar(sHeight);
 
       // Keep x centered in world space (desktop right-shift is handled via camera lens shift above)
       const targetX = 0;
-      const targetY = isCompact ? (p > 0.36 ? 0.22 : 0) : -0.04;
+      const targetY = isCompact ? (p > 0.36 ? 0.22 : 0) : 0.015;
       statueGroupRef.current.position.x = THREE.MathUtils.lerp(
         statueGroupRef.current.position.x,
         targetX,
@@ -932,8 +932,8 @@ function ImmersiveRig({ scrollProgressRef, finaleTimeRef, isMobile, isCompact })
         Math.min(1, delta * 6)
       );
 
-      // Smooth full 360° turntable rotation across Act III, landing dead-straight facing front in Act IV
-      const turnT = THREE.MathUtils.smoothstep(p, 0.4, 0.82);
+      // Smooth full 360° turntable rotation across Act III, landing dead-straight facing front before the finale
+      const turnT = THREE.MathUtils.smoothstep(p, 0.4, 0.76);
       const targetYaw =
         STATUE_BASE_YAW - turnT * Math.PI * 2 + pointerSmooth.current.x * 0.04 * (1 - heroT);
       statueGroupRef.current.rotation.y = THREE.MathUtils.lerp(
@@ -958,20 +958,11 @@ function ImmersiveRig({ scrollProgressRef, finaleTimeRef, isMobile, isCompact })
 
       const heroDim = isCompact ? 1 - heroT * 0.72 : 1 - heroT * 0.25;
       const lightScale = statueIn * heroDim;
-
-      // Finale: the front light falls away so the type reads over the marble, then the rim
-      // lights flare around the silhouette as DOMINATE lands (see FinaleWords).
-      const ft = finaleTimeRef?.current ?? 0;
-      const finaleOut = 1 - THREE.MathUtils.smoothstep(ft, 1, 1.25);
-      const front =
-        lightScale * (1 - 0.68 * THREE.MathUtils.smoothstep(ft, 0, 0.3) * finaleOut);
-      const rim =
-        lightScale * (1 + 4 * THREE.MathUtils.smoothstep(ft, 0.68, 0.84) * finaleOut);
-      if (ambientLightRef.current) ambientLightRef.current.intensity = 0.35 * front;
-      if (hemiLightRef.current) hemiLightRef.current.intensity = 0.55 * front;
-      if (keyLightRef.current) keyLightRef.current.intensity = 2.2 * front;
-      if (rimWarmLightRef.current) rimWarmLightRef.current.intensity = 1.6 * rim;
-      if (rimCoolLightRef.current) rimCoolLightRef.current.intensity = 0.6 * rim;
+      if (ambientLightRef.current) ambientLightRef.current.intensity = 0.35 * lightScale;
+      if (hemiLightRef.current) hemiLightRef.current.intensity = 0.55 * lightScale;
+      if (keyLightRef.current) keyLightRef.current.intensity = 2.2 * lightScale;
+      if (rimWarmLightRef.current) rimWarmLightRef.current.intensity = 1.6 * lightScale;
+      if (rimCoolLightRef.current) rimCoolLightRef.current.intensity = 0.6 * lightScale;
     }
 
     // Floating golden dust motes
@@ -1085,7 +1076,7 @@ function StaticImageFallback() {
   );
 }
 
-export function CinematicScene({ scrollProgressRef, finaleTimeRef, active = true }) {
+export function CinematicScene({ scrollProgressRef, active = true }) {
   const [viewport, setViewport] = useState(() => ({
     isMobile: typeof window !== "undefined" ? window.innerWidth < 768 : false,
     isCompact: typeof window !== "undefined" ? window.innerWidth < 1024 : false,
@@ -1131,7 +1122,6 @@ export function CinematicScene({ scrollProgressRef, finaleTimeRef, active = true
         <Suspense fallback={null}>
           <ImmersiveRig
             scrollProgressRef={scrollProgressRef}
-            finaleTimeRef={finaleTimeRef}
             isMobile={isMobile}
             isCompact={isCompact}
           />

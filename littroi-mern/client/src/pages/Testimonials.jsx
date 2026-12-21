@@ -29,9 +29,9 @@ const CONTAINER =
 const YT_ID = /(?:youtu\.be\/|youtube\.com\/(?:embed\/|v\/|watch\?v=|watch\?.+&v=|shorts\/))([\w-]{11})/;
 
 const STATS = [
-  { label: "Organic views driven", value: "100M+", icon: TrendingUp },
-  { label: "Videos mastered", value: "1,200+", icon: Video },
-  { label: "Channels scaled", value: "40+", icon: Layers },
+  { label: "Organic views driven", value: "200M+", icon: TrendingUp },
+  { label: "Videos mastered", value: "10k+", icon: Video },
+  { label: "Channels scaled", value: "50+", icon: Layers },
   { label: "On-time delivery", value: "100%", icon: ShieldCheck },
 ];
 
@@ -99,43 +99,6 @@ function RevealLine({ children, delay = 0 }) {
   );
 }
 
-function NameMarquee({ names }) {
-  if (names.length === 0) return null;
-  // Repeat so one copy is always wider than the screen, then render it twice for a seamless loop
-  const base = [];
-  while (base.length < 8) base.push(...names);
-  const strip = (
-    <div className="tm-marquee-strip flex shrink-0 items-center" aria-hidden="true">
-      {base.map((name, i) => (
-        <span key={i} className="flex items-center">
-          <span
-            className={`px-6 sm:px-10 uppercase whitespace-nowrap ${i % 2 ? "font-syne text-white/40" : "text-white/80"}`}
-            style={{ fontFamily: HEADING_FONT, fontWeight: 500, fontSize: "clamp(22px, 3vw, 44px)", letterSpacing: "-0.02em" }}
-          >
-            {name}
-          </span>
-          <span className="w-2 h-2 rounded-full bg-white/30 shrink-0" />
-        </span>
-      ))}
-    </div>
-  );
-
-  return (
-    <motion.div
-      initial={{ opacity: 0 }}
-      whileInView={{ opacity: 1 }}
-      viewport={{ once: true }}
-      transition={{ duration: 1 }}
-      className="tm-marquee relative overflow-hidden border-y border-white/10 py-6 sm:py-8 my-6 sm:my-10"
-    >
-      <p className="sr-only">Clients: {names.join(", ")}</p>
-      <div className="tm-marquee-track flex w-max">
-        {strip}
-        {strip}
-      </div>
-    </motion.div>
-  );
-}
 
 /** YouTube poster with a play button; swaps to the player when clicked */
 function VideoFrame({ videoId, videoUrl, title, onCinema }) {
@@ -570,8 +533,7 @@ export function Testimonials() {
           </div>
         </section>
 
-        {/* ============================== CLIENT NAMES ============================== */}
-        {!isLoading && <NameMarquee names={clientNames} />}
+
 
         {/* ============================== VIDEO STORIES ============================== */}
         <section className={`${CONTAINER} py-8 sm:py-14`}>

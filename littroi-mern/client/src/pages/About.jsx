@@ -193,7 +193,11 @@ function BlurHoverBeliefText() {
       className="relative cursor-default select-none py-2"
     >
 
-
+      <div className="mb-8 ">
+        <h2 className="text-white/85 font-poppins text-xl lg:text-2xl">
+          Our belief
+        </h2>
+      </div>
       {/* Text Container with Dual Layer Mask Effect */}
       <div className="relative">
         {/* BASE LAYER: Always frosted & blurred across entire statement */}
@@ -316,141 +320,83 @@ function CtaBuildHeading() {
   );
 }
 
-// 1-Image-at-a-Time Auto-Moving Carousel Row for mobile team section
-function SingleSlideTeamRow({ members, interval = 3000, initialDelay = 0 }) {
-  const [currentIndex, setCurrentIndex] = useState(0);
-  const [isPaused, setIsPaused] = useState(false);
-  const touchStartX = useRef(0);
-  const touchEndX = useRef(0);
+function optimizeTeamImage(url, width = 640) {
+  if (!url || !url.includes("res.cloudinary.com") || !url.includes("/image/upload/")) {
+    return url;
+  }
+  return url.replace("/image/upload/", `/image/upload/f_auto,q_auto,w_${width},c_limit/`);
+}
 
-  // Auto-move carousel: advance 1 image at a time with configurable interval and initial stagger
-  useEffect(() => {
-    if (isPaused || members.length <= 1) return;
-
-    let timer;
-    const startTimeout = setTimeout(() => {
-      setCurrentIndex((prev) => (prev + 1) % members.length);
-      timer = setInterval(() => {
-        setCurrentIndex((prev) => (prev + 1) % members.length);
-      }, interval);
-    }, initialDelay || interval);
-
-    return () => {
-      clearTimeout(startTimeout);
-      if (timer) clearInterval(timer);
-    };
-  }, [isPaused, members.length, interval, initialDelay]);
-
-  const handleNext = () => {
-    setCurrentIndex((prev) => (prev + 1) % members.length);
-  };
-
-  const handlePrev = () => {
-    setCurrentIndex((prev) => (prev - 1 + members.length) % members.length);
-  };
-
-  const handleTouchStart = (e) => {
-    touchStartX.current = e.touches[0].clientX;
-    touchEndX.current = 0;
-    setIsPaused(true);
-  };
-
-  const handleTouchMove = (e) => {
-    touchEndX.current = e.touches[0].clientX;
-  };
-
-  const handleTouchEnd = () => {
-    if (touchEndX.current !== 0) {
-      const diff = touchStartX.current - touchEndX.current;
-      if (diff > 40) {
-        handleNext();
-      } else if (diff < -40) {
-        handlePrev();
-      }
-    }
-    touchStartX.current = 0;
-    touchEndX.current = 0;
-    setTimeout(() => setIsPaused(false), 2200);
-  };
-
+// Continuous Dual-Row Auto-Running Team Carousel
+function TeamCarouselRow({ members, reverse = false, speed = "32s" }) {
   return (
     <div
-      className="relative w-full max-w-[280px] xs:max-w-[300px] mx-auto select-none"
-      onMouseEnter={() => setIsPaused(true)}
-      onMouseLeave={() => setIsPaused(false)}
-      onTouchStart={handleTouchStart}
-      onTouchMove={handleTouchMove}
-      onTouchEnd={handleTouchEnd}
+      className="relative w-full overflow-hidden select-none"
+      style={{ contain: "layout style paint" }}
     >
-      {/* Viewport showing EXACTLY 1 card at a time */}
-      <div className="overflow-hidden rounded-2xl w-full">
-        <div
-          className="flex transition-transform duration-500 ease-out"
-          style={{ transform: `translateX(-${currentIndex * 100}%)` }}
-        >
-          {members.map((member, idx) => (
-            <div key={`${member.name}-${idx}`} className="w-full shrink-0 flex flex-col items-center">
-              <div className="w-full aspect-[3/4] rounded-2xl overflow-hidden border border-white/12 bg-[#000A0A] shadow-xl relative flex items-center justify-center">
-                {member.image ? (
-                  <img
-                    src={member.image}
-                    alt={member.name}
-                    style={member.imageStyle}
-                    className="w-full h-full object-cover pointer-events-none select-none"
-                    loading={idx === 0 ? "eager" : "lazy"}
-                    decoding="async"
-                    onError={(e) => {
-                      e.target.style.display = "none";
-                    }}
-                  />
-                ) : (
-                  <div className="w-full h-full flex flex-col items-center justify-center p-5 text-center bg-gradient-to-b from-white/[0.06] via-transparent to-transparent">
-                    <div
-                      className="w-16 h-16 rounded-2xl bg-white/[0.06] border border-white/25 flex items-center justify-center text-white text-xl mb-2"
-                      style={{ fontFamily: HEADING_FONT, fontWeight: 500 }}
-                    >
-                      {member.name
-                        .trim()
-                        .split(/\s+/)
-                        .map((n) => n[0])
-                        .join("")}
+      <div
+        className={`flex w-max ${reverse ? "animate-marquee-reverse" : "animate-marquee"}`}
+        style={{ "--marquee-speed": speed }}
+      >
+        {[0, 1].map((copyIdx) => (
+          <div
+            key={copyIdx}
+            aria-hidden={copyIdx === 1 ? "true" : undefined}
+            className="flex shrink-0 items-start gap-5 sm:gap-6 lg:gap-8 pr-5 sm:pr-6 lg:pr-8"
+          >
+            {members.map((member, idx) => (
+              <div
+                key={`${member.name}-${copyIdx}-${idx}`}
+                className="group w-[195px] sm:w-[235px] md:w-[260px] lg:w-[285px] 2xl:w-[320px] 4xl:w-[350px] shrink-0 flex flex-col items-start space-y-2.5 sm:space-y-3"
+              >
+                <div className="w-full aspect-[3/4] rounded-2xl overflow-hidden border border-white/12 bg-[#000A0A] relative flex items-center justify-center transition-colors duration-200 group-hover:border-white/45">
+                  {member.image ? (
+                    <div className="w-full h-full">
+                      <img
+                        src={optimizeTeamImage(member.image, 640)}
+                        alt={copyIdx === 0 ? member.name : ""}
+                        style={member.imageStyle}
+                        className="w-full h-full object-cover pointer-events-none select-none transition-transform duration-300 ease-out group-hover:scale-[1.03]"
+                        loading="eager"
+                        decoding="async"
+                        onError={(e) => {
+                          e.target.style.display = "none";
+                        }}
+                      />
                     </div>
-                    <span className="font-poppins text-[10px] text-white/55 tracking-[0.2em] uppercase">
-                      Littroi Studio
-                    </span>
-                  </div>
-                )}
-              </div>
+                  ) : (
+                    <div className="w-full h-full flex flex-col items-center justify-center p-5 text-center bg-gradient-to-b from-white/[0.06] via-transparent to-transparent">
+                      <div
+                        className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-white/[0.06] border border-white/25 flex items-center justify-center text-white text-xl sm:text-2xl mb-2.5"
+                        style={{ fontFamily: HEADING_FONT, fontWeight: 500 }}
+                      >
+                        {member.name
+                          .trim()
+                          .split(/\s+/)
+                          .map((n) => n[0])
+                          .join("")}
+                      </div>
+                      <span className="font-poppins text-[10px] sm:text-[11px] text-white/55 tracking-[0.2em] uppercase">
+                        Littroi Studio
+                      </span>
+                    </div>
+                  )}
+                </div>
 
-              {/* Member details */}
-              <div className="w-full text-center pt-2.5">
-                <h3
-                  className="m-0 text-lg text-white tracking-tight"
-                  style={{ fontFamily: HEADING_FONT, fontWeight: 500 }}
-                >
-                  {member.name}
-                </h3>
-                <p className="m-0 font-poppins text-[10.5px] font-medium text-white/55 uppercase tracking-[0.2em] mt-1">
-                  {member.role}
-                </p>
+                <div className="w-full pt-0.5">
+                  <h3
+                    className="m-0 text-lg sm:text-xl text-white tracking-[-0.01em]"
+                    style={{ fontFamily: HEADING_FONT, fontWeight: 500 }}
+                  >
+                    {member.name}
+                  </h3>
+                  <p className="m-0 font-poppins text-[10px] sm:text-[11px] font-medium text-white/55 uppercase tracking-[0.2em] mt-1">
+                    {member.role}
+                  </p>
+                </div>
               </div>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {/* Indicator dots */}
-      <div className="flex items-center justify-center gap-1.5 pt-3">
-        {members.map((_, i) => (
-          <button
-            key={i}
-            onClick={() => setCurrentIndex(i)}
-            aria-label={`Go to slide ${i + 1}`}
-            className={`h-1.5 rounded-full transition-all duration-300 cursor-pointer ${i === currentIndex
-              ? "w-4 bg-white"
-              : "w-1.5 bg-white/20 hover:bg-white/40"
-              }`}
-          />
+            ))}
+          </div>
         ))}
       </div>
     </div>
@@ -462,7 +408,7 @@ export function About() {
     { label: "Views", value: 200, suffix: "M+", delay: 0.05 },
     { label: "Years", value: 5, suffix: "+", delay: 0.1 },
     { label: "Channel Helped", value: 50, suffix: "+", delay: 0.15 },
-    { label: "Videos", value: 2000, suffix: "+", delay: 0.2 },
+    { label: "Videos", value: 10, suffix: "k+", delay: 0.2 },
   ];
 
   const team = [
@@ -546,7 +492,7 @@ export function About() {
 
   ];
 
-  // Divide team into 2 rows for mobile dual carousel rows
+  // Divide team into 2 rows for dual running carousels
   const teamRow1 = team.slice(0, 7);
   const teamRow2 = team.slice(7);
 
@@ -561,7 +507,7 @@ export function About() {
     <>
       <SEO
         title="About us"
-        description="A media and brand studio built for the era of attention scarcity — where every word, frame, and idea earns its place."
+        description="Built for businesses that have something worth saying. LITTROI turns your industry expertise into content that earns attention, builds authority and makes your business known."
         canonical="/about-us"
       />
 
@@ -606,8 +552,7 @@ export function About() {
             >
               <div className="page-header">
                 <p className="sec-sub fade in m-0 font-poppins font-light text-white/70 text-[15px] sm:text-[17px] leading-[1.7] text-pretty">
-                  A media and brand studio built for the era of attention scarcity — where every word,
-                  frame, and idea earns its place.
+                  Built for businesses that have something worth saying. LITTROI turns your industry expertise into content that earns attention, builds authority and makes your business known.
                 </p>
               </div>
             </motion.div>
@@ -690,7 +635,7 @@ export function About() {
                 <p
                   className="elementor-icon-box-description m-0 pt-1 sm:pt-2 font-poppins font-light text-white/65 text-sm sm:text-[15px] leading-[1.7] max-w-sm"
                 >
-                  We don't open Illustrator before we understand your business. Every visual decision is backed by a reason.
+                  Before we edit a single frame, we understand your business, your audience and what you want to be known for.
                 </p>
               </motion.div>
 
@@ -710,7 +655,7 @@ export function About() {
                 <p
                   className="elementor-icon-box-description m-0 pt-1 sm:pt-2 font-poppins font-light text-white/65 text-sm sm:text-[15px] leading-[1.7] max-w-sm"
                 >
-                  Fast and forgettable isn't a win. We'd rather take the time to make &quot;Something that actually holds up&quot;.
+                  Your content should reflect the standard of your business. Every cut, every frame and every creative decision must serve a purpose.
                 </p>
               </motion.div>
 
@@ -849,84 +794,32 @@ export function About() {
           </div>
         </section>
 
-        {/* 6. Team Grid Section (elementor-element-c92ad94) */}
-        <section className="max-w-[1400px] 3xl:max-w-[1720px] 4xl:max-w-[2160px] mx-auto px-6 sm:px-10 lg:px-16 4xl:px-20 mb-28 sm:mb-40">
-          <motion.div {...smoothFadeInUp} className="mb-12">
-            <h2
-              className="elementor-heading-title elementor-size-default m-0 text-white uppercase"
-              style={sectionHeading}
-            >
-              <span className="font-syne">Team</span>
-            </h2>
-          </motion.div>
 
-          {/* MOBILE VIEW (< md): 2 Carousel Rows, each showing 1 image at a time */}
-          <div className="block md:hidden space-y-7">
-            {/* Carousel Row 1 */}
-            <SingleSlideTeamRow members={teamRow1} interval={3000} initialDelay={0} />
-
-            {/* Subtle Divider between Row 1 and Row 2 */}
-            <div className="w-20 h-px bg-white/10 mx-auto" />
-
-            {/* Carousel Row 2 */}
-            <SingleSlideTeamRow members={teamRow2} interval={3000} initialDelay={1500} />
+        {/* 6. Team Dual-Row Running Carousel Section */}
+        <section className="mb-28 sm:mb-40">
+          <div className="max-w-[1400px] 3xl:max-w-[1720px] 4xl:max-w-[2160px] mx-auto px-6 sm:px-10 lg:px-16 4xl:px-20 mb-10 sm:mb-12">
+            <motion.div {...smoothFadeInUp}>
+              <h2
+                className="elementor-heading-title elementor-size-default m-0 text-white uppercase"
+                style={sectionHeading}
+              >
+                <span className="font-syne">Team</span>
+              </h2>
+            </motion.div>
           </div>
 
-          {/* DESKTOP VIEW (>= md): Full 4-Column Grid */}
-          <div className="hidden md:grid md:grid-cols-2 lg:grid-cols-4 gap-8">
-            {team.map((member, idx) => (
-              <motion.div
-                key={member.name}
-                initial={{ opacity: 0, y: 40 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: "-40px" }}
-                transition={{ duration: 1.1, delay: (idx % 4) * 0.1, ease: [0.16, 1, 0.3, 1] }}
-                className="group flex flex-col items-start space-y-3"
-              >
-                <div className="w-full aspect-[3/4] rounded-2xl overflow-hidden border border-white/12 bg-[#000A0A] shadow-lg relative flex items-center justify-center transition-colors duration-500 group-hover:border-white/45">
-                  {member.image ? (
-                    <div className="w-full h-full group-hover:scale-105 transition-transform duration-500">
-                      <img
-                        src={member.image}
-                        alt={member.name}
-                        style={member.imageStyle}
-                        className="w-full h-full object-cover"
-                        loading="lazy"
-                        decoding="async"
-                        onError={(e) => {
-                          e.target.style.display = "none";
-                        }}
-                      />
-                    </div>
-                  ) : (
-                    <div className="w-full h-full flex flex-col items-center justify-center p-6 text-center bg-gradient-to-b from-white/[0.06] via-transparent to-transparent">
-                      <div
-                        className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-white/[0.06] border border-white/25 flex items-center justify-center text-white text-2xl sm:text-3xl mb-3 group-hover:scale-110 transition-transform duration-300"
-                        style={{ fontFamily: HEADING_FONT, fontWeight: 500 }}
-                      >
-                        {member.name
-                          .trim()
-                          .split(/\s+/)
-                          .map((n) => n[0])
-                          .join("")}
-                      </div>
-                      <span className="font-poppins text-[11px] text-white/55 tracking-[0.2em] uppercase">
-                        Littroi Studio
-                      </span>
-                    </div>
-                  )}
-                </div>
-                <h3
-                  className="m-0 text-xl text-white pt-1 tracking-[-0.01em]"
-                  style={{ fontFamily: HEADING_FONT, fontWeight: 500 }}
-                >
-                  {member.name}
-                </h3>
-                <p className="m-0 font-poppins text-[10.5px] sm:text-[11px] font-medium text-white/55 uppercase tracking-[0.2em]">
-                  {member.role}
-                </p>
-              </motion.div>
-            ))}
+          <div data-no-ripple className="space-y-8 sm:space-y-10">
+            <TeamCarouselRow
+              members={teamRow1}
+              reverse={false}
+              speed="54s"
+            />
+
+            <TeamCarouselRow
+              members={teamRow2}
+              reverse={true}
+              speed="60s"
+            />
           </div>
         </section>
 

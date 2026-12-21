@@ -87,9 +87,9 @@ const FIT_CRITERIA = {
 };
 
 const STATS = [
-  { value: "100M+", label: "Views generated" },
-  { value: "1,200+", label: "Videos mastered" },
-  { value: "40+", label: "Channels scaled" },
+  { value: "200M+", label: "Views generated" },
+  { value: "10k+", label: "Videos mastered" },
+  { value: "50+", label: "Channels scaled" },
 ];
 
 const SOCIALS = [
