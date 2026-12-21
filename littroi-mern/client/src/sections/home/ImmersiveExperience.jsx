@@ -17,20 +17,20 @@ const CHAPTERS = [
   {
     id: "01",
     title: "LET YOUR EXPERTISE SPEAK.",
-    body: "You have spent years mastering your industry. We turn that knowledge into business podcasts worth listening to.",
+    body: "You have spent years mastering your industry.\nWe turn that knowledge into business podcasts worth listening to.",
     side: "left",
     range: [0.36, 0.45],
   },
   {
     id: "02",
     title: "EVERY SECOND EARNS ITS PLACE.",
-    body: "From the opening hook to the final cut, we shape the conversation so viewers stay for what truly matters.",
+    body: "From the opening hook to the final cut,\nwe shape the conversation so viewers stay for what truly matters.",
     side: "right",
     range: [0.46, 0.55],
   },
   {
     id: "03",
-    title: "ONE RECORDING. A WIDER REACH.",
+    title: "ONE RECORDING.\nA WIDER REACH.",
     body: "Full episodes, trailers, clips and YouTube optimization. We make every recording work across platforms.",
     side: "left",
     range: [0.56, 0.64],
@@ -205,7 +205,7 @@ export function ImmersiveExperience() {
       <div
         ref={finaleRef}
         aria-hidden="true"
-        className="finale-line pointer-events-none absolute inset-x-0 top-[clamp(105px,17svh,165px)] lg:top-[clamp(155px,23.5svh,240px)] z-0 flex flex-wrap items-center justify-center gap-x-[0.8em] gap-y-1.5 px-6 text-center font-syne font-semibold uppercase leading-none tracking-[0.06em] text-white"
+        className="finale-line pointer-events-none absolute inset-x-0 top-[clamp(105px,17svh,165px)] lg:top-[clamp(150px,23svh,235px)] z-0 flex flex-wrap md:flex-nowrap items-center justify-center gap-x-[0.5em] lg:gap-x-[0.65em] gap-y-1.5 px-3 sm:px-6 text-center font-syne font-bold uppercase leading-none tracking-[0.04em] text-white"
         style={{ opacity: 0, visibility: "hidden" }}
       >
         <span>THINK.</span>
@@ -324,10 +324,10 @@ export function ImmersiveExperience() {
                 className={`max-w-[390px] lg:max-w-[430px] ${isRight ? "lg:ml-auto lg:pr-8 lg:text-right" : "lg:mr-auto text-left"
                   }`}
               >
-                <h2 className="font-inria font-medium uppercase text-white text-[30px] sm:text-[38px] lg:text-[44px] leading-[1.08] tracking-[-0.01em] mb-4">
+                <h2 className="font-inria font-medium uppercase text-white text-[30px] sm:text-[38px] lg:text-[44px] leading-[1.08] tracking-[-0.01em] mb-4 whitespace-pre-line">
                   {ch.title}
                 </h2>
-                <p className="font-poppins font-light text-white/75 text-[14px] sm:text-[15.5px] leading-[1.7]">
+                <p className="font-poppins font-light text-white/75 text-[14px] sm:text-[15.5px] leading-[1.7] whitespace-pre-line">
                   {ch.body}
                 </p>
               </div>

@@ -1,5 +1,16 @@
 import React, { useState, useRef, useEffect } from "react";
-import { motion, AnimatePresence, MotionConfig, useScroll, useTransform, useSpring, useReducedMotion } from "framer-motion";
+import {
+  motion,
+  AnimatePresence,
+  MotionConfig,
+  useScroll,
+  useTransform,
+  useSpring,
+  useVelocity,
+  useMotionValue,
+  useAnimationFrame,
+  useReducedMotion,
+} from "framer-motion";
 import { Mail, MapPin, ArrowUpRight, Plus, Copy, Check, Video, ShieldCheck, Sparkles, X, ExternalLink, Clock } from "lucide-react";
 import { SEO } from "../utils/seo";
 import { CountUpNumber } from "../components/animations/CountUpNumber";
@@ -22,9 +33,9 @@ const FOUNDER_IMG_FALLBACK = "https://res.cloudinary.com/eikgki2a/image/upload/v
 
 const FAQS = [
   {
-    question: "What should I prepare before our strategy call?",
+    question: "What can I expect from the strategy call?",
     answer:
-      "Nothing formal! Just bring links to your existing raw footage, YouTube channel, podcast, or social handles. If you haven't launched yet, just come with your core target audience and the vision for your brand. We'll audit everything live on screen.",
+      "We'll discuss your business, who you want to reach and what you want your podcast to achieve. By the end of the call, you'll have a clear idea of what we recommend, how we'll work together and what it will cost.",
   },
   {
     question: "How quickly can production kick off after our call?",
@@ -37,23 +48,23 @@ const FAQS = [
       "Short-form clips (Reels/Shorts/TikToks) are typically delivered within 24–48 hours. Full-length multi-camera podcast master episodes with audio mastering, sound design, color grade, and custom lower-thirds are delivered in 3–4 business days.",
   },
   {
-    question: "Do you work with creators and brands outside India?",
+    question: "After we record, what’s still on our plate?",
     answer:
-      "Yes! A significant portion of our clients are based in the US, UK, Canada, and UAE. Our team operates with streamlined async workflows and flexible hours to seamlessly accommodate global time zones.",
+      "You record the conversation and share the footage with us. LITTROI handles the editing, trailers, short-form clips, thumbnails, optimization and publishing. Your team can focus on the next conversation.",
   },
   {
-    question: "What if I have a quick question and prefer not to book a call?",
+    question: "How will you help my podcast reach potential clients?",
     answer:
-      "No problem at all! You can reach out directly via email at Info@Littroi.com or ping our studio via WhatsApp. Our leadership personally reviews and responds to every message within 24 hours.",
+      "We identify the moments in each episode that address questions your potential clients are already asking. We turn those moments into clips, optimize your episodes for search and distribute your content across the platforms your audience uses.",
   },
 ];
 
 const AGENDA_STEPS = [
   {
     number: "01",
-    title: "Content & Channel Audit",
+    title: "UNDERSTANDING YOUR BUSINESS",
     description:
-      "We dissect your existing videos, retention graphs, pacing, and visual branding to pinpoint where you're losing viewers.",
+      "We understand your industry, your target audience and what you want to achieve through your content.",
     icon: Sparkles,
   },
   {
@@ -181,37 +192,84 @@ function SectionHeading({ children, intro, className = "" }) {
   );
 }
 
-/** Two rows of large words that slide in opposite directions as the band scrolls past */
+function wrapRange(min, max, v) {
+  const range = max - min;
+  return ((((v - min) % range) + range) % range) + min;
+}
+
+// Endless marquee whose speed and direction follow how fast the visitor scrolls
+function VelocityRow({ children, baseVelocity, reduced }) {
+  const baseX = useMotionValue(0);
+  const { scrollY } = useScroll();
+  const velocity = useVelocity(scrollY);
+  const smoothVelocity = useSpring(velocity, { damping: 50, stiffness: 400 });
+  const factor = useTransform(smoothVelocity, [0, 1000], [0, 4], { clamp: false });
+  const x = useTransform(baseX, (v) => `${wrapRange(-25, -50, v)}%`);
+  const direction = useRef(1);
+
+  useAnimationFrame((_, delta) => {
+    if (reduced) return;
+    let moveBy = direction.current * baseVelocity * (delta / 1000);
+    const f = factor.get();
+    if (f < 0) direction.current = -1;
+    else if (f > 0) direction.current = 1;
+    moveBy += direction.current * moveBy * f;
+    baseX.set(baseX.get() + moveBy);
+  });
+
+  return (
+    <div className="flex overflow-hidden whitespace-nowrap">
+      <motion.div className="flex shrink-0 whitespace-nowrap" style={{ x }}>
+        {[0, 1, 2, 3].map((i) => (
+          <span key={i} aria-hidden={i > 0} className="flex items-center">
+            {children}
+          </span>
+        ))}
+      </motion.div>
+    </div>
+  );
+}
+
+/** Endless dual-row marquee matching OurWork: reacts to scroll up/down speed and direction */
 function ScrollBand() {
-  const ref = useRef(null);
-  const reduceMotion = useReducedMotion();
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
-  const forward = useTransform(scrollYProgress, [0, 1], reduceMotion ? ["-10%", "-10%"] : ["0%", "-30%"]);
-  const backward = useTransform(scrollYProgress, [0, 1], reduceMotion ? ["-24%", "-24%"] : ["-38%", "-8%"]);
-  const rowStyle = { fontFamily: HEADING_FONT, fontWeight: 500, fontSize: "clamp(48px, 9vw, 150px)", lineHeight: 1, letterSpacing: "-0.03em" };
+  const reduced = useReducedMotion();
   const words = ["Let's talk", "Book a call", "Start a project"];
-  const row = (outline) =>
-    [...words, ...words, ...words].map((word, i) => (
-      <span key={i} className="flex items-center shrink-0">
+  const line = (outline) =>
+    words.map((word) => (
+      <span key={word} className="flex items-center">
         <span
-          className={`px-6 sm:px-10 uppercase whitespace-nowrap ${i % 2 ? "font-syne" : ""}`}
-          style={outline ? { WebkitTextStroke: "1px rgba(255,255,255,0.45)", color: "transparent" } : { color: "rgba(255,255,255,0.9)" }}
+          style={
+            outline
+              ? { WebkitTextStroke: "1px rgba(255,255,255,0.55)", color: "transparent" }
+              : undefined
+          }
         >
           {word}
         </span>
-        <span className={`w-3 h-3 sm:w-4 sm:h-4 rounded-full shrink-0 ${outline ? "border border-white/45" : "bg-white/80"}`} />
+        <span className="mx-[0.45em] inline-block h-[0.16em] w-[0.16em] rounded-full bg-white/60" />
       </span>
     ));
 
   return (
-    <div ref={ref} aria-hidden="true" className="relative py-10 sm:py-16 overflow-hidden select-none flex flex-col gap-2 sm:gap-4" style={rowStyle}>
-      <motion.div style={{ x: forward }} className="flex w-max">
-        {row(false)}
-      </motion.div>
-      <motion.div style={{ x: backward }} className="flex w-max">
-        {row(true)}
-      </motion.div>
-    </div>
+    <section
+      aria-hidden="true"
+      className="relative select-none overflow-hidden border-y border-white/10 py-6 uppercase text-white sm:py-9"
+      style={{
+        fontFamily: HEADING_FONT,
+        fontSize: "clamp(38px, 7.5vw, 116px)",
+        fontWeight: 500,
+        lineHeight: 1,
+        letterSpacing: "-0.03em",
+      }}
+    >
+      <VelocityRow baseVelocity={-2.2} reduced={reduced}>
+        {line(false)}
+      </VelocityRow>
+      <div className="h-2 sm:h-3" />
+      <VelocityRow baseVelocity={2.2} reduced={reduced}>
+        {line(true)}
+      </VelocityRow>
+    </section>
   );
 }
 
@@ -368,7 +426,7 @@ export function Contact() {
               className="max-w-[460px] flex flex-col items-start gap-6"
             >
               <p className="m-0 font-poppins font-light text-white/70 text-[15px] sm:text-[17px] leading-[1.7] text-pretty">
-                Tell us about your project and we’ll get back to you within 24 hours. Or just book a call directly.
+                Whether you’re starting a podcast or looking to grow an existing one, let’s discuss how LITTROI can make it work for your business.
               </p>
               <div className="flex flex-wrap items-center gap-3">
                 <Magnetic>
@@ -513,8 +571,8 @@ export function Contact() {
 
         {/* ============================== LEADERSHIP ============================== */}
         <section className={`${CONTAINER} py-16 sm:py-24 ${DIVIDER}`}>
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-center">
-            <motion.div
+          <div className="flex  gap-10 lg:gap-16 items-center">
+            {/* <motion.div
               initial={{ opacity: 0, clipPath: "inset(12% 10% 12% 10% round 24px)" }}
               whileInView={{ opacity: 1, clipPath: "inset(0% 0% 0% 0% round 24px)" }}
               viewport={{ once: true, margin: "-60px" }}
@@ -542,7 +600,7 @@ export function Contact() {
                 </h4>
                 <p className="m-0 mt-1 font-poppins text-xs text-white/70">Founder &amp; CEO</p>
               </div>
-            </motion.div>
+            </motion.div> */}
 
             <div className="lg:col-span-7 flex flex-col gap-8">
               <SectionHeading>

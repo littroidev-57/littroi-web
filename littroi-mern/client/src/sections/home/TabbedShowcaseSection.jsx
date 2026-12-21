@@ -14,13 +14,12 @@ function extractYoutubeId(urlOrId) {
   const trimmed = String(urlOrId).trim();
   if (/^[a-zA-Z0-9_-]{11}$/.test(trimmed)) return trimmed;
   const match = trimmed.match(
-    /(?:youtu\.be\/|youtube\.com\/(?:embed\/|v\/|watch\?v=|shorts\/)|youtu\.be\/|\/v\/)([^#&?]*)/
+    /(?:youtu\.be\/|youtube\.com\/(?:embed\/|v\/|watch\?v=|shorts\/)|youtu\.be\/|\/v\/)([^#&?]*)/,
   );
   return match && match[1] ? match[1] : trimmed;
 }
 
 const SHOWCASE_TABS = [
-
   {
     id: "our-projects",
     label: "Our Projects",
@@ -65,9 +64,7 @@ function ShowcaseLockup({ meta, className = "" }) {
         }}
       >
         {meta.headingFirst}{" "}
-        <span className="font-syne">
-          {meta.headingSecond}
-        </span>
+        <span className="font-syne">{meta.headingSecond}</span>
       </h2>
 
       <p
@@ -106,15 +103,35 @@ const LANDSCAPE_SLOTS = 16;
 
 function getShowcaseLayout(width) {
   if (width <= 479) {
-    return { landscapeRadius: 350, portraitRadius: 350, portraitSlots: 20, portraitWidth: 80 };
+    return {
+      landscapeRadius: 350,
+      portraitRadius: 350,
+      portraitSlots: 20,
+      portraitWidth: 80,
+    };
   }
   if (width <= 768) {
-    return { landscapeRadius: 430, portraitRadius: 440, portraitSlots: 20, portraitWidth: 104 };
+    return {
+      landscapeRadius: 430,
+      portraitRadius: 440,
+      portraitSlots: 20,
+      portraitWidth: 104,
+    };
   }
   if (width <= 1024) {
-    return { landscapeRadius: 520, portraitRadius: 540, portraitSlots: 22, portraitWidth: 120 };
+    return {
+      landscapeRadius: 520,
+      portraitRadius: 540,
+      portraitSlots: 22,
+      portraitWidth: 120,
+    };
   }
-  return { landscapeRadius: 680, portraitRadius: 680, portraitSlots: 24, portraitWidth: 140 };
+  return {
+    landscapeRadius: 680,
+    portraitRadius: 680,
+    portraitSlots: 24,
+    portraitWidth: 140,
+  };
 }
 
 export function TabbedShowcaseSection() {
@@ -126,7 +143,7 @@ export function TabbedShowcaseSection() {
   const [loading, setLoading] = useState(true);
   const [modalVideo, setModalVideo] = useState(null);
   const [layout, setLayout] = useState(() =>
-    getShowcaseLayout(typeof window !== "undefined" ? window.innerWidth : 1280)
+    getShowcaseLayout(typeof window !== "undefined" ? window.innerWidth : 1280),
   );
 
   // Mutable animation refs (60fps rAF + ScrollTrigger + Pointer Drag without React re-renders)
@@ -151,7 +168,7 @@ export function TabbedShowcaseSection() {
           setAllItems(data);
         }
       })
-      .catch(() => { })
+      .catch(() => {})
       .finally(() => {
         if (isMounted) setLoading(false);
       });
@@ -170,13 +187,16 @@ export function TabbedShowcaseSection() {
 
   const currentMeta = useMemo(
     () => SHOWCASE_TABS.find((t) => t.id === activeTab) || SHOWCASE_TABS[0],
-    [activeTab]
+    [activeTab],
   );
 
-  const isPortrait = activeTab === "short-form" || activeTab === "podcast-clips";
+  const isPortrait =
+    activeTab === "short-form" || activeTab === "podcast-clips";
   const slotCount = isPortrait ? layout.portraitSlots : LANDSCAPE_SLOTS;
   const angleStep = 360 / slotCount;
-  const activeRadius = isPortrait ? layout.portraitRadius : layout.landscapeRadius;
+  const activeRadius = isPortrait
+    ? layout.portraitRadius
+    : layout.landscapeRadius;
 
   // Actual sorted items for the active tab (never padded with duplicates when < 4)
   const baseItems = useMemo(() => {
@@ -189,7 +209,9 @@ export function TabbedShowcaseSection() {
         return new Date(b.createdAt || 0) - new Date(a.createdAt || 0);
       })
       .map((p) => {
-        const yId = extractYoutubeId(p.youtubeId || p.videoUrl || p.id || p._id);
+        const yId = extractYoutubeId(
+          p.youtubeId || p.videoUrl || p.id || p._id,
+        );
         return {
           id: yId,
           thumb:
@@ -238,7 +260,8 @@ export function TabbedShowcaseSection() {
         // Gentle Halo-Lab-style idle drift (1.6 deg/sec) + decaying drag momentum
         idleRotationRef.current += 1.6 * dt + dragVelocityRef.current * dt;
         dragVelocityRef.current *= Math.pow(0.06, dt);
-        if (Math.abs(dragVelocityRef.current) < 0.05) dragVelocityRef.current = 0;
+        if (Math.abs(dragVelocityRef.current) < 0.05)
+          dragVelocityRef.current = 0;
       }
 
       applyTransform();
@@ -281,7 +304,7 @@ export function TabbedShowcaseSection() {
           rafId = null;
         }
       },
-      { threshold: 0.02 }
+      { threshold: 0.02 },
     );
     observer.observe(section);
 
@@ -393,10 +416,11 @@ export function TabbedShowcaseSection() {
               key={tab.id}
               type="button"
               onClick={() => setActiveTab(tab.id)}
-              className={`px-4 sm:px-5 py-2 rounded-full font-poppins text-[10.5px] sm:text-[11.5px] font-medium tracking-[0.15em] uppercase transition-all duration-300 cursor-pointer ${selected
-                ? "bg-white text-[#000A0A] font-semibold shadow-[0_10px_26px_-8px_rgba(0,0,0,0.6)]"
-                : "bg-white/[0.04] backdrop-blur-sm text-white/70 border border-white/15 hover:border-white/50 hover:text-white"
-                }`}
+              className={`px-4 sm:px-5 py-2 rounded-full font-poppins text-[10.5px] sm:text-[11.5px] font-medium tracking-[0.15em] uppercase transition-all duration-300 cursor-pointer ${
+                selected
+                  ? "bg-white text-[#000A0A] font-semibold shadow-[0_10px_26px_-8px_rgba(0,0,0,0.6)]"
+                  : "bg-white/[0.04] backdrop-blur-sm text-white/70 border border-white/15 hover:border-white/50 hover:text-white"
+              }`}
             >
               {tab.label}
             </button>
@@ -414,10 +438,11 @@ export function TabbedShowcaseSection() {
                 type="button"
                 onClick={() => setModalVideo(item)}
                 aria-label={`Play ${item.title}`}
-                className={`group relative block overflow-hidden rounded-2xl border border-white/15 bg-[#000A0A] shadow-[0_18px_40px_-12px_rgba(0,0,0,0.7)] transition-all duration-300 hover:scale-[1.03] hover:border-white/60 hover:shadow-[0_24px_50px_-10px_rgba(0,85,75,0.6)] cursor-pointer ${isPortrait
-                  ? "w-[170px] sm:w-[205px] md:w-[230px] aspect-[9/16]"
-                  : "w-full max-w-[380px] sm:w-[320px] md:w-[360px] aspect-video"
-                  }`}
+                className={`group relative block overflow-hidden rounded-2xl border border-white/15 bg-[#000A0A] shadow-[0_18px_40px_-12px_rgba(0,0,0,0.7)] transition-all duration-300 hover:scale-[1.03] hover:border-white/60 hover:shadow-[0_24px_50px_-10px_rgba(0,85,75,0.6)] cursor-pointer ${
+                  isPortrait
+                    ? "w-[170px] sm:w-[205px] md:w-[230px] aspect-[9/16]"
+                    : "w-full max-w-[380px] sm:w-[320px] md:w-[360px] aspect-video"
+                }`}
               >
                 <img
                   src={item.thumb}
@@ -444,7 +469,11 @@ export function TabbedShowcaseSection() {
         /* ── Radial Rotating Video Wheel (Clipped at Bottom to Form Arch) ── */
         <div
           className="relative w-full pointer-events-none"
-          style={{ height: isPortrait ? "clamp(580px, 82vh, 800px)" : "clamp(540px, 78vh, 760px)" }}
+          style={{
+            height: isPortrait
+              ? "clamp(580px, 82vh, 800px)"
+              : "clamp(540px, 78vh, 760px)",
+          }}
         >
           <div
             ref={wheelRef}
@@ -458,64 +487,72 @@ export function TabbedShowcaseSection() {
           >
             {loading && wheelItems.length === 0
               ? Array.from({ length: slotCount }).map((_, i) => {
-                const angle = i * angleStep - 90;
-                return (
-                  <div
-                    key={`skel-arc-${i}`}
-                    className={`absolute left-0 top-0 rounded-xl bg-white/[0.04] border border-white/10 animate-pulse ${isPortrait
-                      ? "aspect-[9/16]"
-                      : "w-[145px] sm:w-[195px] md:w-[230px] aspect-[4/3]"
+                  const angle = i * angleStep - 90;
+                  return (
+                    <div
+                      key={`skel-arc-${i}`}
+                      className={`absolute left-0 top-0 rounded-xl bg-white/[0.04] border border-white/10 animate-pulse ${
+                        isPortrait
+                          ? "aspect-[9/16]"
+                          : "w-[145px] sm:w-[195px] md:w-[230px] aspect-[4/3]"
                       }`}
-                    style={{
-                      width: isPortrait ? `${layout.portraitWidth}px` : undefined,
-                      transform: `translate(-50%, -50%) rotate(${angle}deg) translateY(-${activeRadius}px)`,
-                    }}
-                  />
-                );
-              })
-              : wheelItems.map((item, i) => {
-                const angle = i * angleStep - 90;
-                return (
-                  <div
-                    key={`${activeTab}-slot-${i}`}
-                    className="absolute left-0 top-0 pointer-events-auto"
-                    style={{
-                      transform: `translate(-50%, -50%) rotate(${angle}deg) translateY(-${activeRadius}px)`,
-                    }}
-                  >
-                    <button
-                      type="button"
-                      onClick={() => {
-                        if (dragStateRef.current.movedDist < 8) {
-                          setModalVideo(item);
-                        }
+                      style={{
+                        width: isPortrait
+                          ? `${layout.portraitWidth}px`
+                          : undefined,
+                        transform: `translate(-50%, -50%) rotate(${angle}deg) translateY(-${activeRadius}px)`,
                       }}
-                      aria-label={`Play ${item.title}`}
-                      className={`group relative block rounded-xl overflow-hidden border border-white/15 bg-[#000A0A] shadow-[0_18px_40px_-12px_rgba(0,0,0,0.7)] transition-all duration-300 hover:scale-105 hover:border-white/60 hover:shadow-[0_24px_50px_-10px_rgba(0,85,75,0.6)] cursor-pointer ${isPortrait
-                        ? "aspect-[9/16]"
-                        : "w-[114px] sm:w-[180px] md:w-[225px] aspect-[4/3]"
-                        }`}
-                      style={isPortrait ? { width: `${layout.portraitWidth}px` } : undefined}
+                    />
+                  );
+                })
+              : wheelItems.map((item, i) => {
+                  const angle = i * angleStep - 90;
+                  return (
+                    <div
+                      key={`${activeTab}-slot-${i}`}
+                      className="absolute left-0 top-0 pointer-events-auto"
+                      style={{
+                        transform: `translate(-50%, -50%) rotate(${angle}deg) translateY(-${activeRadius}px)`,
+                      }}
                     >
-                      <img
-                        src={item.thumb}
-                        alt={item.title}
-                        loading="lazy"
-                        draggable={false}
-                        onError={(e) => {
-                          e.currentTarget.onerror = null;
-                          e.currentTarget.src = `https://img.youtube.com/vi/${item.id}/hqdefault.jpg`;
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (dragStateRef.current.movedDist < 8) {
+                            setModalVideo(item);
+                          }
                         }}
-                        className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                      />
-                      <div className="absolute inset-0 bg-gradient-to-t from-[#000A0A]/75 via-[#000A0A]/15 to-transparent" />
-                      <div className="absolute bottom-2.5 right-2.5 w-8 h-8 rounded-full border border-white/70 bg-[#000A0A]/70 backdrop-blur-sm text-white flex items-center justify-center text-[11px] group-hover:bg-white group-hover:text-[#000A0A] transition-colors">
-                        ▶
-                      </div>
-                    </button>
-                  </div>
-                );
-              })}
+                        aria-label={`Play ${item.title}`}
+                        className={`group relative block rounded-xl overflow-hidden border border-white/15 bg-[#000A0A] shadow-[0_18px_40px_-12px_rgba(0,0,0,0.7)] transition-all duration-300 hover:scale-105 hover:border-white/60 hover:shadow-[0_24px_50px_-10px_rgba(0,85,75,0.6)] cursor-pointer ${
+                          isPortrait
+                            ? "aspect-[9/16]"
+                            : "w-[114px] sm:w-[180px] md:w-[225px] aspect-[4/3]"
+                        }`}
+                        style={
+                          isPortrait
+                            ? { width: `${layout.portraitWidth}px` }
+                            : undefined
+                        }
+                      >
+                        <img
+                          src={item.thumb}
+                          alt={item.title}
+                          loading="lazy"
+                          draggable={false}
+                          onError={(e) => {
+                            e.currentTarget.onerror = null;
+                            e.currentTarget.src = `https://img.youtube.com/vi/${item.id}/hqdefault.jpg`;
+                          }}
+                          className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                        />
+                        <div className="absolute inset-0 bg-gradient-to-t from-[#000A0A]/75 via-[#000A0A]/15 to-transparent" />
+                        <div className="absolute bottom-2.5 right-2.5 w-8 h-8 rounded-full border border-white/70 bg-[#000A0A]/70 backdrop-blur-sm text-white flex items-center justify-center text-[11px] group-hover:bg-white group-hover:text-[#000A0A] transition-colors">
+                          ▶
+                        </div>
+                      </button>
+                    </div>
+                  );
+                })}
           </div>
 
           {/* ── Center Hero Lockup Inside the Negative Space of the Arch ── */}
