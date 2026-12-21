@@ -6,6 +6,7 @@ import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import entranceDoorsImg from "../../assets/immersive/Group 1512.webp";
 import chamberImg from "../../assets/immersive/Marble Temple Hero in Radiant Silhouette.webp";
 import statueModelUrl from "../../assets/immersive/model (1).glb?url";
+import { paintDoorHalf } from "./doorPainter";
 
 /**
  * Act III "video orbit": the clips ride a tilted ring around the statue's pedestal,
@@ -552,116 +553,10 @@ function buildDoorTexture(sourceTex, side, isMobile = false) {
     return splitDoorTexture(sourceTex, side);
   }
 
-  const fullW = img.width;
-  const fullH = img.height;
-  const srcHalfW = Math.floor(fullW / 2);
-  const srcX0 = side === "left" ? 0 : srcHalfW;
-  // Normalize hardcoded crop coordinates from the original 8284x2681 master
-  const rx = fullW / 8284;
-  const ry = fullH / 2681;
-
-  // Use 1024px on mobile and 1536px on desktop for fast upload and crisp edges
-  const outW = isMobile ? 1024 : 1536;
-  const outH = Math.round((outW * fullH) / srcHalfW);
-  const sx = outW / srcHalfW;
-  const sy = outH / fullH;
-
-  const canvas = document.createElement("canvas");
-  canvas.width = outW;
-  canvas.height = outH;
-  const ctx = canvas.getContext("2d");
-
-  const isLeft = side === "left";
-  const frameEdge = Math.round(3725 * rx * sx);
-  const seamMargin = 4; // ~4px per side (~8px total center slit)
-  const innerStart = isLeft ? frameEdge - 16 : seamMargin;
-  const innerEnd = isLeft ? outW - seamMargin : outW - frameEdge + 16;
-  const innerW = Math.max(1, innerEnd - innerStart);
-
-  // 1. Paint recessed inner marble leaf across the gap region using clean marble & moldings
-  ctx.save();
-  ctx.beginPath();
-  ctx.rect(innerStart, 0, innerW, outH);
-  ctx.clip();
-
-  // Sample clean veined marble & matching horizontal bands (scaled to current image dimensions)
-  const cleanColX = Math.round((isLeft ? 3310 : 8284 - 3405) * rx);
-  const cleanColW = Math.max(1, Math.round(95 * rx));
-  const moldColX = Math.round((isLeft ? 2980 : 8284 - 3400) * rx);
-  const moldColW = Math.max(1, Math.round(420 * rx));
-
-  // Helper to tile a horizontal band smoothly (mirrored alternating passes to avoid seams)
-  const tileBand = (srcBandX, srcBandW, srcBandY, srcBandH, dstY, dstH) => {
-    const tileW = Math.max(48, Math.round(srcBandW * sx));
-    const count = Math.ceil(innerW / tileW) + 1;
-    for (let i = 0; i < count; i++) {
-      const dx = innerStart + i * tileW;
-      ctx.save();
-      if (i % 2 === 1) {
-        ctx.translate(dx + tileW, 0);
-        ctx.scale(-1, 1);
-        ctx.drawImage(img, srcBandX, srcBandY, srcBandW, srcBandH, 0, dstY, tileW, dstH);
-      } else {
-        ctx.drawImage(img, srcBandX, srcBandY, srcBandW, srcBandH, dx, dstY, tileW, dstH);
-      }
-      ctx.restore();
-    }
-  };
-
-  const topCorniceH = Math.round(175 * ry);
-  const midStartY = Math.round(860 * ry);
-  const midSrcH = Math.round(1040 * ry);
-  const midDstH = Math.round(1775 * ry * sy);
-  const dadoStartY = Math.round(1950 * ry);
-
-  // Top cornice
-  tileBand(moldColX, moldColW, 0, topCorniceH, 0, Math.round(topCorniceH * sy));
-  // Upper + middle clean marble field
-  tileBand(cleanColX, cleanColW, midStartY, midSrcH, Math.round(topCorniceH * sy), midDstH);
-  // Egg-and-dart + lower veined dado
-  tileBand(moldColX, moldColW, dadoStartY, fullH - dadoStartY, Math.round(dadoStartY * sy), outH - Math.round(dadoStartY * sy));
-
-  // Subtle recess darkening so the inner panel sits naturally behind the raised acanthus frame
-  ctx.fillStyle = "rgba(4, 10, 12, 0.30)";
-  ctx.fillRect(innerStart, 0, innerW, outH);
-
-  // Subtle inner vertical bevel shadow along the center seam
-  const seamGrad = isLeft
-    ? ctx.createLinearGradient(innerEnd - 34, 0, innerEnd, 0)
-    : ctx.createLinearGradient(innerStart, 0, innerStart + 34, 0);
-  if (isLeft) {
-    seamGrad.addColorStop(0, "rgba(0, 6, 8, 0)");
-    seamGrad.addColorStop(0.65, "rgba(0, 6, 8, 0.35)");
-    seamGrad.addColorStop(1, "rgba(0, 6, 8, 0.78)");
-  } else {
-    seamGrad.addColorStop(0, "rgba(0, 6, 8, 0.78)");
-    seamGrad.addColorStop(0.35, "rgba(0, 6, 8, 0.35)");
-    seamGrad.addColorStop(1, "rgba(0, 6, 8, 0)");
-  }
-  ctx.fillStyle = seamGrad;
-  ctx.fillRect(innerStart, 0, innerW, outH);
-  ctx.restore();
-
-  // 2. Soft contact shadow cast by the raised door frame and marble hands onto the recessed leaf
-  if (!isMobile) {
-    ctx.save();
-    ctx.shadowColor = "rgba(0, 5, 7, 0.78)";
-    ctx.shadowBlur = 20;
-    ctx.shadowOffsetX = isLeft ? 6 : -6;
-    ctx.shadowOffsetY = 8;
-    ctx.drawImage(img, srcX0, 0, srcHalfW, fullH, 0, 0, outW, outH);
-    ctx.restore();
-  }
-
-  // 3. Sharp foreground carved door + gripping marble hand
-  ctx.drawImage(img, srcX0, 0, srcHalfW, fullH, 0, 0, outW, outH);
-
-  // 4. Keep a clean razor-thin center seam margin transparent so the temple glow peeks through
-  ctx.clearRect(isLeft ? outW - seamMargin : 0, 0, seamMargin, outH);
-
+  const canvas = paintDoorHalf(img, side, isMobile);
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
-  tex.anisotropy = isMobile ? 2 : 4;
+  tex.anisotropy = 2;
   tex.needsUpdate = true;
   return tex;
 }
@@ -679,47 +574,20 @@ function getCoverSize(cam, zPos, imgAspect) {
 // Base Y rotation (radians) so model.glb faces the camera at scroll start.
 const STATUE_BASE_YAW = -Math.PI / 2;
 
-function ImmersiveRig({ scrollProgressRef, isMobile, isCompact }) {
-  const textures = useLoader(THREE.TextureLoader, [entranceDoorsImg, chamberImg]);
+/**
+ * Decoupled 3D statue loader: renders inside its own Suspense boundary so the
+ * Act I doors and Act II chamber appear immediately without waiting for the GLB.
+ */
+function StatueLayer({
+  scrollProgressRef,
+  isMobile,
+  isCompact,
+  pointerSmooth,
+  lightRefs,
+}) {
   const gltf = useLoader(GLTFLoader, statueModelUrl);
-
-  const [entranceDoorsTex, chamberTex] = textures;
-
-  const {
-    leftDoorTex,
-    rightDoorTex,
-    glowTex,
-    dustPositions,
-  } = useMemo(() => {
-    // Deterministic floating golden dust particles
-    const count = 200;
-    const arr = new Float32Array(count * 3);
-    let seed = 1337;
-    const nextRand = () => {
-      seed = (seed * 1664525 + 1013904223) % 4294967296;
-      return seed / 4294967296;
-    };
-    for (let i = 0; i < count; i++) {
-      arr[i * 3] = (nextRand() - 0.5) * 10;
-      arr[i * 3 + 1] = (nextRand() - 0.5) * 6;
-      arr[i * 3 + 2] = nextRand() * 4.5 - 1.5;
-    }
-
-    return {
-      leftDoorTex: buildDoorTexture(entranceDoorsTex, "left", isMobile),
-      rightDoorTex: buildDoorTexture(entranceDoorsTex, "right", isMobile),
-      glowTex: createGlowTexture(),
-      dustPositions: arr,
-    };
-  }, [entranceDoorsTex, isMobile]);
-
-  useEffect(() => {
-    return () => {
-      leftDoorTex.dispose();
-      rightDoorTex.dispose();
-      glowTex.dispose();
-    };
-  }, [leftDoorTex, rightDoorTex, glowTex]);
+  const statueGroupRef = useRef();
+  const lastStatueAlphaRef = useRef({ fading: null, opacity: -1 });
 
   // Clone and normalize model.glb to unit height centered at the origin
   const { statueModel, statueMaterials, normOffset, normScale } = useMemo(() => {
@@ -762,6 +630,121 @@ function ImmersiveRig({ scrollProgressRef, isMobile, isCompact }) {
     };
   }, [statueMaterials]);
 
+  useFrame((state, delta) => {
+    const group = statueGroupRef.current;
+    if (!group) return;
+
+    const p = scrollProgressRef.current;
+    const cam = state.camera;
+    const heroT = THREE.MathUtils.smoothstep(p, 0.82, 0.96);
+
+    const statueIn = THREE.MathUtils.smoothstep(p, 0.31, 0.4);
+    const statueVisible = statueIn > 0.01;
+    group.visible = statueVisible;
+
+    const dist = cam.position.z - 0.1;
+    const visH = 2 * Math.tan(THREE.MathUtils.degToRad(cam.fov) / 2) * dist;
+    const sHeight = isMobile ? visH * 0.82 : isCompact ? visH * 0.78 : visH * 0.86;
+
+    group.scale.setScalar(sHeight);
+
+    // Keep x centered in world space (desktop right-shift is handled via camera lens shift)
+    const targetX = 0;
+    const targetY = isCompact ? (p > 0.36 ? 0.22 : 0) : 0.015;
+    group.position.x = THREE.MathUtils.lerp(
+      group.position.x,
+      targetX,
+      Math.min(1, delta * 6)
+    );
+    group.position.y = THREE.MathUtils.lerp(
+      group.position.y,
+      targetY,
+      Math.min(1, delta * 6)
+    );
+
+    // Smooth full 360° turntable rotation across Act III, landing dead-straight facing front before the finale
+    const turnT = THREE.MathUtils.smoothstep(p, 0.4, 0.76);
+    const targetYaw =
+      STATUE_BASE_YAW - turnT * Math.PI * 2 + pointerSmooth.current.x * 0.04 * (1 - heroT);
+    group.rotation.y = THREE.MathUtils.lerp(
+      group.rotation.y,
+      targetYaw,
+      Math.min(1, delta * 6)
+    );
+
+    // Fade opacity during Act II->III transition, then keep opaque and dim lights in Act IV
+    const isFading = statueIn < 0.995;
+    const nextOpacity = isFading ? Math.round(statueIn * 100) / 100 : 1;
+    const prevAlpha = lastStatueAlphaRef.current;
+    if (prevAlpha.fading !== isFading || prevAlpha.opacity !== nextOpacity) {
+      prevAlpha.fading = isFading;
+      prevAlpha.opacity = nextOpacity;
+      statueMaterials.forEach((mat) => {
+        mat.transparent = isFading;
+        mat.opacity = nextOpacity;
+        mat.depthWrite = true;
+      });
+    }
+
+    const heroDim = isCompact ? 1 - heroT * 0.72 : 1 - heroT * 0.25;
+    const lightScale = statueIn * heroDim;
+    if (lightRefs.ambient.current) lightRefs.ambient.current.intensity = 0.35 * lightScale;
+    if (lightRefs.hemi.current) lightRefs.hemi.current.intensity = 0.55 * lightScale;
+    if (lightRefs.key.current) lightRefs.key.current.intensity = 2.2 * lightScale;
+    if (lightRefs.rimWarm.current) lightRefs.rimWarm.current.intensity = 1.6 * lightScale;
+    if (lightRefs.rimCool.current) lightRefs.rimCool.current.intensity = 0.6 * lightScale;
+  });
+
+  return (
+    <group ref={statueGroupRef} position={[0, 0, 0.1]} visible={false}>
+      <group position={normOffset} scale={normScale}>
+        <primitive object={statueModel} />
+      </group>
+    </group>
+  );
+}
+
+function ImmersiveRig({ scrollProgressRef, isMobile, isCompact }) {
+  const textures = useLoader(THREE.TextureLoader, [entranceDoorsImg, chamberImg]);
+
+  const [entranceDoorsTex, chamberTex] = textures;
+
+  const {
+    leftDoorTex,
+    rightDoorTex,
+    glowTex,
+    dustPositions,
+  } = useMemo(() => {
+    // Deterministic floating golden dust particles
+    const count = isMobile ? 120 : 180;
+    const arr = new Float32Array(count * 3);
+    let seed = 1337;
+    const nextRand = () => {
+      seed = (seed * 1664525 + 1013904223) % 4294967296;
+      return seed / 4294967296;
+    };
+    for (let i = 0; i < count; i++) {
+      arr[i * 3] = (nextRand() - 0.5) * 10;
+      arr[i * 3 + 1] = (nextRand() - 0.5) * 6;
+      arr[i * 3 + 2] = nextRand() * 4.5 - 1.5;
+    }
+
+    return {
+      leftDoorTex: buildDoorTexture(entranceDoorsTex, "left", isMobile),
+      rightDoorTex: buildDoorTexture(entranceDoorsTex, "right", isMobile),
+      glowTex: createGlowTexture(),
+      dustPositions: arr,
+    };
+  }, [entranceDoorsTex, isMobile]);
+
+  useEffect(() => {
+    return () => {
+      leftDoorTex.dispose();
+      rightDoorTex.dispose();
+      glowTex.dispose();
+    };
+  }, [leftDoorTex, rightDoorTex, glowTex]);
+
   useEffect(() => {
     if (chamberTex.colorSpace !== THREE.SRGBColorSpace) {
       chamberTex.colorSpace = THREE.SRGBColorSpace;
@@ -773,17 +756,25 @@ function ImmersiveRig({ scrollProgressRef, isMobile, isCompact }) {
   const rightDoorRef = useRef();
   const seamGlowRef = useRef();
   const chamberRef = useRef();
-  const statueGroupRef = useRef();
   const dustRef = useRef();
   const ambientLightRef = useRef();
   const hemiLightRef = useRef();
   const keyLightRef = useRef();
   const rimWarmLightRef = useRef();
   const rimCoolLightRef = useRef();
+  const lightRefs = useMemo(
+    () => ({
+      ambient: ambientLightRef,
+      hemi: hemiLightRef,
+      key: keyLightRef,
+      rimWarm: rimWarmLightRef,
+      rimCool: rimCoolLightRef,
+    }),
+    []
+  );
 
   const pointerSmooth = useRef({ x: 0, y: 0 });
   const viewOffsetRef = useRef({ active: false, ox: 0, w: 0, h: 0 });
-  const lastStatueAlphaRef = useRef({ fading: null, opacity: -1 });
   const dotTex = useMemo(() => createDotTexture(), []);
   useEffect(() => () => dotTex.dispose(), [dotTex]);
   const reducedMotion = useMemo(
@@ -907,64 +898,6 @@ function ImmersiveRig({ scrollProgressRef, isMobile, isCompact }) {
       vo.ox = 0;
     }
 
-    if (statueGroupRef.current) {
-      const statueIn = THREE.MathUtils.smoothstep(p, 0.31, 0.4);
-      const statueVisible = statueIn > 0.01;
-      statueGroupRef.current.visible = statueVisible;
-
-      const dist = cam.position.z - 0.1;
-      const visH = 2 * Math.tan(THREE.MathUtils.degToRad(cam.fov) / 2) * dist;
-      const sHeight = isMobile ? visH * 0.82 : isCompact ? visH * 0.78 : visH * 0.86;
-
-      statueGroupRef.current.scale.setScalar(sHeight);
-
-      // Keep x centered in world space (desktop right-shift is handled via camera lens shift above)
-      const targetX = 0;
-      const targetY = isCompact ? (p > 0.36 ? 0.22 : 0) : 0.015;
-      statueGroupRef.current.position.x = THREE.MathUtils.lerp(
-        statueGroupRef.current.position.x,
-        targetX,
-        Math.min(1, delta * 6)
-      );
-      statueGroupRef.current.position.y = THREE.MathUtils.lerp(
-        statueGroupRef.current.position.y,
-        targetY,
-        Math.min(1, delta * 6)
-      );
-
-      // Smooth full 360° turntable rotation across Act III, landing dead-straight facing front before the finale
-      const turnT = THREE.MathUtils.smoothstep(p, 0.4, 0.76);
-      const targetYaw =
-        STATUE_BASE_YAW - turnT * Math.PI * 2 + pointerSmooth.current.x * 0.04 * (1 - heroT);
-      statueGroupRef.current.rotation.y = THREE.MathUtils.lerp(
-        statueGroupRef.current.rotation.y,
-        targetYaw,
-        Math.min(1, delta * 6)
-      );
-
-      // Fade opacity during Act II->III transition, then keep opaque and dim lights in Act IV
-      const isFading = statueIn < 0.995;
-      const nextOpacity = isFading ? Math.round(statueIn * 100) / 100 : 1;
-      const prevAlpha = lastStatueAlphaRef.current;
-      if (prevAlpha.fading !== isFading || prevAlpha.opacity !== nextOpacity) {
-        prevAlpha.fading = isFading;
-        prevAlpha.opacity = nextOpacity;
-        statueMaterials.forEach((mat) => {
-          mat.transparent = isFading;
-          mat.opacity = nextOpacity;
-          mat.depthWrite = true;
-        });
-      }
-
-      const heroDim = isCompact ? 1 - heroT * 0.72 : 1 - heroT * 0.25;
-      const lightScale = statueIn * heroDim;
-      if (ambientLightRef.current) ambientLightRef.current.intensity = 0.35 * lightScale;
-      if (hemiLightRef.current) hemiLightRef.current.intensity = 0.55 * lightScale;
-      if (keyLightRef.current) keyLightRef.current.intensity = 2.2 * lightScale;
-      if (rimWarmLightRef.current) rimWarmLightRef.current.intensity = 1.6 * lightScale;
-      if (rimCoolLightRef.current) rimCoolLightRef.current.intensity = 0.6 * lightScale;
-    }
-
     // Floating golden dust motes
     if (dustRef.current) {
       dustRef.current.rotation.y = state.clock.elapsedTime * 0.02;
@@ -1012,12 +945,16 @@ function ImmersiveRig({ scrollProgressRef, isMobile, isCompact }) {
         <meshBasicMaterial map={chamberTex} transparent opacity={0} depthWrite={false} />
       </mesh>
 
-      {/* ── ACT III & IV: 360° 3D Statue Turntable ── */}
-      <group ref={statueGroupRef} position={[0, 0, 0.1]} visible={false}>
-        <group position={normOffset} scale={normScale}>
-          <primitive object={statueModel} />
-        </group>
-      </group>
+      {/* ── ACT III & IV: 360° 3D Statue Turntable (loads independently so Act I renders immediately) ── */}
+      <Suspense fallback={null}>
+        <StatueLayer
+          scrollProgressRef={scrollProgressRef}
+          isMobile={isMobile}
+          isCompact={isCompact}
+          pointerSmooth={pointerSmooth}
+          lightRefs={lightRefs}
+        />
+      </Suspense>
 
       {/* ── ACT III: Video clips orbiting the statue on a stream of golden particles ── */}
       {/* <OrbitRiver
@@ -1064,7 +1001,27 @@ function ImmersiveRig({ scrollProgressRef, isMobile, isCompact }) {
   );
 }
 
-function StaticImageFallback() {
+/**
+ * Calls onReady once the scene has drawn its first frame. It sits in the same Suspense boundary
+ * as ImmersiveRig, so it only mounts after the door textures have loaded.
+ */
+function FirstFrameSignal({ onReady }) {
+  const frames = useRef(0);
+  useFrame(() => {
+    if (frames.current >= 2) return;
+    frames.current += 1;
+    // useFrame runs just before a frame is drawn: on the second call the first one is on screen
+    if (frames.current === 2) onReady?.();
+  });
+  return null;
+}
+
+function StaticImageFallback({ onReady }) {
+  // The static image is the final look here, so release the page's loading poster too
+  useEffect(() => {
+    onReady?.();
+  }, [onReady]);
+
   return (
     <div className="w-full h-full bg-[#000A0A] relative overflow-hidden">
       <img
@@ -1076,7 +1033,7 @@ function StaticImageFallback() {
   );
 }
 
-export function CinematicScene({ scrollProgressRef, active = true }) {
+export function CinematicScene({ scrollProgressRef, active = true, onReady }) {
   const [viewport, setViewport] = useState(() => ({
     isMobile: typeof window !== "undefined" ? window.innerWidth < 768 : false,
     isCompact: typeof window !== "undefined" ? window.innerWidth < 1024 : false,
@@ -1102,15 +1059,24 @@ export function CinematicScene({ scrollProgressRef, active = true }) {
     return () => window.removeEventListener("resize", checkViewport);
   }, []);
 
+  const [pageVisible, setPageVisible] = useState(
+    () => (typeof document === "undefined" ? true : document.visibilityState === "visible")
+  );
+  useEffect(() => {
+    const onVis = () => setPageVisible(document.visibilityState === "visible");
+    document.addEventListener("visibilitychange", onVis);
+    return () => document.removeEventListener("visibilitychange", onVis);
+  }, []);
+
   if (!webglReady) {
-    return <StaticImageFallback />;
+    return <StaticImageFallback onReady={onReady} />;
   }
 
   return (
-    <WebGLErrorBoundary fallback={<StaticImageFallback />}>
+    <WebGLErrorBoundary fallback={<StaticImageFallback onReady={onReady} />}>
       <Canvas
-        dpr={isMobile ? [1, 1.5] : [1, 2]}
-        frameloop={active ? "always" : "never"}
+        dpr={isMobile ? [1, 1.25] : [1, 1.5]}
+        frameloop={active && pageVisible ? "always" : "never"}
         camera={{ position: [0, 0, 6.2], fov: isMobile ? 48 : 38, near: 0.1, far: 40 }}
         gl={{
           antialias: true,
@@ -1125,6 +1091,7 @@ export function CinematicScene({ scrollProgressRef, active = true }) {
             isMobile={isMobile}
             isCompact={isCompact}
           />
+          <FirstFrameSignal onReady={onReady} />
         </Suspense>
       </Canvas>
     </WebGLErrorBoundary>

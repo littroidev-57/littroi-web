@@ -21,8 +21,8 @@ import {
   Zap,
 } from "lucide-react";
 import { SITE_CONFIG } from "../../utils/constants";
-import thumbnailVariantA from "../../assets/thumbnail-variant-a.jpg";
-import thumbnailVariantB from "../../assets/thumbnail-variant-b.jpg";
+import thumbnailVariantA from "../../assets/thumbnail-variant-a.webp";
+import thumbnailVariantB from "../../assets/thumbnail-variant-b.webp";
 
 /* ---------------------------------------------------------------------------
    Animated scenes. Each one is drawn on a fixed 460×360 canvas that
@@ -92,15 +92,24 @@ function YoutubeLoopClip({
   const [clipVisible, setClipVisible] = useState(false);
   const clipStart = clip?.start;
   const clipEnd = clip ? clip.start + clip.length : undefined;
-  const [activated, setActivated] = useState(active);
+  const [delayedActive, setDelayedActive] = useState(false);
   const [thumbSrc, setThumbSrc] = useState(
-    `https://img.youtube.com/vi/${videoId}/maxresdefault.jpg`,
+    `https://img.youtube.com/vi/${videoId}/mqdefault.jpg`,
   );
   const reduced = useReducedMotion();
 
-  if (active && !activated) {
-    setActivated(true);
-  }
+  useEffect(() => {
+    if (!active || reduced) return undefined;
+    const timer = window.setTimeout(() => setDelayedActive(true), 350);
+    return () => {
+      window.clearTimeout(timer);
+      setDelayedActive(false);
+      setLoaded(false);
+      setClipVisible(false);
+    };
+  }, [active, reduced]);
+
+  const mounted = active && !reduced && delayedActive;
 
   const post = (message) => {
     const win = iframeRef.current?.contentWindow;
@@ -161,7 +170,7 @@ function YoutubeLoopClip({
     return () => window.removeEventListener("message", onMessage);
   }, [loaded, clipStart, clipEnd, videoId]);
 
-  const visible = clip ? clipVisible && active : loaded;
+  const visible = clip ? clipVisible && mounted : loaded && mounted;
   const loopParams = clip
     ? `&start=${clip.start - CLIP_LEAD}`
     : `&loop=1&playlist=${videoId}`;
@@ -185,10 +194,11 @@ function YoutubeLoopClip({
         }}
         className="absolute inset-0 h-full w-full object-cover"
       />
-      {!reduced && activated && (
+      {!reduced && mounted && (
         <iframe
           ref={iframeRef}
           title={title}
+          loading="lazy"
           src={`https://www.youtube.com/embed/${videoId}?autoplay=1&mute=1${loopParams}&controls=0&disablekb=1&fs=0&modestbranding=1&playsinline=1&rel=0&iv_load_policy=3&enablejsapi=1${originParam}`}
           allow="autoplay; encrypted-media; picture-in-picture"
           tabIndex={-1}
@@ -199,12 +209,6 @@ function YoutubeLoopClip({
           }}
           className={`pointer-events-none absolute inset-0 h-full w-full ${scaleClass} border-0 transition-opacity duration-500 ${visible ? "opacity-100" : "opacity-0"
             }`}
-          // Laid out at double size so YouTube serves a sharper stream for these small tiles
-          style={
-            clip
-              ? { inset: "-50%", width: "200%", height: "200%", transform: "scale(0.5)" }
-              : undefined
-          }
         />
       )}
     </>
@@ -968,7 +972,7 @@ function useMediaQuery(query) {
 function ServiceCard({ item, index, total, progress, stacked }) {
   const { Scene, theme } = item;
   const cardRef = useRef(null);
-  const live = useInView(cardRef, { margin: "200px 0px" });
+  const live = useInView(cardRef, { amount: 0.25 });
 
   // As later cards slide over this one it shrinks a little and darkens, so the deck reads as layers
   const start = Math.min((index + 0.6) / total, 1);

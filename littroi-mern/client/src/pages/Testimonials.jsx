@@ -31,7 +31,7 @@ const YT_ID = /(?:youtu\.be\/|youtube\.com\/(?:embed\/|v\/|watch\?v=|watch\?.+&v
 const STATS = [
   { label: "Organic views driven", value: "200M+", icon: TrendingUp },
   { label: "Videos mastered", value: "10k+", icon: Video },
-  { label: "Channels scaled", value: "50+", icon: Layers },
+  { label: "Channels scaled", value: "100+", icon: Layers },
   { label: "On-time delivery", value: "100%", icon: ShieldCheck },
 ];
 

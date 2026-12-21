@@ -28,7 +28,7 @@ const LABELS = {
   "/testimonials": "Testimonials",
   "/careers": "Careers",
   "/blog": "Blog",
-  "/contact-us": "Contact",
+  "/contact-us": "Contact us",
   "/legal-policies": "Legal",
 };
 

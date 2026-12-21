@@ -33,6 +33,7 @@ export function TestimonialsSection() {
   const [isLoading, setIsLoading] = useState(true);
   const [activeIdx, setActiveIdx] = useState(0);
   const [direction, setDirection] = useState(1);
+  const [playingId, setPlayingId] = useState(null);
 
   useEffect(() => {
     let isMounted = true;
@@ -59,6 +60,7 @@ export function TestimonialsSection() {
   const stepCard = (dir) => {
     if (total <= 1) return;
     setDirection(dir);
+    setPlayingId(null);
     setActiveIdx((prev) => (prev + dir + total) % total);
   };
 
@@ -277,24 +279,42 @@ export function TestimonialsSection() {
                           <div className="lg:col-span-6 w-full">
                             <div className="relative w-full aspect-video rounded-xl overflow-hidden border border-white/15 bg-[#000A0A] shadow-[0_18px_40px_-14px_rgba(0,0,0,0.45)]">
                               {vidId ? (
-                                isFront ? (
+                                isFront && playingId === vidId ? (
                                   <iframe
-                                    src={`https://www.youtube.com/embed/${vidId}?controls=1&rel=0&playsinline=1&enablejsapi=1${originParam}`}
+                                    src={`https://www.youtube.com/embed/${vidId}?autoplay=1&controls=1&rel=0&playsinline=1&enablejsapi=1${originParam}`}
                                     title={`${authorName} Testimonial`}
-                                    loading="lazy"
                                     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                                     allowFullScreen
                                     frameBorder="0"
                                     className="w-full h-full border-none block"
                                   />
                                 ) : (
-                                  <img
-                                    src={`https://img.youtube.com/vi/${vidId}/hqdefault.jpg`}
-                                    alt={`${authorName} Testimonial`}
-                                    loading="lazy"
-                                    decoding="async"
-                                    className="w-full h-full object-cover opacity-70"
-                                  />
+                                  <button
+                                    type="button"
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      if (isFront) setPlayingId(vidId);
+                                    }}
+                                    aria-label={`Play ${authorName} testimonial video`}
+                                    className="group/play relative w-full h-full block cursor-pointer border-0 p-0 bg-[#000A0A]"
+                                  >
+                                    <img
+                                      src={`https://img.youtube.com/vi/${vidId}/hqdefault.jpg`}
+                                      alt={`${authorName} Testimonial`}
+                                      loading="lazy"
+                                      decoding="async"
+                                      className={`w-full h-full object-cover transition-transform duration-500 ${isFront ? "opacity-90 group-hover/play:scale-105" : "opacity-70"}`}
+                                    />
+                                    {isFront && (
+                                      <span className="absolute inset-0 flex items-center justify-center bg-black/25 group-hover/play:bg-black/10 transition-colors">
+                                        <span className="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-white text-[#000A0A] flex items-center justify-center pl-1 shadow-[0_14px_34px_-8px_rgba(0,0,0,0.75)] transition-transform duration-300 group-hover/play:scale-110">
+                                          <svg width="20" height="22" viewBox="0 0 20 22" fill="currentColor" aria-hidden="true">
+                                            <path d="M18.5 9.27a2 2 0 0 1 0 3.46L4 21.1A2 2 0 0 1 1 19.37V2.63A2 2 0 0 1 4 .9l14.5 8.37Z" />
+                                          </svg>
+                                        </span>
+                                      </span>
+                                    )}
+                                  </button>
                                 )
                               ) : (
                                 <div className="w-full h-full flex items-center justify-center font-poppins text-xs text-white/60 uppercase tracking-widest">

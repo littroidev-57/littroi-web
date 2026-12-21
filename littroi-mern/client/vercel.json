@@ -142,7 +142,7 @@
       ]
     },
     {
-      "source": "/(.*)\\.(ico|png|svg|jpg|jpeg|webp|webmanifest|woff2|woff)",
+      "source": "/(.*)\\.(ico|png|svg|jpg|jpeg|webp|webmanifest|woff2|woff|ttf)",
       "headers": [
         {
           "key": "Cache-Control",

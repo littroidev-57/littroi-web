@@ -396,7 +396,7 @@ export function WorkReelScene({ items, onSelect, progress, active = true, reduce
     <SceneErrorBoundary>
       <Canvas
         flat
-        dpr={[1, 1.75]}
+        dpr={[1, 1.5]}
         gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
         camera={{ position: [0, 2.6, 12.8], fov: 40, near: 0.1, far: 60 }}
         frameloop={!active ? "never" : reduced ? "demand" : "always"}

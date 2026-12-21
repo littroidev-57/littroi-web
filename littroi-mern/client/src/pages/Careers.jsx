@@ -220,7 +220,7 @@ function JobCard({ job, jobId, index, isExpanded, onToggle, onApply }) {
 
             <div className="flex flex-wrap items-center gap-x-4 gap-y-2 font-poppins text-[12px] text-white/55">
               <span className="flex items-center gap-1.5">
-                <MapPin size={13} className="text-white/70" /> {job.location || "Bareilly (Studio / Remote)"}
+                <MapPin size={13} className="text-white/70" /> {job.location || "Bareilly (Studio)"}
               </span>
               <span className="hidden sm:inline text-white/25">·</span>
               <span className="flex items-center gap-1.5">

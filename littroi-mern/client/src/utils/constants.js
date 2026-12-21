@@ -33,7 +33,7 @@ export const SITE_CONFIG = {
   stats: {
     views: "50M+",
     years: "3+",
-    channels: "40+",
+    channels: "100+",
     videos: "1.2K+"
   }
 };

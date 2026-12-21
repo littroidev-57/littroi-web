@@ -19,7 +19,7 @@ function seededWobble(i) {
 }
 
 export function CtaMarqueeSection({
-  text = "Become the voice of your industry with littroi",
+  text = "Ready to make your brand impossible to ignore?",
 }) {
   const sectionRef = useRef(null);
   const pinRef = useRef(null);
@@ -34,7 +34,6 @@ export function CtaMarqueeSection({
     if (!section || !pin || !el) return;
 
     let panTween = null;
-    const subTweens = [];
     let ctx;
     let cancelled = false; // <-- guards against StrictMode double-invoke
 
@@ -42,6 +41,9 @@ export function CtaMarqueeSection({
       if (cancelled) return; // effect was already cleaned up, bail out
       ctx = gsap.context(() => {
         el.replaceChildren();
+        const letterItems = [];
+        let letterIdx = 0;
+
         for (const ch of text) {
           const span = document.createElement("span");
           if (ch === " ") {
@@ -49,23 +51,58 @@ export function CtaMarqueeSection({
             span.style.fontFamily = "inherit";
             span.textContent = " ";
           } else {
-            span.className = "letter inline-block will-change-transform";
+            const { y, r } = seededWobble(letterIdx++);
+            span.className = "letter inline-block";
             span.style.display = "inline-block";
             span.style.transformOrigin = "center center";
             span.style.fontFamily = "inherit";
+            span.style.transform = `translate3d(0, ${y}%, 0) rotate(${r}deg)`;
             span.textContent = ch;
+            letterItems.push({ el: span, y, r, offsetLeft: 0, lastT: -1 });
           }
           el.appendChild(span);
         }
 
-        const letters = el.querySelectorAll(".letter");
-        const getScrollDist = () => Math.max(0, el.scrollWidth - window.innerWidth);
-        // How long the section stays pinned. The sentence is ~10,000px wide on desktop, so pinning
-        // for its full width meant ~12 screens of scrolling; cap it so the text pans faster instead.
-        const getPinLength = () => Math.min(getScrollDist(), window.innerHeight * 3.5);
+        let scrollDist = Math.max(0, el.scrollWidth - window.innerWidth);
+        let vw = window.innerWidth;
+
+        const measure = () => {
+          scrollDist = Math.max(0, el.scrollWidth - window.innerWidth);
+          vw = window.innerWidth;
+          for (let i = 0; i < letterItems.length; i++) {
+            letterItems[i].offsetLeft = letterItems[i].el.offsetLeft;
+          }
+        };
+        measure();
+
+        // Single ScrollTrigger drives all letters (replaces ~38 per-letter ScrollTriggers + GPU layers)
+        const updateLetters = (progress) => {
+          const xOffset = -progress * scrollDist;
+          const enterX = vw;
+          const settleX = vw * 0.25;
+          const spanRange = enterX - settleX;
+          for (let i = 0; i < letterItems.length; i++) {
+            const item = letterItems[i];
+            const screenX = item.offsetLeft + xOffset;
+            const raw = (enterX - screenX) / spanRange;
+            const clamped = raw < 0 ? 0 : raw > 1 ? 1 : raw;
+            if (clamped === item.lastT) continue;
+            item.lastT = clamped;
+            // power2.out easing: 1 - (1 - t)^2
+            const inv = 1 - clamped;
+            const remain = inv * inv;
+            item.el.style.transform =
+              remain === 0
+                ? "translate3d(0, 0, 0)"
+                : `translate3d(0, ${(item.y * remain).toFixed(2)}%, 0) rotate(${(item.r * remain).toFixed(2)}deg)`;
+          }
+        };
+
+        // Cap pin duration so the sentence pans briskly across ~3.5 screens
+        const getPinLength = () => Math.min(scrollDist, window.innerHeight * 3.5);
 
         panTween = gsap.to(el, {
-          x: () => -getScrollDist(),
+          x: () => -scrollDist,
           ease: "none",
           scrollTrigger: {
             trigger: section,
@@ -75,29 +112,15 @@ export function CtaMarqueeSection({
             end: () => `+=${getPinLength()}`,
             invalidateOnRefresh: true,
             anticipatePin: 1,
+            onRefreshInit: measure,
+            // A refresh (resize, late font) moves the letters but may not change progress, so
+            // onUpdate wouldn't fire: re-apply the wobble against the new positions here.
+            onRefresh: (self) => updateLetters(self.progress),
+            onUpdate: (self) => updateLetters(self.progress),
           },
         });
 
-        letters.forEach((letterEl, i) => {
-          const { y, r } = seededWobble(i);
-          const tw = gsap.fromTo(
-            letterEl,
-            { yPercent: y, rotation: r },
-            {
-              yPercent: 0,
-              rotation: 0,
-              ease: "power2.out",
-              scrollTrigger: {
-                trigger: letterEl,
-                containerAnimation: panTween,
-                start: "left 100%",
-                end: "left 25%",
-                scrub: 0.5,
-              },
-            }
-          );
-          subTweens.push(tw);
-        });
+        updateLetters(0);
 
         // Recalculate once everything (fonts/images) has truly settled
         requestAnimationFrame(() => ScrollTrigger.refresh());
@@ -115,10 +138,6 @@ export function CtaMarqueeSection({
       cancelled = true; // stops a pending setup() from running after unmount
       window.removeEventListener("load", handleResize);
       window.removeEventListener("resize", handleResize);
-      subTweens.forEach((t) => {
-        t.scrollTrigger?.kill();
-        t.kill();
-      });
       panTween?.scrollTrigger?.kill();
       panTween?.kill();
       ctx?.revert();
@@ -127,7 +146,7 @@ export function CtaMarqueeSection({
 
   return (
     <section
-      ref={sectionRef} 
+      ref={sectionRef}
       id="brand-marquee"
       className="relative overflow-hidden w-full text-white border-t border-white/10"
     >
@@ -136,17 +155,17 @@ export function CtaMarqueeSection({
         className="relative flex h-screen w-full flex-col justify-center overflow-hidden select-none"
       >
         <p
-  ref={textRef}
-  className="relative flex w-max whitespace-nowrap px-[101vw] text-[25vw] leading-[0.9] tracking-tighter will-change-transform lg:text-[16vw] font-extrabold"
-  style={{
-    fontFamily: "'Syne', 'Benzin', sans-serif",
-    fontWeight: 800,
-    margin: 0,
-    color: "#FFFFFF",
-  }}
->
-  {text}
-</p>
+          ref={textRef}
+          className="relative flex w-max whitespace-nowrap px-[101vw] text-[25vw] leading-[0.9] tracking-tighter will-change-transform lg:text-[16vw] font-extrabold"
+          style={{
+            fontFamily: "'Syne', 'Benzin', sans-serif",
+            fontWeight: 800,
+            margin: 0,
+            color: "#FFFFFF",
+          }}
+        >
+          {text}
+        </p>
 
         {/* Actionable Closing Conversion Bar */}
         <div className="absolute bottom-10 sm:bottom-14 inset-x-0 z-20 flex flex-wrap items-center justify-center gap-3.5 px-6">

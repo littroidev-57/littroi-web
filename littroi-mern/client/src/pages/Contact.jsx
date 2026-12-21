@@ -100,7 +100,7 @@ const FIT_CRITERIA = {
 const STATS = [
   { value: "200M+", label: "Views generated" },
   { value: "10k+", label: "Videos mastered" },
-  { value: "50+", label: "Channels scaled" },
+  { value: "100+", label: "Channels scaled" },
 ];
 
 const SOCIALS = [

@@ -407,7 +407,7 @@ export function About() {
   const stats = [
     { label: "Views", value: 200, suffix: "M+", delay: 0.05 },
     { label: "Years", value: 5, suffix: "+", delay: 0.1 },
-    { label: "Channel Helped", value: 50, suffix: "+", delay: 0.15 },
+    { label: "Channel Helped", value: 100, suffix: "+", delay: 0.15 },
     { label: "Videos", value: 10, suffix: "k+", delay: 0.2 },
   ];
 

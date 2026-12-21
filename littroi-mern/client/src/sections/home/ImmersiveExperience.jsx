@@ -1,9 +1,10 @@
-import React, { Suspense, lazy, useEffect, useRef, useState } from "react";
+import React, { Component, Suspense, lazy, useCallback, useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useLenis } from "../../components/animations/smoothScrollStore";
 import { SITE_CONFIG } from "../../utils/constants";
 import entranceDoorsImg from "../../assets/immersive/Group 1512.webp";
+import { DoorsPoster } from "./DoorsPoster";
 
 const CinematicScene = lazy(() =>
   import("../../components/three/CinematicScene").then((m) => ({
@@ -12,6 +13,24 @@ const CinematicScene = lazy(() =>
 );
 
 gsap.registerPlugin(ScrollTrigger);
+
+/**
+ * If the 3D scene's code can't be downloaded (flaky network, or a deploy replaced the old
+ * files while the page was open), render nothing instead of letting the error blank the whole
+ * page. The doors poster then simply stays up.
+ */
+class SceneLoadBoundary extends Component {
+  constructor(props) {
+    super(props);
+    this.state = { failed: false };
+  }
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  render() {
+    return this.state.failed ? null : this.props.children;
+  }
+}
 
 const CHAPTERS = [
   {
@@ -87,6 +106,17 @@ export function ImmersiveExperience() {
   const chapterRefs = useRef([]);
   const [sceneActive, setSceneActive] = useState(true);
   const [ticksState, setTicksState] = useState({ show: false, active: 0 });
+  // Static doors poster over the canvas until the 3D scene has drawn its first frame
+  const [sceneReady, setSceneReady] = useState(false);
+  const [posterGone, setPosterGone] = useState(false);
+  const handleSceneReady = useCallback(() => setSceneReady(true), []);
+
+  useEffect(() => {
+    if (!sceneReady) return undefined;
+    // Unmount once the fade below has finished, so it costs nothing while scrolling
+    const timer = window.setTimeout(() => setPosterGone(true), 600);
+    return () => window.clearTimeout(timer);
+  }, [sceneReady]);
 
   useEffect(() => {
     const el = containerRef.current;
@@ -215,22 +245,19 @@ export function ImmersiveExperience() {
 
       {/* ── Live 3D Image-Driven WebGL Canvas ── */}
       <div className="absolute inset-0 z-0">
-        <Suspense
-          fallback={
-            <img
-              src={entranceDoorsImg}
-              alt="Littroi Immersive Experience"
-              className="w-full h-full object-cover object-center"
-              decoding="async"
-              fetchPriority="high"
+        <SceneLoadBoundary>
+          <Suspense fallback={null}>
+            <CinematicScene
+              scrollProgressRef={scrollProgressRef}
+              active={sceneActive}
+              onReady={handleSceneReady}
             />
-          }
-        >
-          <CinematicScene
-            scrollProgressRef={scrollProgressRef}
-            active={sceneActive}
-          />
-        </Suspense>
+          </Suspense>
+        </SceneLoadBoundary>
+        {/* Doors poster (image preloaded from index.html): the 3D scene's first frame, painted as
+            soon as the image arrives and kept over the canvas until the 3D doors are drawn, then
+            faded out, so the hand-over is invisible. */}
+        {!posterGone && <DoorsPoster src={entranceDoorsImg} hidden={sceneReady} />}
       </div>
 
       {/* ── Subtle Top Navbar Scrim, Radial Edge Vignette & Mobile Bottom Readability Scrim ── */}
