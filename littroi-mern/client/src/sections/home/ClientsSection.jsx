@@ -25,6 +25,12 @@ import g1093 from "../../assets/Group 1093.webp"; // LOCUS
 import g1091 from "../../assets/Group 1091.webp"; // The Journey
 import g1090 from "../../assets/Group 1090.webp";
 import tst from "../../assets/TST.webp"; // TST
+import theBraveTable from "../../assets/TheBraveTable.webp"; // The Brave Table
+import cobecOnAir from "../../assets/CobecOnAir.webp"; // Cobec On Air
+import forwardFacing from "../../assets/ForwardFacing.webp"; // Forward Facing
+import alively from "../../assets/Alively.webp"; // Alively
+import roboticsScaled from "../../assets/RoboticsScaled.webp"; // Robotics Scaled
+import yanatv from "../../assets/Yanatv.webp"; // YANATV
 
 const ROW1 = [
   { src: g1082, alt: "CRTA" },
@@ -38,6 +44,9 @@ const ROW1 = [
   { src: g1089, alt: "Client Brand" },
   { src: g1085, alt: "Client Partner" },
   { src: g1084, alt: "Client Logo" },
+  { src: theBraveTable, alt: "The Brave Table" },
+  { src: alively, alt: "Alively" },
+  { src: roboticsScaled, alt: "Robotics Scaled" },
 ];
 
 const ROW2 = [
@@ -52,6 +61,9 @@ const ROW2 = [
   { src: g1091, alt: "The Journey" },
   { src: g1090, alt: "Client Studio" },
   { src: tst, alt: "TST Media" },
+  { src: cobecOnAir, alt: "Cobec On Air" },
+  { src: forwardFacing, alt: "Forward Facing" },
+  { src: yanatv, alt: "YANATV" },
 ];
 
 function MarqueeGroup({ logos, isReverse = false }) {
@@ -200,7 +212,7 @@ LITTROI. Our work proved them right.
               data-gap="60"
               data-reverse="no"
               data-pause="yes"
-              style={{ "--masscie-gap": "60px", "--masscie-duration": "25s" }}
+              style={{ "--masscie-gap": "60px", "--masscie-duration": "32s" }}
             >
               <div className="masscie-track">
                 <MarqueeGroup logos={ROW1} />
@@ -224,7 +236,7 @@ LITTROI. Our work proved them right.
               data-gap="60"
               data-reverse="yes"
               data-pause="yes"
-              style={{ "--masscie-gap": "60px", "--masscie-duration": "27s" }}
+              style={{ "--masscie-gap": "60px", "--masscie-duration": "34s" }}
             >
               <div className="masscie-track">
                 <MarqueeGroup logos={ROW2} isReverse={true} />
