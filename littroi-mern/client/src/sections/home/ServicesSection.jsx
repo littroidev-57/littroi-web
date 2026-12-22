@@ -942,7 +942,7 @@ function BrandScene() {
 const SERVICES_ITEMS = [
   {
     num: "01",
-    work: "podcast",
+    work: "long-form",
     Scene: PodcastScene,
     label: "Podcast Editing &",
     accent: "Packaging",

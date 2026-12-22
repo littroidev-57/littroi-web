@@ -602,7 +602,7 @@ function Pagination({ id, page, pageCount, label, onChange }) {
   );
 }
 
-function CategoryBlock({ cat, items, onSelect, onScrollTo, reduced }) {
+function CategoryBlock({ cat, items, onSelect, onScrollTo, reduced, isFirst = false }) {
   const count = items.length;
   const gridRef = useRef(null);
   const [page, setPage] = useState(0);
@@ -623,7 +623,11 @@ function CategoryBlock({ cat, items, onSelect, onScrollTo, reduced }) {
   };
 
   return (
-    <div className="relative mx-auto max-w-[1440px] px-6 pt-20 sm:px-10 sm:pt-28 lg:px-14">
+    <div
+      className={`relative mx-auto max-w-[1440px] px-6 sm:px-10 lg:px-14 ${
+        isFirst ? "pt-12 sm:pt-14" : "pt-20 sm:pt-28"
+      }`}
+    >
       <motion.div
         initial="hidden"
         whileInView="show"
@@ -894,6 +898,14 @@ export function OurWork() {
     (c) => (active === "all" || c.slug === active) && byCategory[c.id].length > 0
   );
 
+  const getFilterScrollOffset = useCallback(() => {
+    const el = worksRef.current;
+    if (!el) return 0;
+    const padTop = parseFloat(window.getComputedStyle(el).paddingTop) || 0;
+    const stickyTop = window.innerWidth >= 640 ? 20 : 12;
+    return Math.max(0, padTop - stickyTop);
+  }, []);
+
   const scrollToElement = useCallback(
     (el, offset) => {
       if (lenis) lenis.scrollTo(el, { offset, duration: 0.9 });
@@ -903,7 +915,7 @@ export function OurWork() {
   );
 
   // When arriving with ?type=<category> (e.g. from Services "Explore our work" or a direct link),
-  // jump straight to the #work section so the filtered projects are shown immediately.
+  // jump so the sticky FilterBar sits flush at its top offset and the full featured grid fits in view.
   useEffect(() => {
     if (fromFilterBarRef.current) {
       fromFilterBarRef.current = false;
@@ -912,24 +924,29 @@ export function OurWork() {
     const hasFilter = Boolean(requested && FILTERS.some((f) => f.slug === requested && f.slug !== "all"));
     if (!hasFilter) return undefined;
 
-    const raf = requestAnimationFrame(() => {
+    const scrollNow = () => {
       const el = worksRef.current;
       if (!el) return;
+      const offset = getFilterScrollOffset();
       if (lenis) {
-        lenis.scrollTo(el, { offset: -8, immediate: true, force: true });
+        if (typeof lenis.resize === "function") lenis.resize();
+        lenis.scrollTo(el, { offset, immediate: true, force: true });
       } else {
-        const top = Math.max(0, el.getBoundingClientRect().top + window.scrollY - 8);
+        const top = Math.max(0, el.getBoundingClientRect().top + window.scrollY + offset);
         window.scrollTo({ top, behavior: "auto" });
       }
-    });
+    };
+
+    const raf = requestAnimationFrame(scrollNow);
     return () => cancelAnimationFrame(raf);
-  }, [requested, lenis]);
+  }, [requested, loading, lenis, getFilterScrollOffset]);
 
   const selectFilter = (slug) => {
     fromFilterBarRef.current = true;
     setSearchParams(slug === "all" ? {} : { type: slug }, { replace: true });
     const el = worksRef.current;
-    if (el && el.getBoundingClientRect().top < 0) scrollToElement(el, -8);
+    const offset = getFilterScrollOffset();
+    if (el && el.getBoundingClientRect().top < -offset) scrollToElement(el, offset);
   };
 
   const openVideo = useCallback((item) => setPlaying(item), []);
@@ -962,7 +979,7 @@ export function OurWork() {
               {loading ? (
                 <WorkSkeleton />
               ) : (
-                visible.map((cat) => (
+                visible.map((cat, idx) => (
                   <CategoryBlock
                     key={cat.id}
                     cat={cat}
@@ -970,6 +987,7 @@ export function OurWork() {
                     onSelect={openVideo}
                     onScrollTo={scrollToElement}
                     reduced={reduced}
+                    isFirst={idx === 0}
                   />
                 ))
               )}
