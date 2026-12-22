@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useRef } from "react";
 import { motion } from "framer-motion";
 import { SEO } from "../utils/seo";
+import { cldImage, cldSrcSet } from "../utils/cloudinary";
 import { PondRipple } from "../components/animations/PondRipple";
 
 const HEADING_FONT = "'Syne', 'Benzin', sans-serif";
@@ -320,13 +321,6 @@ function CtaBuildHeading() {
   );
 }
 
-function optimizeTeamImage(url, width = 640) {
-  if (!url || !url.includes("res.cloudinary.com") || !url.includes("/image/upload/")) {
-    return url;
-  }
-  return url.replace("/image/upload/", `/image/upload/f_auto,q_auto,w_${width},c_limit/`);
-}
-
 // Continuous Dual-Row Auto-Running Team Carousel
 function TeamCarouselRow({ members, reverse = false, speed = "32s" }) {
   return (
@@ -353,7 +347,7 @@ function TeamCarouselRow({ members, reverse = false, speed = "32s" }) {
                   {member.image ? (
                     <div className="w-full h-full">
                       <img
-                        src={optimizeTeamImage(member.image, 640)}
+                        src={cldImage(member.image, 640)}
                         alt={copyIdx === 0 ? member.name : ""}
                         style={member.imageStyle}
                         className="w-full h-full object-cover pointer-events-none select-none transition-transform duration-300 ease-out group-hover:scale-[1.03]"
@@ -573,7 +567,9 @@ export function About() {
               decoding="async"
               width={2560}
               height={1588}
-              src="https://res.cloudinary.com/eikgki2a/image/upload/v1788583870/Team-Picture-scaled.png"
+              src={cldImage("https://res.cloudinary.com/eikgki2a/image/upload/v1788583870/Team-Picture-scaled.png", 2000)}
+              srcSet={cldSrcSet("https://res.cloudinary.com/eikgki2a/image/upload/v1788583870/Team-Picture-scaled.png", 2000)}
+              sizes="100vw"
               alt="Littroi Team"
               className="w-full h-auto object-cover block"
               onError={(e) => {
@@ -727,11 +723,19 @@ export function About() {
               className="lg:col-span-5 rounded-2xl overflow-hidden border border-white/12 bg-[#000A0A] shadow-[0_40px_80px_-30px_rgba(0,0,0,0.8)]"
             >
               <img
-                src="https://res.cloudinary.com/eikgki2a/image/upload/v1788583992/Vishal-Singh-Mahar-Founder-scaled.png"
+                src={cldImage("https://res.cloudinary.com/eikgki2a/image/upload/v1788583992/Vishal-Singh-Mahar-Founder-scaled.png", 1200)}
+                srcSet={cldSrcSet("https://res.cloudinary.com/eikgki2a/image/upload/v1788583992/Vishal-Singh-Mahar-Founder-scaled.png", 1200)}
+                sizes="(min-width: 1024px) 40vw, 100vw"
                 alt="Vishal Singh Mahar"
+                loading="lazy"
+                decoding="async"
                 className="w-full h-auto object-cover block"
                 onError={(e) => {
-                  e.target.src = "https://res.cloudinary.com/eikgki2a/image/upload/v1788584201/Vishal-Singh-Mahar-Founder-685x1024_1.png";
+                  e.target.onerror = null;
+                  // srcset wins over src, so swap both to the fallback picture
+                  const fallback = "https://res.cloudinary.com/eikgki2a/image/upload/v1788584201/Vishal-Singh-Mahar-Founder-685x1024_1.png";
+                  e.target.srcset = cldSrcSet(fallback, 1200);
+                  e.target.src = cldImage(fallback, 1200);
                 }}
               />
             </motion.div>

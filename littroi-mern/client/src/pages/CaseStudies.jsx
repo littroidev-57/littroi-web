@@ -2,6 +2,7 @@ import React, { useState, useEffect, useMemo } from "react";
 import { motion, AnimatePresence, MotionConfig } from "framer-motion";
 import { ArrowUpRight, X } from "lucide-react";
 import { SEO } from "../utils/seo";
+import { cldImage, cldSrcSet } from "../utils/cloudinary";
 import { caseStudiesAPI } from "../services/api";
 import { caseStudies as fallbackCaseStudies } from "../data/caseStudies";
 import { PondRipple } from "../components/animations/PondRipple";
@@ -52,15 +53,21 @@ function getBeforeAfterPairs(study) {
   return [];
 }
 
-/** Image that fades in once loaded and shows `fallback` if it fails (or has no src) */
-function SafeImg({ src, fallback = null, className = "", ...rest }) {
+/**
+ * Image that fades in once loaded and shows `fallback` if it fails (or has no src).
+ * Cloudinary images are served compressed, capped at `maxWidth` px (pass 0 for full size), with
+ * smaller copies for phones; `sizes` says how wide the image is shown (default: the full screen).
+ */
+function SafeImg({ src, fallback = null, className = "", maxWidth = 1600, sizes = "100vw", ...rest }) {
   const [failedSrc, setFailedSrc] = useState(null);
   const [loadedSrc, setLoadedSrc] = useState(null);
   if (!src || failedSrc === src) return fallback;
   return (
     <img
       {...rest}
-      src={src}
+      src={cldImage(src, maxWidth)}
+      srcSet={cldSrcSet(src, maxWidth)}
+      sizes={sizes}
       onLoad={() => setLoadedSrc(src)}
       onError={() => setFailedSrc(src)}
       className={`cs-img-fade${loadedSrc === src ? " is-loaded" : ""} ${className}`}
@@ -119,6 +126,7 @@ function CaseStudyCardBody({ study, index }) {
           alt={study.name || study.title || "Case study thumbnail"}
           loading="lazy"
           decoding="async"
+          sizes="(min-width: 769px) 50vw, 100vw"
           className="cs-thumb-img"
         />
         <div className="cs-thumb-overlay" />
@@ -1492,6 +1500,7 @@ export function CaseStudies() {
                 transition={{ duration: 0.4, ease: EASE }}
               >
                 <SafeImg
+                  maxWidth={0}
                   src={lightboxImg}
                   alt="Enlarged screenshot"
                   fallback={<span className="cs-img-missing">This image could not be loaded.</span>}

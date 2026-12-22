@@ -3,7 +3,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useLenis } from "../../components/animations/smoothScrollStore";
 import { SITE_CONFIG } from "../../utils/constants";
-import entranceDoorsImg from "../../assets/immersive/Group 1512.webp";
+import { entranceDoorsSrc } from "../../components/three/doorsImage";
 import { DoorsPoster } from "./DoorsPoster";
 
 const CinematicScene = lazy(() =>
@@ -257,7 +257,7 @@ export function ImmersiveExperience() {
         {/* Doors poster (image preloaded from index.html): the 3D scene's first frame, painted as
             soon as the image arrives and kept over the canvas until the 3D doors are drawn, then
             faded out, so the hand-over is invisible. */}
-        {!posterGone && <DoorsPoster src={entranceDoorsImg} hidden={sceneReady} />}
+        {!posterGone && <DoorsPoster src={entranceDoorsSrc} hidden={sceneReady} />}
       </div>
 
       {/* ── Subtle Top Navbar Scrim, Radial Edge Vignette & Mobile Bottom Readability Scrim ── */}

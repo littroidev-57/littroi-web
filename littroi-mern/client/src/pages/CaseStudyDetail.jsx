@@ -4,6 +4,7 @@ import { motion, MotionConfig, useScroll, useTransform } from "framer-motion";
 import { ArrowLeft, ArrowUpRight, Check, ImageOff, Quote } from "lucide-react";
 import { SEO } from "../utils/seo";
 import { SITE_CONFIG } from "../utils/constants";
+import { cldImage, cldSrcSet } from "../utils/cloudinary";
 import { RevealLine } from "../components/animations/EditorialText";
 import { PondRipple } from "../components/animations/PondRipple";
 import { caseStudiesAPI } from "../services/api";
@@ -71,12 +72,17 @@ function SpotlightCard({ children, className = "", ...motionProps }) {
   );
 }
 
-/** Image that fades in once loaded; calls onFail and renders nothing if it cannot load */
+/**
+ * Image that fades in once loaded; calls onFail and renders nothing if it cannot load.
+ * Cloudinary images are served compressed and at most 1600px wide, with smaller copies for phones.
+ */
 function FadeImage({ src, alt, className = "", onFail }) {
   const [loaded, setLoaded] = useState(false);
   return (
     <img
-      src={src}
+      src={cldImage(src, 1600)}
+      srcSet={cldSrcSet(src, 1600)}
+      sizes="100vw"
       alt={alt}
       loading="lazy"
       onLoad={() => setLoaded(true)}

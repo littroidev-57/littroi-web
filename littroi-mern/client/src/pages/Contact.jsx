@@ -17,6 +17,7 @@ import { CountUpNumber } from "../components/animations/CountUpNumber";
 import { RevealLine, SplitLetters } from "../components/animations/EditorialText";
 import { Magnetic } from "../components/animations/Magnetic";
 import { SITE_CONFIG } from "../utils/constants";
+import { cldImage } from "../utils/cloudinary";
 import { PondRipple } from "../components/animations/PondRipple";
 
 const EASE = [0.16, 1, 0.3, 1];
@@ -28,8 +29,8 @@ const CONTAINER =
 const DIVIDER =
   "relative before:absolute before:top-0 before:h-px before:bg-white/10 before:inset-x-6 sm:before:inset-x-10 lg:before:inset-x-16 4xl:before:inset-x-20";
 
-const FOUNDER_IMG = "https://res.cloudinary.com/eikgki2a/image/upload/v1788583992/Vishal-Singh-Mahar-Founder-scaled.png";
-const FOUNDER_IMG_FALLBACK = "https://res.cloudinary.com/eikgki2a/image/upload/v1788584201/Vishal-Singh-Mahar-Founder-685x1024_1.png";
+const FOUNDER_IMG = cldImage("https://res.cloudinary.com/eikgki2a/image/upload/v1788583992/Vishal-Singh-Mahar-Founder-scaled.png", 1000);
+const FOUNDER_IMG_FALLBACK = cldImage("https://res.cloudinary.com/eikgki2a/image/upload/v1788584201/Vishal-Singh-Mahar-Founder-685x1024_1.png", 1000);
 
 const FAQS = [
   {

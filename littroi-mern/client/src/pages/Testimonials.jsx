@@ -17,6 +17,8 @@ import {
   Loader2,
 } from "lucide-react";
 import { SEO } from "../utils/seo";
+import { cldImage } from "../utils/cloudinary";
+import { youtubeThumbCandidates, isYoutubePlaceholder } from "../utils/youtube";
 import { testimonialsAPI } from "../services/api";
 import { CountUpNumber } from "../components/animations/CountUpNumber";
 import { PondRipple } from "../components/animations/PondRipple";
@@ -103,8 +105,11 @@ function RevealLine({ children, delay = 0 }) {
 /** YouTube poster with a play button; swaps to the player when clicked */
 function VideoFrame({ videoId, videoUrl, title, onCinema }) {
   const [playing, setPlaying] = useState(false);
-  const hq = videoId ? `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg` : "";
-  const [thumb, setThumb] = useState(videoId ? `https://i.ytimg.com/vi/${videoId}/maxresdefault.jpg` : "");
+  // Max-res WebP, then max-res JPG, then hq (see youtubeThumbCandidates)
+  const thumbs = videoId ? youtubeThumbCandidates(videoId) : [""];
+  const [thumbStep, setThumbStep] = useState(0);
+  const thumb = thumbs[thumbStep];
+  const nextThumb = () => setThumbStep((s) => Math.min(s + 1, thumbs.length - 1));
 
   return (
     <div className="group/video relative aspect-video rounded-2xl overflow-hidden border border-white/15 bg-[#000A0A] shadow-[0_25px_70px_-20px_rgba(0,0,0,0.85)] isolate">
@@ -148,9 +153,9 @@ function VideoFrame({ videoId, videoUrl, title, onCinema }) {
                 decoding="async"
                 onLoad={(e) => {
                   // YouTube serves a 120px placeholder when there is no max-res thumbnail
-                  if (e.currentTarget.naturalWidth <= 120 && thumb !== hq) setThumb(hq);
+                  if (isYoutubePlaceholder(e.currentTarget)) nextThumb();
                 }}
-                onError={() => thumb !== hq && setThumb(hq)}
+                onError={nextThumb}
                 className="absolute inset-0 w-full h-full object-cover transition-transform duration-[1200ms] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover/video:scale-105"
               />
               <span className="absolute inset-0 bg-gradient-to-t from-[#000A0A]/85 via-[#000A0A]/15 to-transparent" />
@@ -199,7 +204,7 @@ function Avatar({ src, name }) {
   }
   return (
     <img
-      src={src}
+      src={cldImage(src, 240)}
       alt={name}
       loading="lazy"
       decoding="async"

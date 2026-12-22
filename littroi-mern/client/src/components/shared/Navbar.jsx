@@ -3,6 +3,7 @@ import { Link, NavLink, useLocation } from "react-router-dom";
 import { Menu, X } from "lucide-react";
 import { SITE_CONFIG } from "../../utils/constants";
 import { isTealRoute } from "../../utils/theme";
+import { prefetchHandlers } from "../../routes/pageImports";
 import logoImg from "../../assets/littroi-wordmark-sm.png";
 
 // Teal pages (home, our work) are white only with Poppins; other pages keep the gold editorial theme
@@ -116,6 +117,7 @@ export function Navbar() {
                 key={link.path}
                 to={link.path}
                 end={link.path === "/"}
+                {...prefetchHandlers(link.path)}
                 className={({ isActive }) =>
                   `${t.font} text-[11.5px] font-medium tracking-[0.16em] uppercase transition-colors duration-200 whitespace-nowrap ${
                     isActive ? t.active : t.idle
@@ -160,6 +162,7 @@ export function Navbar() {
                 key={link.path}
                 to={link.path}
                 end={link.path === "/"}
+                {...prefetchHandlers(link.path)}
                 onClick={() => setMobileOpen(false)}
                 className={({ isActive }) =>
                   `${t.font} text-sm tracking-[0.16em] uppercase font-medium transition-colors py-1 ${

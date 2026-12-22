@@ -21,6 +21,7 @@ import { SITE_CONFIG } from "../utils/constants";
 import { projectsAPI } from "../services/api";
 import { CarouselVideoPlayer } from "../components/ui/CarouselVideoPlayer";
 import { PondRipple } from "../components/animations/PondRipple";
+import { youtubeThumbCandidates, isYoutubePlaceholder } from "../utils/youtube";
 
 const WorkReelScene = lazy(() =>
   import("../components/three/WorkReelScene").then((m) => ({ default: m.WorkReelScene }))
@@ -115,20 +116,21 @@ function useColumnCount(itemCount) {
   return Math.max(1, Math.min(responsive, Math.ceil(itemCount / 2)));
 }
 
-// YouTube thumbnail: sharp maxres for widescreen, falling back when a video has none (YouTube serves a 120px placeholder)
+// YouTube thumbnail: sharp maxres (WebP, then JPG) for widescreen, falling back to hq when a video has none
 function Thumb({ id, portrait, alt, className }) {
-  const hq = `https://img.youtube.com/vi/${id}/hqdefault.jpg`;
-  const [src, setSrc] = useState(portrait ? hq : `https://img.youtube.com/vi/${id}/maxresdefault.jpg`);
+  const candidates = portrait ? [`https://img.youtube.com/vi/${id}/hqdefault.jpg`] : youtubeThumbCandidates(id);
+  const [step, setStep] = useState(0);
+  const next = () => setStep((s) => Math.min(s + 1, candidates.length - 1));
   return (
     <img
-      src={src}
+      src={candidates[step]}
       alt={alt}
       loading="lazy"
       decoding="async"
       draggable={false}
-      onError={() => setSrc(hq)}
+      onError={next}
       onLoad={(e) => {
-        if (e.currentTarget.naturalWidth <= 120) setSrc(hq);
+        if (isYoutubePlaceholder(e.currentTarget)) next();
       }}
       className={className}
     />

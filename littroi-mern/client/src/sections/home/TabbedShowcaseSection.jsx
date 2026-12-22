@@ -6,6 +6,8 @@ import { X } from "lucide-react";
 import { projectsAPI } from "../../services/api";
 import { CarouselVideoPlayer } from "../../components/ui/CarouselVideoPlayer";
 import { SITE_CONFIG } from "../../utils/constants";
+import { cldImage } from "../../utils/cloudinary";
+import { youtubeWebp } from "../../utils/youtube";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -214,9 +216,9 @@ export function TabbedShowcaseSection() {
         );
         return {
           id: yId,
+          // A custom thumbnail uploaded in the admin panel is served compressed by Cloudinary
           thumb:
-            p.thumbnail ||
-            p.thumb ||
+            youtubeWebp(cldImage(p.thumbnail || p.thumb, 800)) ||
             (yId ? `https://img.youtube.com/vi/${yId}/hqdefault.jpg` : ""),
           title: p.title || currentMeta.label,
         };

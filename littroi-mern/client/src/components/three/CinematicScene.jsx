@@ -3,7 +3,10 @@ import { Canvas, useFrame, useLoader } from "@react-three/fiber";
 import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 
+// Full-size doors for the no-WebGL fallback, which shows the raw image across the whole screen
 import entranceDoorsImg from "../../assets/immersive/Group 1512.webp";
+// Doors for the textures: the phone-sized copy on phones, the same one the loading poster paints
+import { entranceDoorsSrc } from "./doorsImage";
 import chamberImg from "../../assets/immersive/Marble Temple Hero in Radiant Silhouette.webp";
 import statueModelUrl from "../../assets/immersive/model (1).glb?url";
 import { paintDoorHalf } from "./doorPainter";
@@ -705,7 +708,7 @@ function StatueLayer({
 }
 
 function ImmersiveRig({ scrollProgressRef, isMobile, isCompact }) {
-  const textures = useLoader(THREE.TextureLoader, [entranceDoorsImg, chamberImg]);
+  const textures = useLoader(THREE.TextureLoader, [entranceDoorsSrc, chamberImg]);
 
   const [entranceDoorsTex, chamberTex] = textures;
 

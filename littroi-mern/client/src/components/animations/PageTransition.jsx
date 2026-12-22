@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { motion, useReducedMotion } from "framer-motion";
 import { useLenis } from "./smoothScrollStore";
+import { prefetchPage } from "../../routes/pageImports";
 
 /**
  * Teal curtain between pages.
@@ -103,6 +104,8 @@ export function PageTransition() {
       // React Router's <Link> skips its own navigation when the click is already prevented
       e.preventDefault();
       if (phaseRef.current !== "idle") return;
+      // Fetch the page's code while the curtain rises, for links that were not hovered first
+      prefetchPage(url.pathname);
       targetRef.current = url.pathname + url.search + url.hash;
       setFromCovered(false);
       setLabel(labelFor(url.pathname));

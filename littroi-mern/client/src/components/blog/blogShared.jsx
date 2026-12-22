@@ -2,11 +2,16 @@ import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowUpRight, Eye, ImageOff } from "lucide-react";
 import { HEADING_FONT, formatViews, getPostSlug, getPostImage, getAuthorName, getInitials } from "../../utils/blogHelpers";
+import { cldImage, cldSrcSet } from "../../utils/cloudinary";
 
 // Shared components for the teal-themed blog list (/blog) and article (/blog/:slug) pages
 
-/** Image that fades in once loaded and shows a quiet placeholder if it is missing or fails */
-export function BlogImage({ src, alt, className = "", ...rest }) {
+/**
+ * Image that fades in once loaded and shows a quiet placeholder if it is missing or fails.
+ * Cloudinary images are served compressed and at most 1600px wide, with smaller copies for
+ * phones; `sizes` says how wide the image is shown (default: the full screen width).
+ */
+export function BlogImage({ src, alt, className = "", sizes = "100vw", ...rest }) {
   const [failedSrc, setFailedSrc] = useState(null);
   const [loadedSrc, setLoadedSrc] = useState(null);
 
@@ -20,7 +25,9 @@ export function BlogImage({ src, alt, className = "", ...rest }) {
   return (
     <img
       {...rest}
-      src={src}
+      src={cldImage(src, 1600)}
+      srcSet={cldSrcSet(src, 1600)}
+      sizes={sizes}
       alt={alt}
       onLoad={() => setLoadedSrc(src)}
       onError={() => setFailedSrc(src)}
@@ -53,6 +60,7 @@ export function BlogCard({ post, compact = false }) {
           src={getPostImage(post)}
           alt={post.title}
           loading="lazy"
+          sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw"
           className="absolute inset-0 w-full h-full object-cover group-hover:scale-[1.06]"
         />
         <div className="absolute inset-0 bg-linear-to-t from-[#000A0A]/70 via-transparent to-transparent opacity-80 transition-opacity duration-500 group-hover:opacity-50" />

@@ -76,6 +76,7 @@ function FeaturedPost({ post }) {
             src={getPostImage(post)}
             alt={post.title}
             fetchPriority="high"
+            sizes="(min-width: 1024px) 60vw, 100vw"
             className="absolute inset-0 w-full h-full object-cover group-hover:scale-[1.05]"
           />
           <div className="absolute inset-0 bg-linear-to-t from-[#000A0A]/70 via-transparent to-transparent opacity-80 transition-opacity duration-500 group-hover:opacity-50" />

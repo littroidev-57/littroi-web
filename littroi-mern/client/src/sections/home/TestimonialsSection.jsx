@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { Link } from "react-router-dom";
 import { ArrowLeft, ArrowRight, CheckCircle2, Star } from "lucide-react";
 import { testimonialsAPI } from "../../services/api";
+import { cldImage } from "../../utils/cloudinary";
 
 import avatarMarc from "../../assets/Group 1100.webp";
 import avatarSpencer from "../../assets/Group 1082.webp";
@@ -250,7 +251,7 @@ export function TestimonialsSection() {
 
                             <div className="pt-4 border-t border-white/10 flex items-center gap-3.5">
                               <img
-                                src={avatarSrc}
+                                src={cldImage(avatarSrc, 240)}
                                 alt={authorName}
                                 loading="lazy"
                                 decoding="async"

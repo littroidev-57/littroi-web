@@ -4,7 +4,11 @@ import { defineConfig } from 'vite'
 // The home page's first paint is the entrance-doors image. React only asks for it once all the
 // JavaScript has loaded and run, so start the download while the page is still parsing.
 // Home page only: no other route shows it, so they don't pay for it.
+// Phones (narrower than 768px) get the 1536px copy; keep both in step with
+// src/components/three/doorsImage.js, which picks the same file for the page itself.
 const HOME_HERO_IMAGE = 'src/assets/immersive/Group 1512.webp'
+const HOME_HERO_IMAGE_MOBILE = 'src/assets/immersive/Group 1512-mobile.webp'
+const MOBILE_MAX_WIDTH = 768
 
 function preloadHomeHero() {
   let base = '/'
@@ -17,25 +21,29 @@ function preloadHomeHero() {
     transformIndexHtml: {
       order: 'post',
       handler(html, ctx) {
-        const asset = Object.values(ctx.bundle ?? {}).find(
-          (file) =>
-            file.type === 'asset' &&
-            (file.originalFileNames ?? []).some((name) => name.endsWith(HOME_HERO_IMAGE)),
-        )
-        if (!asset) {
-          this.warn(`preload-home-hero: ${HOME_HERO_IMAGE} is not in the bundle, no preload added`)
+        const findAsset = (source) =>
+          Object.values(ctx.bundle ?? {}).find(
+            (file) =>
+              file.type === 'asset' && (file.originalFileNames ?? []).some((name) => name.endsWith(source)),
+          )
+        const desktop = findAsset(HOME_HERO_IMAGE)
+        const mobile = findAsset(HOME_HERO_IMAGE_MOBILE)
+        if (!desktop || !mobile) {
+          this.warn('preload-home-hero: the doors images are not both in the bundle, no preload added')
           return html
         }
-        const href = JSON.stringify(base + asset.fileName)
+        const desktopHref = JSON.stringify(base + desktop.fileName)
+        const mobileHref = JSON.stringify(base + mobile.fileName)
         const script =
           `<script>if(location.pathname==="/"){var l=document.createElement("link");` +
-          `l.rel="preload";l.as="image";l.href=${href};` +
+          `l.rel="preload";l.as="image";l.href=innerWidth<${MOBILE_MAX_WIDTH}?${mobileHref}:${desktopHref};` +
           `l.setAttribute("fetchpriority","high");document.head.appendChild(l)}</script>`
-        // Right after <meta charset>, ahead of the render-blocking font stylesheet that would
+        // After the viewport tag, so a phone's innerWidth is already its real width (before it a
+        // phone reports 980px), and ahead of the render-blocking font stylesheet that would
         // otherwise hold the inline script back until it arrives
-        const charset = /<meta charset[^>]*>/i
-        return charset.test(html)
-          ? html.replace(charset, (tag) => `${tag}\n  ${script}`)
+        const anchor = [/<meta name="viewport"[^>]*>/i, /<meta charset[^>]*>/i].find((re) => re.test(html))
+        return anchor
+          ? html.replace(anchor, (tag) => `${tag}\n  ${script}`)
           : html.replace('<head>', `<head>\n  ${script}`)
       },
     },
