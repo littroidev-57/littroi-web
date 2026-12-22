@@ -230,12 +230,12 @@ export function ImmersiveExperience() {
         }}
       />
 
-      {/* ── Act III Finale: THINK. CREATE. DOMINATE. (behind statue chest, preserving 3D depth overlap) ── */}
+      {/* ── Act III Finale: THINK. CREATE. DOMINATE. (behind statue head, preserving 3D depth overlap) ── */}
       <p className="sr-only">Think. Create. Dominate.</p>
       <div
         ref={finaleRef}
         aria-hidden="true"
-        className="finale-line pointer-events-none absolute inset-x-0 top-[clamp(105px,17svh,165px)] lg:top-[clamp(150px,23svh,235px)] z-0 flex flex-wrap md:flex-nowrap items-center justify-center gap-x-[0.5em] lg:gap-x-[0.65em] gap-y-1.5 px-3 sm:px-6 text-center font-syne font-bold uppercase leading-none tracking-[0.04em] text-white"
+        className="finale-line pointer-events-none absolute inset-x-0 top-[clamp(76px,11svh,120px)] lg:top-[clamp(86px,11svh,130px)] z-0 flex flex-wrap md:flex-nowrap items-center justify-center gap-x-[0.5em] lg:gap-x-[0.65em] gap-y-1.5 px-3 sm:px-6 text-center font-syne font-bold uppercase leading-none tracking-[0.04em] text-white"
         style={{ opacity: 0, visibility: "hidden" }}
       >
         <span>THINK.</span>
