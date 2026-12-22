@@ -212,7 +212,7 @@ export function ImmersiveExperience() {
     <section
       ref={containerRef}
       id="immersive-entrance"
-      className="relative w-full h-[100svh] min-h-[640px] bg-[#000908] overflow-hidden select-none"
+      className="relative w-full h-[100svh] min-h-[540px] bg-[#000908] overflow-hidden select-none"
       style={{
         background:
           "radial-gradient(ellipse 90% 95% at 50% 45%, #001512 0%, #000A09 55%, #000505 100%)",

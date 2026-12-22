@@ -27,7 +27,7 @@ const SHOWCASE_TABS = [
     label: "Our Projects",
     headingFirst: "Our",
     headingSecond: "Projects",
-    desc: "Business podcasts, sharp edits andquality storytelling. Produced to thestandard your expertise deserves.",
+    desc: "Business podcasts, sharp edits and quality storytelling. Produced to the standard your expertise deserves.",
   },
   {
     id: "short-form",
@@ -41,7 +41,7 @@ const SHOWCASE_TABS = [
     label: "Podcast Clips",
     headingFirst: "Podcast",
     headingSecond: "Clips",
-    desc: "A single conversation deserves morethan a single audience. LITTROI turnsits best moments into clips built fordistribution. Drag to explore.",
+    desc: "A single conversation deserves more than a single audience. LITTROI turns its best moments into clips built for distribution. Drag to explore.",
   },
   {
     id: "saas-video",
@@ -59,7 +59,7 @@ function ShowcaseLockup({ meta, className = "" }) {
         className="m-0 uppercase text-white max-w-[820px]"
         style={{
           fontFamily: "'Syne', 'Benzin', sans-serif",
-          fontSize: "clamp(32px, 4.2vw, 58px)",
+          fontSize: "clamp(26px, 3.6vw, 52px)",
           fontWeight: 500,
           lineHeight: 1.0,
           letterSpacing: "-0.015em",
@@ -70,12 +70,12 @@ function ShowcaseLockup({ meta, className = "" }) {
       </h2>
 
       <p
-        className="mt-4 mb-7 max-w-[490px] text-white/70"
+        className="mt-3 mb-5 max-w-[490px] text-white/70"
         style={{
           fontFamily: "'Poppins', sans-serif",
-          fontSize: "clamp(13.5px, 1.1vw, 16px)",
+          fontSize: "clamp(13px, 1vw, 15.5px)",
           fontWeight: 300,
-          lineHeight: 1.65,
+          lineHeight: 1.6,
         }}
       >
         {meta.desc}
@@ -103,13 +103,20 @@ function ShowcaseLockup({ meta, className = "" }) {
 
 const LANDSCAPE_SLOTS = 16;
 
-function getShowcaseLayout(width) {
+function getShowcaseLayout(width, height = 900) {
+  const isShortLaptop = width > 1024 && height <= 820;
+
   if (width <= 479) {
     return {
-      landscapeRadius: 350,
-      portraitRadius: 350,
+      landscapeRadius: 340,
+      portraitRadius: 340,
       portraitSlots: 20,
-      portraitWidth: 80,
+      portraitWidth: 74,
+      landscapeWidth: 112,
+      landscapeTopPad: 82,
+      portraitTopPad: 98,
+      landscapeHeight: 490,
+      portraitHeight: 545,
     };
   }
   if (width <= 768) {
@@ -117,7 +124,12 @@ function getShowcaseLayout(width) {
       landscapeRadius: 430,
       portraitRadius: 440,
       portraitSlots: 20,
-      portraitWidth: 104,
+      portraitWidth: 96,
+      landscapeWidth: 170,
+      landscapeTopPad: 108,
+      portraitTopPad: 128,
+      landscapeHeight: 545,
+      portraitHeight: 615,
     };
   }
   if (width <= 1024) {
@@ -125,14 +137,38 @@ function getShowcaseLayout(width) {
       landscapeRadius: 520,
       portraitRadius: 540,
       portraitSlots: 22,
-      portraitWidth: 120,
+      portraitWidth: 108,
+      landscapeWidth: 196,
+      landscapeTopPad: 118,
+      portraitTopPad: 142,
+      landscapeHeight: 590,
+      portraitHeight: 650,
+    };
+  }
+  // Short wide laptops (e.g. ASUS TUF 15.6" 1920x1080 @ 125%-150% scaling: 1280-1536 x 620-800 CSS px)
+  if (isShortLaptop) {
+    return {
+      landscapeRadius: 640,
+      portraitRadius: 640,
+      portraitSlots: 24,
+      portraitWidth: 110,
+      landscapeWidth: 186,
+      landscapeTopPad: 104,
+      portraitTopPad: 132,
+      landscapeHeight: 515,
+      portraitHeight: 595,
     };
   }
   return {
     landscapeRadius: 680,
     portraitRadius: 680,
     portraitSlots: 24,
-    portraitWidth: 140,
+    portraitWidth: 132,
+    landscapeWidth: 220,
+    landscapeTopPad: 126,
+    portraitTopPad: 158,
+    landscapeHeight: 605,
+    portraitHeight: 700,
   };
 }
 
@@ -145,7 +181,10 @@ export function TabbedShowcaseSection() {
   const [loading, setLoading] = useState(true);
   const [modalVideo, setModalVideo] = useState(null);
   const [layout, setLayout] = useState(() =>
-    getShowcaseLayout(typeof window !== "undefined" ? window.innerWidth : 1280),
+    getShowcaseLayout(
+      typeof window !== "undefined" ? window.innerWidth : 1280,
+      typeof window !== "undefined" ? window.innerHeight : 900,
+    ),
   );
 
   // Mutable animation refs (60fps rAF + ScrollTrigger + Pointer Drag without React re-renders)
@@ -179,9 +218,10 @@ export function TabbedShowcaseSection() {
     };
   }, []);
 
-  // Responsive orbit radius and portrait slot density matching viewport breakpoints
+  // Responsive orbit radius and heights matching both width & short-laptop viewport heights
   useEffect(() => {
-    const updateLayout = () => setLayout(getShowcaseLayout(window.innerWidth));
+    const updateLayout = () =>
+      setLayout(getShowcaseLayout(window.innerWidth, window.innerHeight));
     updateLayout();
     window.addEventListener("resize", updateLayout);
     return () => window.removeEventListener("resize", updateLayout);
@@ -399,7 +439,6 @@ export function TabbedShowcaseSection() {
       onPointerCancel={handlePointerUp}
       onPointerLeave={handlePointerUp}
       className={`relative text-white border-t border-white/10 overflow-clip select-none ${isCompact ? "" : "cursor-grab active:cursor-grabbing"}`}
-      style={isCompact ? undefined : { minHeight: "clamp(640px, 92vh, 880px)" }}
     >
       {/* Soft teal halo (palette #00554B / #00302B) framing the video arch */}
       <div
@@ -410,7 +449,7 @@ export function TabbedShowcaseSection() {
         }}
       />
       {/* ── Top Category Filter Bar ── */}
-      <div className="relative z-20 max-w-[1400px] mx-auto px-4 sm:px-8 pt-10 sm:pt-14 flex flex-wrap items-center justify-center gap-2 sm:gap-3">
+      <div className="relative z-20 max-w-[1400px] mx-auto px-4 sm:px-8 pt-7 sm:pt-9 flex flex-wrap items-center justify-center gap-2 sm:gap-3">
         {SHOWCASE_TABS.map((tab) => {
           const selected = tab.id === activeTab;
           return (
@@ -472,16 +511,14 @@ export function TabbedShowcaseSection() {
         <div
           className="relative w-full pointer-events-none"
           style={{
-            height: isPortrait
-              ? "clamp(580px, 82vh, 800px)"
-              : "clamp(540px, 78vh, 760px)",
+            height: `${isPortrait ? layout.portraitHeight : layout.landscapeHeight}px`,
           }}
         >
           <div
             ref={wheelRef}
             className="absolute left-1/2 pointer-events-none will-change-transform"
             style={{
-              top: `${activeRadius + (isPortrait ? (activeRadius < 450 ? 185 : 210) : 175)}px`,
+              top: `${activeRadius + (isPortrait ? layout.portraitTopPad : layout.landscapeTopPad)}px`,
               width: "1px",
               height: "1px",
               transform: "translate3d(-50%, 0, 0) rotate(0deg)",
@@ -494,14 +531,10 @@ export function TabbedShowcaseSection() {
                     <div
                       key={`skel-arc-${i}`}
                       className={`absolute left-0 top-0 rounded-xl bg-white/[0.04] border border-white/10 animate-pulse ${
-                        isPortrait
-                          ? "aspect-[9/16]"
-                          : "w-[145px] sm:w-[195px] md:w-[230px] aspect-[4/3]"
+                        isPortrait ? "aspect-[9/16]" : "aspect-[4/3]"
                       }`}
                       style={{
-                        width: isPortrait
-                          ? `${layout.portraitWidth}px`
-                          : undefined,
+                        width: `${isPortrait ? layout.portraitWidth : layout.landscapeWidth}px`,
                         transform: `translate(-50%, -50%) rotate(${angle}deg) translateY(-${activeRadius}px)`,
                       }}
                     />
@@ -526,15 +559,11 @@ export function TabbedShowcaseSection() {
                         }}
                         aria-label={`Play ${item.title}`}
                         className={`group relative block rounded-xl overflow-hidden border border-white/15 bg-[#000A0A] shadow-[0_18px_40px_-12px_rgba(0,0,0,0.7)] transition-all duration-300 hover:scale-105 hover:border-white/60 hover:shadow-[0_24px_50px_-10px_rgba(0,85,75,0.6)] cursor-pointer ${
-                          isPortrait
-                            ? "aspect-[9/16]"
-                            : "w-[114px] sm:w-[180px] md:w-[225px] aspect-[4/3]"
+                          isPortrait ? "aspect-[9/16]" : "aspect-[4/3]"
                         }`}
-                        style={
-                          isPortrait
-                            ? { width: `${layout.portraitWidth}px` }
-                            : undefined
-                        }
+                        style={{
+                          width: `${isPortrait ? layout.portraitWidth : layout.landscapeWidth}px`,
+                        }}
                       >
                         <img
                           src={item.thumb}
@@ -560,7 +589,7 @@ export function TabbedShowcaseSection() {
           {/* ── Center Hero Lockup Inside the Negative Space of the Arch ── */}
           <ShowcaseLockup
             meta={currentMeta}
-            className="absolute inset-x-0 bottom-12 sm:bottom-16 z-10 px-6 pointer-events-none"
+            className="absolute inset-x-0 bottom-7 sm:bottom-10 z-10 px-6 pointer-events-none"
           />
         </div>
       )}

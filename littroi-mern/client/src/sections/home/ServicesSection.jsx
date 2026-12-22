@@ -71,45 +71,39 @@ const tiny = "font-poppins text-[9px] font-medium uppercase tracking-[0.2em]";
 
 const YT_ORIGIN = "https://www.youtube.com";
 const YT_PLAYING = 1;
-// YouTube shows its title and buttons for about 3s after every start or seek. Clips begin this
-// many seconds early, behind the thumbnail, so only clean footage is ever on screen.
+// YouTube always shows its title, channel avatar, pause icon and logo for ~3s after
+// every start or seek (Google removed the flag to disable it). Keep each player muted
+// behind the thumbnail until playback has been running cleanly for this long, and
+// pre-warm the section early so videos are already clean & moving when you arrive.
+const OVERLAY_HIDE_MS = 3500;
 const CLIP_LEAD = 4;
-const CLIP_FADE = 0.6;
 
 /**
- * Muted YouTube preview without controls. Pass `clip={{ start, length }}` (seconds, start >= 4)
- * to loop just that section like a GIF, crossfading through the thumbnail on each restart.
+ * Muted YouTube preview with no visible YouTube UI (title, logo, avatar, pause icon).
+ * Pre-warms behind the thumbnail and reveals only clean footage once playback is active.
  */
 function YoutubeLoopClip({
   videoId,
   active,
+  paused = false,
   title = "Long-form preview",
   scaleClass = "scale-[1.16]",
   clip,
 }) {
   const iframeRef = useRef(null);
   const [loaded, setLoaded] = useState(false);
-  const [clipVisible, setClipVisible] = useState(false);
+  const [cleanVisible, setCleanVisible] = useState(false);
+  const playSinceRef = useRef(0);
+  const revealTimerRef = useRef(null);
   const clipStart = clip?.start;
   const clipEnd = clip ? clip.start + clip.length : undefined;
-  const [delayedActive, setDelayedActive] = useState(false);
   const [thumbSrc, setThumbSrc] = useState(
-    `https://img.youtube.com/vi/${videoId}/mqdefault.jpg`,
+    `https://img.youtube.com/vi/${videoId}/hqdefault.jpg`,
   );
   const reduced = useReducedMotion();
 
-  useEffect(() => {
-    if (!active || reduced) return undefined;
-    const timer = window.setTimeout(() => setDelayedActive(true), 350);
-    return () => {
-      window.clearTimeout(timer);
-      setDelayedActive(false);
-      setLoaded(false);
-      setClipVisible(false);
-    };
-  }, [active, reduced]);
-
-  const mounted = active && !reduced && delayedActive;
+  const mounted = active && !reduced;
+  const shouldPlay = mounted && !paused;
 
   const post = (message) => {
     const win = iframeRef.current?.contentWindow;
@@ -123,25 +117,50 @@ function YoutubeLoopClip({
   const sendCommand = (func, args = []) =>
     post({ event: "command", func, args });
 
+  const clearRevealTimer = () => {
+    if (revealTimerRef.current) {
+      window.clearTimeout(revealTimerRef.current);
+      revealTimerRef.current = null;
+    }
+  };
+
   useEffect(() => {
     if (!loaded) return;
-    if (active && !reduced) {
+    if (shouldPlay) {
       sendCommand("mute");
-      if (clipStart !== undefined) {
-        sendCommand("seekTo", [clipStart - CLIP_LEAD, true]);
-      }
       sendCommand("playVideo");
     } else {
+      // Pause immediately when overlapped or inactive (`visible` derives from `shouldPlay`)
+      playSinceRef.current = 0;
+      clearRevealTimer();
       sendCommand("pauseVideo");
     }
-  }, [active, loaded, reduced, clipStart]);
+    return () => {
+      if (!shouldPlay) setCleanVisible(false);
+    };
+  }, [shouldPlay, loaded]);
 
-  // The player reports its time and state: show it only inside the chosen section, then rewind
-  // once it has faded out. (YouTube's own loop ignores start/end after the first pass.)
+  // Listen for YouTube player state & time:
+  // - Never show the iframe while buffering, paused, overlapped, or during YouTube's ~3.5s overlay.
+  // - For clip previews, fade back to the thumbnail before seeking so the seek overlay stays hidden.
   useEffect(() => {
-    if (!loaded || clipStart === undefined) return undefined;
+    if (!loaded) return undefined;
 
-    let state;
+    let state = -1;
+    let rewinding = false;
+
+    const scheduleReveal = () => {
+      if (revealTimerRef.current || rewinding || !shouldPlay) return;
+      const elapsed = Date.now() - playSinceRef.current;
+      const remaining = Math.max(0, OVERLAY_HIDE_MS - elapsed);
+      revealTimerRef.current = window.setTimeout(() => {
+        revealTimerRef.current = null;
+        if (state === YT_PLAYING && !rewinding && shouldPlay) {
+          setCleanVisible(true);
+        }
+      }, remaining);
+    };
+
     const onMessage = (e) => {
       if (e.origin !== YT_ORIGIN) return;
       if (e.source !== iframeRef.current?.contentWindow) return;
@@ -152,34 +171,63 @@ function YoutubeLoopClip({
         return;
       }
       if (!info) return;
+
       if (info.playerState !== undefined) {
         state = info.playerState;
-        // Muted players switch automatic subtitles on; they would cover the edit
-        if (state === YT_PLAYING) sendCommand("unloadModule", ["captions"]);
+        if (state === YT_PLAYING && shouldPlay) {
+          if (!playSinceRef.current) playSinceRef.current = Date.now();
+          // Muted players switch automatic subtitles on; they would cover the edit
+          sendCommand("unloadModule", ["captions"]);
+          scheduleReveal();
+        } else {
+          // Hide immediately on pause/buffering/ended/overlap so the || icon & title never flash
+          playSinceRef.current = 0;
+          clearRevealTimer();
+          setCleanVisible(false);
+        }
       }
-      const time = info.currentTime;
-      if (typeof time !== "number") return;
-      setClipVisible(state === YT_PLAYING && time >= clipStart && time < clipEnd);
-      if (time >= clipEnd + CLIP_FADE) {
-        sendCommand("seekTo", [clipStart - CLIP_LEAD, true]);
+
+      if (shouldPlay && clipStart !== undefined && typeof info.currentTime === "number") {
+        const t = info.currentTime;
+        if (rewinding) {
+          if (t < clipStart) {
+            rewinding = false;
+            playSinceRef.current = Date.now();
+            if (state === YT_PLAYING) scheduleReveal();
+          }
+        } else if (t >= clipEnd) {
+          // Fade back to the clean thumbnail, rewind early, and wait for the overlay to clear
+          rewinding = true;
+          playSinceRef.current = 0;
+          clearRevealTimer();
+          setCleanVisible(false);
+          sendCommand("seekTo", [Math.max(0, clipStart - CLIP_LEAD), true]);
+        } else if (state === YT_PLAYING && t >= clipStart && playSinceRef.current) {
+          if (Date.now() - playSinceRef.current >= OVERLAY_HIDE_MS) {
+            setCleanVisible(true);
+          }
+        }
       }
     };
 
     window.addEventListener("message", onMessage);
     post({ event: "listening", id: videoId });
-    return () => window.removeEventListener("message", onMessage);
-  }, [loaded, clipStart, clipEnd, videoId]);
+    return () => {
+      clearRevealTimer();
+      window.removeEventListener("message", onMessage);
+    };
+  }, [loaded, shouldPlay, clipStart, clipEnd, videoId]);
 
-  const visible = clip ? clipVisible && mounted : loaded && mounted;
-  const loopParams = clip
-    ? `&start=${clip.start - CLIP_LEAD}`
-    : `&loop=1&playlist=${videoId}`;
+  const visible = cleanVisible && shouldPlay;
+  const startParam =
+    clip !== undefined ? `&start=${Math.max(0, clip.start - CLIP_LEAD)}` : "";
+  const loopParams = clip ? startParam : `&loop=1&playlist=${videoId}`;
 
   const originParam =
     typeof window !== "undefined" && window.location.origin
       ? `&origin=${encodeURIComponent(window.location.origin)}`
       : "";
-  const hqThumb = `https://img.youtube.com/vi/${videoId}/hqdefault.jpg`;
+  const mqThumb = `https://img.youtube.com/vi/${videoId}/mqdefault.jpg`;
 
   return (
     <>
@@ -188,28 +236,38 @@ function YoutubeLoopClip({
         alt={title}
         loading="lazy"
         decoding="async"
-        onError={() => setThumbSrc(hqThumb)}
+        onError={() => setThumbSrc(mqThumb)}
         onLoad={(e) => {
-          if (e.currentTarget.naturalWidth <= 120) setThumbSrc(hqThumb);
+          if (e.currentTarget.naturalWidth <= 120) setThumbSrc(mqThumb);
         }}
         className="absolute inset-0 h-full w-full object-cover"
       />
-      {!reduced && mounted && (
-        <iframe
-          ref={iframeRef}
-          title={title}
-          loading="lazy"
-          src={`https://www.youtube.com/embed/${videoId}?autoplay=1&mute=1${loopParams}&controls=0&disablekb=1&fs=0&modestbranding=1&playsinline=1&rel=0&iv_load_policy=3&enablejsapi=1${originParam}`}
-          allow="autoplay; encrypted-media; picture-in-picture"
-          tabIndex={-1}
-          onLoad={() => {
-            setLoaded(true);
-            sendCommand("mute");
-            if (!active) sendCommand("pauseVideo");
-          }}
-          className={`pointer-events-none absolute inset-0 h-full w-full ${scaleClass} border-0 transition-opacity duration-500 ${visible ? "opacity-100" : "opacity-0"
+      {mounted && (
+        <div
+          className={`pointer-events-none absolute inset-0 ${scaleClass} transition-opacity duration-500 ${visible ? "opacity-100" : "opacity-0"
             }`}
-        />
+        >
+          <iframe
+            ref={iframeRef}
+            title={title}
+            src={`https://www.youtube.com/embed/${videoId}?autoplay=1&mute=1${loopParams}&controls=0&disablekb=1&fs=0&modestbranding=1&playsinline=1&rel=0&iv_load_policy=3&cc_load_policy=0&enablejsapi=1${originParam}`}
+            allow="autoplay; encrypted-media; picture-in-picture"
+            tabIndex={-1}
+            onLoad={() => {
+              setLoaded(true);
+              sendCommand("mute");
+              sendCommand("playVideo");
+            }}
+            className="pointer-events-none absolute border-0"
+            // Double-size viewport scaled to 0.5x makes YouTube serve a sharper stream
+            style={{
+              inset: "-50%",
+              width: "200%",
+              height: "200%",
+              transform: "scale(0.5)",
+            }}
+          />
+        </div>
       )}
     </>
   );
@@ -243,7 +301,7 @@ const CLIPS = [
   { t: "0:31", h: "Advice" },
 ];
 
-function PodcastScene({ live }) {
+function PodcastScene({ live, paused }) {
   return (
     <>
       <div
@@ -266,6 +324,7 @@ function PodcastScene({ live }) {
             videoId={cam.videoId}
             clip={cam.clip}
             active={live}
+            paused={paused}
             title={cam.title}
             scaleClass="scale-[1.02]"
           />
@@ -335,7 +394,7 @@ const SHORT_FORM_VIDEOS = {
   right: "yD7pK3WVp4M",
 };
 
-function ShortFormScene({ live }) {
+function ShortFormScene({ live, paused }) {
   return (
     <>
       {[
@@ -360,6 +419,7 @@ function ShortFormScene({ live }) {
           <YoutubeLoopClip
             videoId={p.videoId}
             active={live}
+            paused={paused}
             title={p.title}
             scaleClass="scale-[1.22]"
           />
@@ -374,6 +434,7 @@ function ShortFormScene({ live }) {
         <YoutubeLoopClip
           videoId={SHORT_FORM_VIDEOS.middle}
           active={live}
+          paused={paused}
           title="Short-form center preview"
           scaleClass="scale-[1.32]"
         />
@@ -439,7 +500,7 @@ function ShortFormScene({ live }) {
 /* 03 — Long form: cinematic player, callouts and a retention curve that holds */
 const LONG_FORM_CLIP = { start: 11, length: 15 };
 
-function LongFormScene({ live }) {
+function LongFormScene({ live, paused }) {
   return (
     <>
       <div className="absolute left-5 top-5 h-[206px] w-[420px] overflow-hidden rounded-2xl border border-white/20 bg-[#021412]">
@@ -447,6 +508,7 @@ function LongFormScene({ live }) {
           videoId="yoPBjWw3f5I"
           clip={LONG_FORM_CLIP}
           active={live}
+          paused={paused}
           title="Long-form editing preview"
         />
         <span className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#000A0A]/85 via-transparent to-[#000A0A]/45" />
@@ -533,7 +595,7 @@ function LongFormScene({ live }) {
 }
 
 /* 04 — SaaS: product dashboard, cursor click, export toast */
-function SaasScene({ live }) {
+function SaasScene({ live, paused }) {
   return (
     <>
       <div className="absolute left-5 top-5 h-[320px] w-[420px] overflow-hidden rounded-2xl border border-white/25 bg-[#031A18]/90 shadow-[0_30px_60px_-30px_rgba(0,0,0,0.9)]">
@@ -550,6 +612,7 @@ function SaasScene({ live }) {
           <YoutubeLoopClip
             videoId="raYg40LSSok"
             active={live}
+            paused={paused}
             title="SaaS video preview"
             scaleClass="scale-[1.25]"
           />
@@ -969,10 +1032,20 @@ function useMediaQuery(query) {
   return matches;
 }
 
-function ServiceCard({ item, index, total, progress, stacked }) {
+function ServiceCard({
+  item,
+  index,
+  total,
+  progress,
+  stacked,
+  sectionActive,
+  covered,
+  registerRef,
+}) {
   const { Scene, theme } = item;
   const cardRef = useRef(null);
-  const live = useInView(cardRef, { amount: 0.25 });
+  const inView = useInView(cardRef, { margin: "300px 0px" });
+  const live = sectionActive || inView;
 
   // As later cards slide over this one it shrinks a little and darkens, so the deck reads as layers
   const start = Math.min((index + 0.6) / total, 1);
@@ -986,8 +1059,13 @@ function ServiceCard({ item, index, total, progress, stacked }) {
 
   return (
     <div
+      ref={(el) => registerRef?.(index, el)}
       className={stacked ? "sticky" : "relative"}
-      style={stacked ? { top: `${88 + index * 12}px` } : undefined}
+      style={
+        stacked
+          ? { top: `calc(clamp(64px, 8.5svh, 88px) + ${index * 8}px)` }
+          : undefined
+      }
     >
       <motion.article
         ref={cardRef}
@@ -996,7 +1074,7 @@ function ServiceCard({ item, index, total, progress, stacked }) {
         viewport={{ once: true, amount: 0.15 }}
         transition={{ duration: 0.7, ease: EASE }}
         style={stacked ? { scale, transformOrigin: "50% 0%" } : undefined}
-        className={`relative overflow-hidden rounded-[28px] border border-white/[0.14] shadow-[0_-30px_70px_-30px_rgba(0,0,0,0.9)] ${live ? "" : "svc-paused"
+        className={`relative overflow-hidden rounded-[28px] border border-white/[0.14] shadow-[0_-30px_70px_-30px_rgba(0,0,0,0.9)] ${live && !covered ? "" : "svc-paused"
           }`}
       >
         {/* Card surface: tinted gradient and top hairline */}
@@ -1012,7 +1090,7 @@ function ServiceCard({ item, index, total, progress, stacked }) {
           className="absolute inset-x-10 top-0 h-px bg-gradient-to-r from-transparent via-white/50 to-transparent"
         />
 
-        <div className="relative grid gap-8 p-5 sm:p-8 lg:grid-cols-[1.06fr_1fr] lg:gap-12 lg:p-11">
+        <div className="relative grid gap-6 p-5 sm:p-7 lg:grid-cols-[1.06fr_1fr] lg:gap-8 lg:p-8 xl:gap-12 xl:p-11">
           {/* Copy */}
           <div className="flex flex-col">
             <h3
@@ -1071,7 +1149,7 @@ function ServiceCard({ item, index, total, progress, stacked }) {
             }}
           >
             <ScaledStage>
-              <Scene live={live} />
+              <Scene live={live} paused={covered} />
             </ScaledStage>
           </div>
         </div>
@@ -1090,10 +1168,54 @@ function ServiceCard({ item, index, total, progress, stacked }) {
 }
 
 export function ServicesSection() {
+  const sectionRef = useRef(null);
   const stackRef = useRef(null);
+  const cardElsRef = useRef([]);
+  const [activeStackedIndex, setActiveStackedIndex] = useState(0);
   const reduceMotion = useReducedMotion();
   const isDesktop = useMediaQuery("(min-width: 1024px)");
   const stacked = isDesktop && !reduceMotion;
+  // Pre-warm all service videos well before the user reaches Services so YouTube's
+  // initial ~3.5s title/logo overlay finishes hidden behind the thumbnail.
+  const sectionActive = useInView(sectionRef, { once: true, margin: "1200px 0px" });
+
+  const registerRef = (idx, el) => {
+    cardElsRef.current[idx] = el;
+  };
+
+  // Pause & hide any service card's video as soon as a newer card slides over it
+  useEffect(() => {
+    if (!stacked) return undefined;
+    let rafId = 0;
+
+    const updateActiveCard = () => {
+      rafId = 0;
+      const cards = cardElsRef.current;
+      let frontIdx = 0;
+      const overlapLine = Math.min(window.innerHeight * 0.62, 460);
+      for (let i = 1; i < SERVICES_ITEMS.length; i++) {
+        const el = cards[i];
+        if (!el) continue;
+        if (el.getBoundingClientRect().top <= overlapLine) {
+          frontIdx = i;
+        }
+      }
+      setActiveStackedIndex((prev) => (prev === frontIdx ? prev : frontIdx));
+    };
+
+    const schedule = () => {
+      if (!rafId) rafId = window.requestAnimationFrame(updateActiveCard);
+    };
+
+    updateActiveCard();
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
+    return () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+    };
+  }, [stacked]);
 
   const { scrollYProgress } = useScroll({
     target: stackRef,
@@ -1107,6 +1229,7 @@ export function ServicesSection() {
 
   return (
     <section
+      ref={sectionRef}
       id="services"
       className="relative border-t border-white/10 py-20 text-white sm:py-28"
     >
@@ -1151,6 +1274,9 @@ export function ServicesSection() {
               total={SERVICES_ITEMS.length}
               progress={scrollYProgress}
               stacked={stacked}
+              sectionActive={sectionActive}
+              covered={stacked && index < activeStackedIndex}
+              registerRef={registerRef}
             />
           ))}
         </div>
