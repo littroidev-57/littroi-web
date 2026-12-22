@@ -19,4 +19,7 @@ const blogPostSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
+blogPostSchema.index({ isPublished: 1, createdAt: -1 });
+blogPostSchema.index({ category: 1, isPublished: 1, createdAt: -1 });
+
 export const BlogPost = mongoose.model("BlogPost", blogPostSchema);

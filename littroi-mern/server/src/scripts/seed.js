@@ -12,6 +12,16 @@ dotenv.config();
 
 const seedData = async () => {
   try {
+    if (process.env.NODE_ENV === "production" && process.env.FORCE_SEED !== "true") {
+      throw new Error("Refusing to wipe and re-seed production database without FORCE_SEED=true");
+    }
+
+    const adminEmail = process.env.SEED_ADMIN_EMAIL || "admin@littroi.com";
+    const adminPassword = process.env.SEED_ADMIN_PASSWORD;
+    if (!adminPassword || adminPassword.length < 8) {
+      throw new Error("SEED_ADMIN_PASSWORD (min 8 characters) must be set to run seed script");
+    }
+
     await mongoose.connect(process.env.MONGODB_URI || "mongodb://localhost:27017/littroi_db");
     console.log("[Seeder] Connected to MongoDB.");
 
@@ -28,11 +38,11 @@ const seedData = async () => {
     // 1. Seed Admin User
     await User.create({
       name: "Littroi Executive Admin",
-      email: "admin@littroi.com",
-      password: "admin123", // Will be auto-hashed by User model
+      email: adminEmail.toLowerCase(),
+      password: adminPassword, // Will be auto-hashed by User model
       role: "admin"
     });
-    console.log("[Seeder] Admin user seeded (admin@littroi.com / admin123)");
+    console.log(`[Seeder] Admin user seeded (${adminEmail})`);
 
     // 2. Seed Services
     const initialServices = [

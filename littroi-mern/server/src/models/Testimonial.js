@@ -41,5 +41,7 @@ testimonialSchema.pre("save", function (next) {
   next();
 });
 
+testimonialSchema.index({ isActive: 1, createdAt: -1 });
+
 export const Testimonial = mongoose.model("Testimonial", testimonialSchema);
 

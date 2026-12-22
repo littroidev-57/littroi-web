@@ -20,4 +20,7 @@ const projectSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
+projectSchema.index({ isActive: 1, category: 1, order: 1, createdAt: -1 });
+projectSchema.index({ isActive: 1, featured: 1, order: 1 });
+
 export const Project = mongoose.model("Project", projectSchema);

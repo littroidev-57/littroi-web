@@ -150,7 +150,7 @@ export function TestimonialsTab({
 
                     {/* Quote Text */}
                     <div className="relative pl-3 border-l-2 border-[#B3FFC9]/40 py-1">
-                      <p className="text-xs text-white/70 line-clamp-3 leading-relaxed italic">
+                      <p className="text-xs text-white/70 line-clamp-3 leading-relaxed">
                         "{quote}"
                       </p>
                     </div>

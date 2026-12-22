@@ -196,7 +196,7 @@ export function JobApplicationsTab({
 
                   {/* Cover Letter Snippet */}
                   {app.coverLetter && (
-                    <p className="text-xs text-white/60 line-clamp-2 italic pt-2 border-t border-white/5">
+                    <p className="text-xs text-white/60 line-clamp-2 pt-2 border-t border-white/5">
                       "{app.coverLetter}"
                     </p>
                   )}

@@ -1,47 +1,67 @@
 import { BlogPost } from "../models/BlogPost.js";
+import { escapeRegex, getOptionalUser, parsePagination, pickFields } from "../utils/helpers.js";
+
+const BLOG_ALLOWED_FIELDS = [
+  "title",
+  "slug",
+  "category",
+  "readTime",
+  "date",
+  "author",
+  "featuredImage",
+  "coverImage",
+  "excerpt",
+  "content",
+  "tags",
+  "isPublished"
+];
 
 export const getBlogPosts = async (req, res, next) => {
   try {
-    const { category, search, page, limit, all } = req.query;
-    const filter = all === "true" ? {} : { isPublished: true };
+    const { category, search, all, summary } = req.query;
+    const isAdminOrEditor = all === "true" && Boolean(getOptionalUser(req));
+    const filter = isAdminOrEditor ? {} : { isPublished: true };
 
-    if (category && category !== "all") {
-      filter.category = category;
+    if (category && category !== "all" && typeof category === "string") {
+      filter.category = category.trim();
     }
 
-    if (search) {
+    const safeSearch = escapeRegex(search);
+    if (safeSearch) {
       filter.$or = [
-        { title: { $regex: search, $options: "i" } },
-        { excerpt: { $regex: search, $options: "i" } },
-        { author: { $regex: search, $options: "i" } },
-        { tags: { $regex: search, $options: "i" } }
+        { title: { $regex: safeSearch, $options: "i" } },
+        { excerpt: { $regex: safeSearch, $options: "i" } },
+        { author: { $regex: safeSearch, $options: "i" } },
+        { tags: { $regex: safeSearch, $options: "i" } }
       ];
     }
 
-    const total = await BlogPost.countDocuments(filter);
+    const pagination = parsePagination(req.query);
     let query = BlogPost.find(filter).sort({ createdAt: -1 });
+    if (summary === "true") {
+      query = query.select("-content");
+    }
 
-    if (page && limit) {
-      const pageNum = Math.max(1, parseInt(page, 10) || 1);
-      const limitNum = Math.max(1, parseInt(limit, 10) || 10);
-      query = query.skip((pageNum - 1) * limitNum).limit(limitNum);
-
-      const posts = await query;
+    if (pagination) {
+      const [total, posts] = await Promise.all([
+        BlogPost.countDocuments(filter),
+        query.skip(pagination.skip).limit(pagination.limitNum).lean()
+      ]);
       return res.json({
         success: true,
         count: posts.length,
         total,
-        totalPages: Math.ceil(total / limitNum) || 1,
-        currentPage: pageNum,
+        totalPages: Math.ceil(total / pagination.limitNum) || 1,
+        currentPage: pagination.pageNum,
         data: posts
       });
     }
 
-    const posts = await query;
+    const posts = await query.lean();
     res.json({
       success: true,
       count: posts.length,
-      total,
+      total: posts.length,
       data: posts
     });
   } catch (error) {
@@ -52,9 +72,12 @@ export const getBlogPosts = async (req, res, next) => {
 export const getBlogPostBySlug = async (req, res, next) => {
   try {
     const param = req.params.slug;
-    let post = await BlogPost.findOne({ slug: param });
+    const isAdminOrEditor = Boolean(getOptionalUser(req));
+    const pubFilter = isAdminOrEditor ? {} : { isPublished: true };
+
+    let post = await BlogPost.findOne({ slug: param, ...pubFilter }).lean();
     if (!post && param.match(/^[0-9a-fA-F]{24}$/)) {
-      post = await BlogPost.findById(param);
+      post = await BlogPost.findOne({ _id: param, ...pubFilter }).lean();
     }
     if (!post) {
       return res.status(404).json({ success: false, message: "Blog post not found" });
@@ -68,15 +91,15 @@ export const getBlogPostBySlug = async (req, res, next) => {
 export const recordBlogView = async (req, res, next) => {
   try {
     const param = req.params.slug;
-    let query = { slug: param };
+    let query = { slug: param, isPublished: true };
     if (param.match(/^[0-9a-fA-F]{24}$/)) {
-      query = { $or: [{ slug: param }, { _id: param }] };
+      query = { isPublished: true, $or: [{ slug: param }, { _id: param }] };
     }
     const post = await BlogPost.findOneAndUpdate(
       query,
       { $inc: { views: 1 } },
       { new: true, timestamps: false }
-    );
+    ).select("views").lean();
     if (!post) {
       return res.status(404).json({ success: false, message: "Blog post not found" });
     }
@@ -88,11 +111,14 @@ export const recordBlogView = async (req, res, next) => {
 
 export const createBlogPost = async (req, res, next) => {
   try {
-    const slug = req.body.slug || req.body.title?.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+    const payload = pickFields(req.body, BLOG_ALLOWED_FIELDS);
+    const slug =
+      payload.slug ||
+      payload.title?.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
     const post = await BlogPost.create({
-      ...req.body,
+      ...payload,
       slug,
-      isPublished: true
+      isPublished: payload.isPublished !== undefined ? Boolean(payload.isPublished) : true
     });
     res.status(201).json({ success: true, data: post });
   } catch (error) {
@@ -102,7 +128,8 @@ export const createBlogPost = async (req, res, next) => {
 
 export const updateBlogPost = async (req, res, next) => {
   try {
-    const post = await BlogPost.findByIdAndUpdate(req.params.id, req.body, {
+    const payload = pickFields(req.body, BLOG_ALLOWED_FIELDS);
+    const post = await BlogPost.findByIdAndUpdate(req.params.id, payload, {
       new: true,
       runValidators: true
     });

@@ -1,13 +1,77 @@
 import React from "react";
 import { Link, useLocation } from "react-router-dom";
-import littroiHeroImg from "../../assets/littroi-hero-page.png";
+import { SITE_CONFIG } from "../../utils/constants";
+import { isTealRoute } from "../../utils/theme";
+import wordmarkImg from "../../assets/littroi-wordmark.png";
+
+// Official brand glyphs, drawn in the current text colour
+const SOCIAL_LINKS = [
+  {
+    label: "Instagram",
+    href: SITE_CONFIG.socials.instagram,
+    viewBox: "0 0 448 512",
+    path: "M224.1 141c-63.6 0-114.9 51.3-114.9 114.9s51.3 114.9 114.9 114.9S339 319.5 339 255.9 287.7 141 224.1 141zm0 189.6c-41.1 0-74.7-33.5-74.7-74.7s33.5-74.7 74.7-74.7 74.7 33.5 74.7 74.7-33.6 74.7-74.7 74.7zm146.4-194.3c0 14.9-12 26.8-26.8 26.8-14.9 0-26.8-12-26.8-26.8s12-26.8 26.8-26.8 26.8 12 26.8 26.8zm76.1 27.2c-1.7-35.9-9.9-67.7-36.2-93.9-26.2-26.2-58-34.4-93.9-36.2-37-2.1-147.9-2.1-184.9 0-35.8 1.7-67.6 9.9-93.9 36.1s-34.4 58-36.2 93.9c-2.1 37-2.1 147.9 0 184.9 1.7 35.9 9.9 67.7 36.2 93.9s58 34.4 93.9 36.2c37 2.1 147.9 2.1 184.9 0 35.9-1.7 67.7-9.9 93.9-36.2 26.2-26.2 34.4-58 36.2-93.9 2.1-37 2.1-147.8 0-184.8zM398.8 388c-7.8 19.6-22.9 34.7-42.6 42.6-29.5 11.7-99.5 9-132.1 9s-102.7 2.6-132.1-9c-19.6-7.8-34.7-22.9-42.6-42.6-11.7-29.5-9-99.5-9-132.1s-2.6-102.7 9-132.1c7.8-19.6 22.9-34.7 42.6-42.6 29.5-11.7 99.5-9 132.1-9s102.7-2.6 132.1 9c19.6 7.8 34.7 22.9 42.6 42.6 11.7 29.5 9 99.5 9 132.1s2.7 102.7-9 132.1z",
+  },
+  {
+    label: "YouTube",
+    href: SITE_CONFIG.socials.youtube,
+    viewBox: "0 0 576 512",
+    path: "M549.655 124.083c-6.281-23.65-24.787-42.276-48.284-48.597C458.781 64 288 64 288 64S117.22 64 74.629 75.486c-23.497 6.322-42.003 24.947-48.284 48.597-11.412 42.867-11.412 132.305-11.412 132.305s0 89.438 11.412 132.305c6.281 23.65 24.787 41.5 48.284 47.821C117.22 448 288 448 288 448s170.78 0 213.371-11.486c23.497-6.321 42.003-24.171 48.284-47.821 11.412-42.867 11.412-132.305 11.412-132.305s0-89.438-11.412-132.305zm-317.51 213.508V175.185l142.739 81.205-142.739 81.201z",
+  },
+  {
+    label: "LinkedIn",
+    href: SITE_CONFIG.socials.linkedin,
+    viewBox: "0 0 448 512",
+    path: "M416 32H31.9C14.3 32 0 46.5 0 64.3v383.4C0 465.5 14.3 480 31.9 480H416c17.6 0 32-14.5 32-32.3V64.3c0-17.8-14.4-32.3-32-32.3zM135.4 416H69V202.2h66.5V416zm-33.2-243c-21.3 0-38.5-17.3-38.5-38.5S80.9 96 102.2 96c21.2 0 38.5 17.3 38.5 38.5 0 21.3-17.2 38.5-38.5 38.5zm282.1 243h-66.4V312c0-24.8-.5-56.7-34.5-56.7-34.6 0-39.9 27-39.9 54.9V416h-66.4V202.2h63.7v29.2h.9c8.9-16.8 30.6-34.5 62.9-34.5 67.2 0 79.7 44.3 79.7 101.9V416z",
+  },
+];
+
+// Teal pages: transparent over the page's teal gradient, white only, Syne + Benzine headlines, Poppins body.
+// Other pages keep the gold editorial theme.
+const THEMES = {
+  home: {
+    footer: "bg-transparent text-white border-white/10",
+    font: "font-poppins",
+    serif: "'Syne', 'Benzin', sans-serif",
+    rule: "bg-white/40",
+    eyebrow: "text-white/60",
+    heading: "text-white",
+    body: "text-white/70",
+    primary: "bg-white text-[#000A0A] hover:bg-white/85",
+    secondary:
+      "border-white/30 text-white hover:border-white hover:bg-white/10",
+    linkActive: "text-white",
+    link: "text-white/65 hover:text-white",
+    social: "hover:text-white",
+    divider: "border-white/10",
+  },
+  default: {
+    footer: "bg-[#080808] text-[#F5F1E8] border-[#B6A58C]/15",
+    font: "font-dm",
+    serif: "'Cormorant Garamond', Georgia, serif",
+    rule: "bg-[#C7A878]",
+    eyebrow: "text-[#C7A878]",
+    heading: "text-[#F5F1E8]",
+    body: "text-[#A5A5A5]",
+    primary: "bg-[#C7A878] text-[#080808] hover:bg-[#D4B88B]",
+    secondary:
+      "border-[#B6A58C]/35 text-[#F5F1E8] hover:border-[#C7A878] hover:text-[#C7A878]",
+    linkActive: "text-[#C7A878]",
+    link: "text-[#A5A5A5] hover:text-[#F5F1E8]",
+    social: "hover:text-[#C7A878]",
+    divider: "border-[#B6A58C]/15",
+  },
+};
 
 export function Footer() {
   const location = useLocation();
+  const isTeal = isTealRoute(location.pathname);
+  const t = isTeal ? THEMES.home : THEMES.default;
 
   const navLinks = [
     { name: "Home", path: "/" },
     { name: "About us", path: "/about-us" },
+    { name: "Our work", path: "/our-work" },
     { name: "Case studies", path: "/case-studies" },
     { name: "Testimonials", path: "/testimonials" },
     { name: "Careers", path: "/careers" },
@@ -16,60 +80,90 @@ export function Footer() {
     { name: "Legal & Policies", path: "/legal-policies" },
   ];
 
+  const scrollToTop = () => {
+    window.scrollTo({ top: 0, left: 0, behavior: "smooth" });
+  };
+
   return (
     <footer
-      className="elementor-element elementor-element-a2b4365 e-con-full e-flex wpr-particle-no wpr-jarallax-no wpr-parallax-no wpr-sticky-section-no wpr-column-slider-no wpr-equal-height-no e-con e-parent e-lazyloaded bg-black text-white relative pt-16 sm:pt-24 4xl:pt-36 pb-0 overflow-hidden select-none"
-      data-id="a2b4365"
-      data-element_type="container"
-      data-e-type="container"
+      className={`${t.footer} relative border-t pt-12 sm:pt-24 pb-0 overflow-hidden select-none`}
     >
-      <div className="max-w-[1440px] 3xl:max-w-[1720px] 4xl:max-w-[2160px] w-full mx-auto px-6 sm:px-10 lg:px-14 4xl:px-16 pb-12 sm:pb-16 4xl:pb-24">
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-10 lg:gap-16 4xl:gap-24 items-start">
-          {/* Column 1: Build Right With Littroi (strictly ONE LINE) + Solid Green Book a Call Button */}
-          <div className="md:col-span-6 flex flex-col items-start space-y-6 max-w-[560px] 4xl:max-w-[760px]">
+      <div className="max-w-[1440px] 3xl:max-w-[1720px] 4xl:max-w-[2160px] w-full mx-auto px-6 sm:px-10 lg:px-14 4xl:px-16 pb-10 sm:pb-20">
+        <div className="grid grid-cols-2 md:grid-cols-12 gap-x-6 gap-y-10 lg:gap-16 items-start">
+          {/* Column 1: Build Right With Littroi + Book a Call Pill */}
+          <div className="col-span-2 md:col-span-6 flex flex-col items-start space-y-5 sm:space-y-6 max-w-[580px]">
             <h2
-              className="m-0 text-white whitespace-normal sm:whitespace-nowrap leading-tight sm:leading-none 4xl:text-[54px]"
+              className={`${t.heading} uppercase leading-[1.02]`}
               style={{
-                fontFamily: "'Syne', sans-serif",
-                fontSize: "clamp(24px, 3.4vw, 48px)",
-                fontWeight: 700,
+                fontFamily: t.serif,
+                fontSize: isTeal
+                  ? "clamp(30px, 3.6vw, 50px)"
+                  : "clamp(34px, 4.2vw, 58px)",
+                fontWeight: 500,
                 letterSpacing: "-0.01em",
               }}
             >
-              Build Right With Littroi
+              BUILD YOUR LEGACY WITH{" "}
+              {isTeal ? (
+                <span className="font-syne">Littroi</span>
+              ) : (
+                <span style={{ color: "#C7A878" }}>Littroi</span>
+              )}
             </h2>
 
-            {/* Solid Mint Green Book a Call Bar Button with clean spacing */}
-            <a
-              href="https://calendly.com/littroi-info/strategy-call"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="w-full max-w-[480px] 4xl:max-w-[560px] h-[52px] 4xl:h-[62px] rounded-[10px] bg-[#b3ffc9] text-black font-bold flex items-center justify-center text-base 4xl:text-lg tracking-wide hover:bg-[#9effba] hover:shadow-[0_0_30px_rgba(179,255,201,0.4)] transition-all duration-300 hover:scale-[1.01] mt-3"
-              style={{ fontFamily: "'Syne', sans-serif" }}
+            <p
+              className={`${t.font} font-light ${t.body} text-sm sm:text-[15px] leading-relaxed max-w-[440px]`}
             >
-              Book a Call
-            </a>
+              Turn your podcast into an inbound growth engine. We take care of
+              production, optimization and distribution to help the right people
+              discover your business, trust your expertise and become potential
+              clients.
+            </p>
+
+            <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2.5 sm:gap-3 pt-1 w-full">
+              <a
+                href={SITE_CONFIG.calendlyUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={`px-3 sm:px-8 py-3.5 rounded-full ${t.primary} ${t.font} text-[10.5px] sm:text-xs font-medium tracking-[0.12em] sm:tracking-[0.18em] uppercase inline-flex items-center justify-center gap-1.5 sm:gap-2 whitespace-nowrap transition-all duration-300`}
+              >
+                Book a Call <span aria-hidden="true">→</span>
+              </a>
+              <Link
+                to="/contact-us"
+                onClick={scrollToTop}
+                className={`px-3 sm:px-7 py-3.5 rounded-full border ${t.secondary} ${t.font} text-[10.5px] sm:text-xs font-medium tracking-[0.12em] sm:tracking-[0.18em] uppercase inline-flex items-center justify-center whitespace-nowrap transition-colors`}
+              >
+                Contact Studio
+              </Link>
+            </div>
           </div>
 
-          {/* Column 2: Vertical Nav Menu */}
-          <div className="md:col-span-3 flex flex-col items-start">
-            <nav aria-label="Menu" className="w-full">
-              <ul className="space-y-2 4xl:space-y-3">
+          {/* Mobile divider separating CTA from directory columns */}
+          <div
+            aria-hidden="true"
+            className={`col-span-2 md:hidden border-t ${t.divider}`}
+          />
+
+          {/* Column 2: Navigation */}
+          <div className="col-span-1 md:col-span-3 flex flex-col items-start">
+            <h3
+              className={`${t.font} text-[11px] font-medium tracking-[0.22em] uppercase ${t.eyebrow} mb-4 m-0`}
+            >
+              NAVIGATION
+            </h3>
+            <nav aria-label="Footer Menu" className="w-full">
+              <ul className="space-y-2.5">
                 {navLinks.map((item) => {
                   const isActive = location.pathname === item.path;
                   return (
                     <li key={item.path}>
                       <Link
                         to={item.path}
-                        onClick={() => window.scrollTo({ top: 0, left: 0, behavior: "smooth" })}
-                        className={`text-sm 4xl:text-base transition-colors duration-200 block ${
-                          isActive
-                            ? "text-[#b3ffc9] font-semibold"
-                            : "text-white/70 hover:text-[#b3ffc9]"
+                        onClick={scrollToTop}
+                        className={`${t.font} text-sm transition-colors duration-200 block ${
+                          isActive ? `${t.linkActive} font-medium` : t.link
                         }`}
-                        style={{
-                          fontFamily: "'Syne', sans-serif",
-                        }}
                       >
                         {item.name}
                       </Link>
@@ -80,91 +174,103 @@ export function Footer() {
             </nav>
           </div>
 
-          {/* Column 3: Location & Solid Green Social Icon Squares (Centered Vertically in Height) */}
-          <div className="md:col-span-3 flex flex-col items-start justify-center self-center space-y-4">
-            <h3
-              className="m-0 text-white/80 text-xs font-semibold tracking-wider text-left"
-              style={{ fontFamily: "'Syne', sans-serif" }}
-            >
-              Bareilly, India
-            </h3>
-
-            {/* Social Icons (Official OG Brand Logos & Colors) */}
-            <div className="flex items-center justify-start gap-2.5">
-              {/* Instagram — Official Gradient */}
+          {/* Column 3: Studio Info & Socials */}
+          <div className="col-span-1 md:col-span-3 flex flex-col items-start space-y-6 min-w-0">
+            <div className="w-full min-w-0">
+              <h3
+                className={`${t.font} text-[11px] font-medium tracking-[0.22em] uppercase ${t.eyebrow} mb-3 m-0`}
+              >
+                STUDIO
+              </h3>
+              <p className={`${t.font} text-sm ${t.body} m-0`}>
+                Bareilly, India
+              </p>
               <a
-                href="https://www.instagram.com/littroi/"
+                href={`mailto:${SITE_CONFIG.email}`}
+                className={`${t.font} text-sm ${t.link} transition-colors block mt-1.5 break-all`}
+              >
+                {SITE_CONFIG.email}
+              </a>
+              <a
+                href={`https://wa.me/${SITE_CONFIG.phone.replace(/\D/g, "")}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-8 h-8 rounded-[8px] text-white flex items-center justify-center hover:scale-110 hover:shadow-[0_0_18px_rgba(225,48,108,0.6)] transition-all duration-300 shadow-md"
-                style={{
-                  background: "radial-gradient(circle at 30% 107%, #fdf497 0%, #fdf497 5%, #fd5949 45%, #d6249f 60%, #285AEB 90%)",
-                }}
-                aria-label="Instagram"
+                className={`${t.font} text-sm ${t.link} transition-colors block mt-1.5`}
               >
-                <svg className="w-4 h-4 fill-white" viewBox="0 0 448 512">
-                  <path d="M224.1 141c-63.6 0-114.9 51.3-114.9 114.9s51.3 114.9 114.9 114.9S339 319.5 339 255.9 287.7 141 224.1 141zm0 189.6c-41.1 0-74.7-33.5-74.7-74.7s33.5-74.7 74.7-74.7 74.7 33.5 74.7 74.7-33.6 74.7-74.7 74.7zm146.4-194.3c0 14.9-12 26.8-26.8 26.8-14.9 0-26.8-12-26.8-26.8s12-26.8 26.8-26.8 26.8 12 26.8 26.8zm76.1 27.2c-1.7-35.9-9.9-67.7-36.2-93.9-26.2-26.2-58-34.4-93.9-36.2-37-2.1-147.9-2.1-184.9 0-35.8 1.7-67.6 9.9-93.9 36.1s-34.4 58-36.2 93.9c-2.1 37-2.1 147.9 0 184.9 1.7 35.9 9.9 67.7 36.2 93.9s58 34.4 93.9 36.2c37 2.1 147.9 2.1 184.9 0 35.9-1.7 67.7-9.9 93.9-36.2 26.2-26.2 34.4-58 36.2-93.9 2.1-37 2.1-147.8 0-184.8zM398.8 388c-7.8 19.6-22.9 34.7-42.6 42.6-29.5 11.7-99.5 9-132.1 9s-102.7 2.6-132.1-9c-19.6-7.8-34.7-22.9-42.6-42.6-11.7-29.5-9-99.5-9-132.1s-2.6-102.7 9-132.1c7.8-19.6 22.9-34.7 42.6-42.6 29.5-11.7 99.5-9 132.1-9s102.7-2.6 132.1 9c19.6 7.8 34.7 22.9 42.6 42.6 11.7 29.5 9 99.5 9 132.1s2.7 102.7-9 132.1z" />
-                </svg>
+                Talk on WhatsApp
               </a>
+            </div>
 
-              {/* Facebook — Official Blue */}
-              <a
-                href="https://www.facebook.com/people/Littroius/61572722251178/"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-8 h-8 rounded-[8px] bg-[#1877F2] text-white flex items-center justify-center hover:bg-[#166fe5] hover:scale-110 hover:shadow-[0_0_18px_rgba(24,119,242,0.6)] transition-all duration-300 shadow-md"
-                aria-label="Facebook"
+            <div>
+              <h3
+                className={`${t.font} text-[11px] font-medium tracking-[0.22em] uppercase ${t.eyebrow} mb-3 m-0`}
               >
-                <svg className="w-4 h-4 fill-white" viewBox="0 0 512 512">
-                  <path d="M504 256C504 119 393 8 256 8S8 119 8 256c0 123.78 90.69 226.38 209.25 245V327.69h-63V256h63v-54.64c0-62.15 37-96.48 93.67-96.48 27.14 0 55.52 4.84 55.52 4.84v61h-31.28c-30.8 0-40.41 19.12-40.41 38.73V256h68.78l-11 71.69h-57.78V501C413.31 482.38 504 379.78 504 256z" />
-                </svg>
-              </a>
-
-              {/* YouTube — Official Red */}
-              <a
-                href="https://www.youtube.com/@Littroi"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-8 h-8 rounded-[8px] bg-[#FF0000] text-white flex items-center justify-center hover:bg-[#e60000] hover:scale-110 hover:shadow-[0_0_18px_rgba(255,0,0,0.6)] transition-all duration-300 shadow-md"
-                aria-label="Youtube"
-              >
-                <svg className="w-4 h-4 fill-white" viewBox="0 0 576 512">
-                  <path d="M549.655 124.083c-6.281-23.65-24.787-42.276-48.284-48.597C458.781 64 288 64 288 64S117.22 64 74.629 75.486c-23.497 6.322-42.003 24.947-48.284 48.597-11.412 42.867-11.412 132.305-11.412 132.305s0 89.438 11.412 132.305c6.281 23.65 24.787 41.5 48.284 47.821C117.22 448 288 448 288 448s170.78 0 213.371-11.486c23.497-6.321 42.003-24.171 48.284-47.821 11.412-42.867 11.412-132.305 11.412-132.305s0-89.438-11.412-132.305zm-317.51 213.508V175.185l142.739 81.205-142.739 81.201z" />
-                </svg>
-              </a>
-
-              {/* LinkedIn — Official Blue */}
-              <a
-                href="https://www.linkedin.com/company/littroi"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-8 h-8 rounded-[8px] bg-[#0A66C2] text-white flex items-center justify-center hover:bg-[#095196] hover:scale-110 hover:shadow-[0_0_18px_rgba(10,102,194,0.6)] transition-all duration-300 shadow-md"
-                aria-label="Linkedin"
-              >
-                <svg className="w-4 h-4 fill-white" viewBox="0 0 448 512">
-                  <path d="M416 32H31.9C14.3 32 0 46.5 0 64.3v383.4C0 465.5 14.3 480 31.9 480H416c17.6 0 32-14.5 32-32.3V64.3c0-17.8-14.4-32.3-32-32.3zM135.4 416H69V202.2h66.5V416zm-33.2-243c-21.3 0-38.5-17.3-38.5-38.5S80.9 96 102.2 96c21.2 0 38.5 17.3 38.5 38.5 0 21.3-17.2 38.5-38.5 38.5zm282.1 243h-66.4V312c0-24.8-.5-56.7-34.5-56.7-34.6 0-39.9 27-39.9 54.9V416h-66.4V202.2h63.7v29.2h.9c8.9-16.8 30.6-34.5 62.9-34.5 67.2 0 79.7 44.3 79.7 101.9V416z" />
-                </svg>
-              </a>
+                SOCIAL
+              </h3>
+              <div className="flex flex-wrap gap-2.5 sm:gap-3">
+                {SOCIAL_LINKS.map((social) => (
+                  <a
+                    key={social.label}
+                    href={social.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`Littroi on ${social.label}`}
+                    title={social.label}
+                    className={`group flex h-10 w-10 sm:h-11 sm:w-11 items-center justify-center rounded-full border border-white/25 ${t.body} transition-all duration-300 hover:-translate-y-0.5 hover:border-white hover:bg-white hover:text-[#000A0A]`}
+                  >
+                    <svg
+                      viewBox={social.viewBox}
+                      aria-hidden="true"
+                      className="h-4 w-4 sm:h-[17px] sm:w-[17px] fill-current transition-transform duration-300 group-hover:scale-110"
+                    >
+                      <path d={social.path} />
+                    </svg>
+                  </a>
+                ))}
+              </div>
             </div>
           </div>
         </div>
       </div>
 
-      {/* Giant LITTROI Hero Image with smooth up-down transition and top spacing */}
+      {/* Monumental logo wordmark */}
       <div
-        className="w-full overflow-hidden flex items-end justify-center pointer-events-none select-none px-2 sm:px-4 mt-6 sm:mt-12"
-        style={{ animation: "floatUpDown 3.8s ease-in-out infinite" }}
+        className={`border-t ${t.divider} max-w-[1440px] 3xl:max-w-[1720px] 4xl:max-w-[2160px] mx-auto px-6 sm:px-10 lg:px-14 pt-10 sm:pt-16 pb-8 text-center`}
       >
         <img
-          src={littroiHeroImg}
+          src={wordmarkImg}
           alt="Littroi"
-          className="w-full max-w-full h-auto object-contain block mx-auto opacity-100"
-          style={{
-            maxHeight: "45vh",
-            userSelect: "none",
-            pointerEvents: "none",
-          }}
+          width={2400}
+          height={404}
+          loading="lazy"
+          decoding="async"
+          draggable={false}
+          className="block mx-auto w-full max-w-275 h-auto select-none opacity-90"
         />
+
+        <div
+          className={`mt-7 sm:mt-8 pt-6 border-t ${t.divider} flex flex-col sm:flex-row items-center justify-between gap-3.5 sm:gap-4 ${t.font} text-[10px] sm:text-[11px] tracking-[0.14em] sm:tracking-[0.2em] uppercase ${t.body}`}
+        >
+          <span className="text-center">
+            © 2026 LITTROI. ALL RIGHTS RESERVED.
+          </span>
+          <div className="flex items-center justify-between w-full sm:w-auto sm:contents">
+            <Link
+              to="/legal-policies"
+              onClick={scrollToTop}
+              className={`${t.social} transition-colors`}
+            >
+              PRIVACY · TERMS
+            </Link>
+            <button
+              type="button"
+              onClick={scrollToTop}
+              className={`${t.social} transition-colors cursor-pointer`}
+            >
+              BACK TO TOP ↑
+            </button>
+          </div>
+        </div>
       </div>
     </footer>
   );

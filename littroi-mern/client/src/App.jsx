@@ -3,16 +3,20 @@ import { Routes, Route, Navigate } from "react-router-dom";
 import { MainLayout } from "./layouts/MainLayout";
 import { Home } from "./pages/Home";
 
-// Route code-splitting: Heavy subpages and Admin dashboard loaded on demand
-const About = lazy(() => import("./pages/About").then((m) => ({ default: m.About })));
-const CaseStudies = lazy(() => import("./pages/CaseStudies").then((m) => ({ default: m.CaseStudies })));
+import { pageImports } from "./routes/pageImports";
+
+// Route code-splitting: Heavy subpages and Admin dashboard loaded on demand.
+// Pages linked from the navbar load through pageImports, so a hovered link's page is already fetched.
+const About = lazy(() => pageImports["/about-us"]().then((m) => ({ default: m.About })));
+const OurWork = lazy(() => pageImports["/our-work"]().then((m) => ({ default: m.OurWork })));
+const CaseStudies = lazy(() => pageImports["/case-studies"]().then((m) => ({ default: m.CaseStudies })));
 const CaseStudyDetail = lazy(() => import("./pages/CaseStudyDetail").then((m) => ({ default: m.CaseStudyDetail })));
-const Careers = lazy(() => import("./pages/Careers").then((m) => ({ default: m.Careers })));
-const Blog = lazy(() => import("./pages/Blog").then((m) => ({ default: m.Blog })));
+const Careers = lazy(() => pageImports["/careers"]().then((m) => ({ default: m.Careers })));
+const Blog = lazy(() => pageImports["/blog"]().then((m) => ({ default: m.Blog })));
 const BlogPost = lazy(() => import("./pages/BlogPost").then((m) => ({ default: m.BlogPost })));
-const Contact = lazy(() => import("./pages/Contact").then((m) => ({ default: m.Contact })));
-const Testimonials = lazy(() => import("./pages/Testimonials").then((m) => ({ default: m.Testimonials })));
-const LegalPolicies = lazy(() => import("./pages/LegalPolicies").then((m) => ({ default: m.LegalPolicies })));
+const Contact = lazy(() => pageImports["/contact-us"]().then((m) => ({ default: m.Contact })));
+const Testimonials = lazy(() => pageImports["/testimonials"]().then((m) => ({ default: m.Testimonials })));
+const LegalPolicies = lazy(() => pageImports["/legal-policies"]().then((m) => ({ default: m.LegalPolicies })));
 const Admin = lazy(() => import("./pages/Admin").then((m) => ({ default: m.Admin })));
 const NotFound = lazy(() => import("./pages/NotFound").then((m) => ({ default: m.NotFound })));
 
@@ -59,6 +63,7 @@ export function App() {
           <Route path="/about" element={<Navigate to="/about-us" replace />} />
           <Route path="/about-us-2" element={<Navigate to="/about-us" replace />} />
           <Route path="/about-2" element={<Navigate to="/about-us" replace />} />
+          <Route path="/our-work" element={<OurWork />} />
           <Route path="/case-studies" element={<CaseStudies />} />
           <Route path="/case-studies/:slug" element={<CaseStudyDetail />} />
           <Route path="/testimonials" element={<Testimonials />} />

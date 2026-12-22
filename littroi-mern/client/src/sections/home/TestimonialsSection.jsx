@@ -1,129 +1,40 @@
-import React, { useEffect, useState, useRef } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import React, { useEffect, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import { Link } from "react-router-dom";
-import { ArrowRight, Star, Quote, Sparkles, CheckCircle2 } from "lucide-react";
+import { ArrowLeft, ArrowRight, CheckCircle2, Star } from "lucide-react";
 import { testimonialsAPI } from "../../services/api";
+import { cldImage } from "../../utils/cloudinary";
 
-import avatarMarc from "../../assets/Group 1100.png";
-import avatarSpencer from "../../assets/Group 1082.png";
-import avatarHarrison from "../../assets/Group 1079.png";
+import avatarMarc from "../../assets/Group 1100.webp";
+import avatarSpencer from "../../assets/Group 1082.webp";
+import avatarHarrison from "../../assets/Group 1079.webp";
 
-/**
- * Interactive Cursor Spotlight Card
- */
-function HomeSpotlightCard({ children, className = "" }) {
-  const cardRef = useRef(null);
-  const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
-  const [isHovered, setIsHovered] = useState(false);
-
-  const handleMouseMove = (e) => {
-    if (!cardRef.current) return;
-    const rect = cardRef.current.getBoundingClientRect();
-    setMousePos({
-      x: e.clientX - rect.left,
-      y: e.clientY - rect.top,
-    });
-  };
-
-  return (
-    <div
-      ref={cardRef}
-      onMouseMove={handleMouseMove}
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
-      className={`relative rounded-3xl overflow-hidden bg-[#0a0a0a] border border-white/10 transition-colors duration-300 ${className}`}
-    >
-      <div
-        className="pointer-events-none absolute inset-0 transition-opacity duration-300"
-        style={{
-          opacity: isHovered ? 1 : 0,
-          background: `radial-gradient(400px circle at ${mousePos.x}px ${mousePos.y}px, rgba(179, 255, 201, 0.12), transparent 60%)`,
-        }}
-      />
-      <div className="relative z-10">{children}</div>
-    </div>
+function extractVideoId(item) {
+  if (!item) return "";
+  if (item.videoId) return item.videoId;
+  if (!item.videoUrl) return "";
+  const match = item.videoUrl.match(
+    /(?:youtu\.be\/|youtube\.com\/(?:embed\/|v\/|watch\?v=|watch\?.+&v=|shorts\/))([\w-]{11})/
   );
+  return match?.[1] || "";
 }
 
-/**
- * TestimonialVideoEmbed
- * Autopauses YouTube video iframe when scrolled out of viewport
- */
-function TestimonialVideoEmbed({ vidId, title }) {
-  const iframeRef = useRef(null);
-  const containerRef = useRef(null);
-
-  useEffect(() => {
-    const container = containerRef.current;
-    if (!container) return;
-
-    const pause = () => {
-      if (iframeRef.current?.contentWindow) {
-        try {
-          iframeRef.current.contentWindow.postMessage(
-            JSON.stringify({ event: "command", func: "pauseVideo", args: [] }),
-            "*"
-          );
-        } catch {
-          // ignore
-        }
-      }
-    };
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const entry = entries[0];
-        if (!entry.isIntersecting || entry.intersectionRatio < 0.15) {
-          pause();
-        }
-      },
-      { threshold: [0, 0.15] }
-    );
-
-    observer.observe(container);
-
-    const handleScroll = () => {
-      if (!containerRef.current) return;
-      const rect = containerRef.current.getBoundingClientRect();
-      const winH = window.innerHeight || document.documentElement.clientHeight;
-      if (rect.bottom < 0 || rect.top > winH) {
-        pause();
-      }
-    };
-
-    window.addEventListener("scroll", handleScroll, { passive: true });
-
-    return () => {
-      observer.disconnect();
-      window.removeEventListener("scroll", handleScroll);
-    };
-  }, []);
-
-  const originParam =
-    typeof window !== "undefined" && window.location.origin
-      ? `&origin=${encodeURIComponent(window.location.origin)}`
-      : "";
-
-  return (
-    <div ref={containerRef} className="w-full h-full relative">
-      <iframe
-        ref={iframeRef}
-        src={`https://www.youtube.com/embed/${vidId}?controls=1&rel=0&playsinline=0&enablejsapi=1${originParam}`}
-        title={title}
-        loading="lazy"
-        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-        allowFullScreen
-        frameBorder="0"
-        style={{ display: "block" }}
-        className="w-full h-full border-none block"
-      />
-    </div>
-  );
+function getDistinctAvatar(item, idx) {
+  if (item.avatar) return item.avatar;
+  if (item.clientImage) return item.clientImage;
+  const name = (item.name || item.clientName || "").toLowerCase();
+  if (name.includes("spencer")) return avatarSpencer;
+  if (name.includes("harrison") || name.includes("harison")) return avatarHarrison;
+  const pool = [avatarMarc, avatarSpencer, avatarHarrison];
+  return pool[idx % pool.length];
 }
 
 export function TestimonialsSection() {
   const [testimonials, setTestimonials] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [activeIdx, setActiveIdx] = useState(0);
+  const [direction, setDirection] = useState(1);
+  const [playingId, setPlayingId] = useState(null);
 
   useEffect(() => {
     let isMounted = true;
@@ -135,244 +46,325 @@ export function TestimonialsSection() {
           setIsLoading(false);
         }
       })
-      .catch((err) => {
-        console.error("Failed to load dynamic testimonials on home:", err);
+      .catch(() => {
         if (isMounted) setIsLoading(false);
       });
-
     return () => {
       isMounted = false;
     };
   }, []);
 
-  // Home page shows ONLY video testimonials (no text testimonials) limited to 3
-  const videoOnlyTestimonials = testimonials.filter((t) => {
-    const vidId =
-      t.videoId ||
-      (t.videoUrl
-        ? t.videoUrl.match(
-          /(?:youtu\.be\/|youtube\.com\/(?:embed\/|v\/|watch\?v=|watch\?.+&v=|shorts\/))([\w-]{11})/
-        )?.[1]
-        : "");
-    return Boolean(vidId || (t.type === "video" && t.videoUrl));
-  });
+  const cards = testimonials.filter((t) => Boolean(extractVideoId(t) || t.quote || t.testimonial));
+  const total = cards.length;
+  const safeIdx = total > 0 ? ((activeIdx % total) + total) % total : 0;
 
-  const displayTestimonials = videoOnlyTestimonials.slice(0, 3);
+  const stepCard = (dir) => {
+    if (total <= 1) return;
+    setDirection(dir);
+    setPlayingId(null);
+    setActiveIdx((prev) => (prev + dir + total) % total);
+  };
+
+  const getOffsetSlot = (idx) => {
+    if (total <= 1) return 0;
+    let diff = idx - safeIdx;
+    if (diff > total / 2) diff -= total;
+    if (diff < -total / 2) diff += total;
+    return diff;
+  };
+
+  const originParam =
+    typeof window !== "undefined" && window.location.origin
+      ? `&origin=${encodeURIComponent(window.location.origin)}`
+      : "";
 
   return (
     <section
-      className="elementor-element elementor-element-d095e46 e-con-full e-flex wpr-particle-no wpr-jarallax-no wpr-parallax-no wpr-sticky-section-no wpr-column-slider-no wpr-equal-height-no e-con e-parent e-lazyloaded bg-black relative py-20 sm:py-32 overflow-hidden select-none"
-      data-id="d095e46"
-      data-element_type="container"
-      data-e-type="container"
       id="testimonials"
+      className="relative text-white py-20 sm:py-28 border-t border-white/10 overflow-hidden select-none"
     >
-      {/* Subtle Ambient Glow */}
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[500px] bg-[#B3FFC9]/[0.025] rounded-full blur-[140px] pointer-events-none" />
 
-      <div className="max-w-[1400px] 3xl:max-w-[1720px] 4xl:max-w-[2160px] w-full mx-auto px-6 sm:px-10 lg:px-14 4xl:px-16 relative z-10">
-        {/* Header: Client Testimonials */}
-        <div className="w-full mx-auto mb-12 sm:mb-16 4xl:mb-20">
-          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 sm:gap-8">
-            <motion.div
-              initial={{ opacity: 0, x: -80 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true, margin: "-60px" }}
-              transition={{ duration: 1.4, ease: [0.16, 1, 0.3, 1] }}
-            >
-              <h2
-                className="elementor-heading-title elementor-size-default m-0 text-white 4xl:text-6xl"
-                style={{
-                  fontFamily: "'Syne', sans-serif",
-                  fontSize: "clamp(30px, 3.8vw, 46px)",
-                  fontWeight: 800,
-                  lineHeight: 1.1,
-                  letterSpacing: "-0.01em",
-                }}
-              >
-                Client <span style={{ color: "#B3FFC9" }}>Testimonials</span>
-              </h2>
-            </motion.div>
+      <div className="max-w-[1360px] w-full mx-auto px-6 sm:px-10 lg:px-14 relative z-10">
+        {/* Top Monumental Heading */}
+        <div className="text-center max-w-[820px] mx-auto mb-12 sm:mb-16">
 
-            <div className="max-w-[700px] 4xl:max-w-[900px]">
-              <motion.div
-                initial={{ opacity: 0, x: 50 }}
-                whileInView={{ opacity: 1, x: 0 }}
-                viewport={{ once: true, margin: "-60px" }}
-                transition={{ duration: 1.4, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
-              >
-                <p
-                  className="m-0 lg:text-left 4xl:text-[17px]"
-                  style={{
-                    fontFamily: "'benzine', sans-serif",
-                    fontSize: "clamp(12.5px, 1.05vw, 14px)",
-                    fontWeight: 200,
-                    lineHeight: 1.65,
-                    color: "rgba(255, 255, 255, 0.58)",
-                    letterSpacing: "0.015em",
-                  }}
-                >
-                  Real feedback from brands and creators who trust Littroi to scale.<br className="hidden md:inline" />
-                  Our work is built to help ambitious teams stand out and create genuine impact.
-                </p>
-              </motion.div>
-            </div>
-          </div>
+
+          <h2
+            className="m-0 font-inria font-medium text-white"
+            style={{
+              fontFamily: "'Syne', 'Benzin', sans-serif",
+              fontSize: "clamp(38px, 5vw, 72px)",
+              lineHeight: 0.96,
+              letterSpacing: "-0.02em",
+            }}
+          >
+            Client{" "}
+            <span className="font-syne">
+              stories
+            </span>
+          </h2>
         </div>
 
-        {/* Top See More CTA with magnetic transition */}
-
-        {/* Dynamic Testimonials List */}
         {isLoading ? (
-          <div className="py-24 flex flex-col items-center justify-center space-y-4">
-            <div className="w-10 h-10 border-2 border-[#B3FFC9] border-t-transparent rounded-full animate-spin" />
-            <span className="text-xs font-mono text-white/50 tracking-wider uppercase">
+          <div className="py-24 flex flex-col items-center justify-center gap-4">
+            <div className="w-10 h-10 border-2 border-white border-t-transparent rounded-full animate-spin" />
+            <span className="font-poppins text-xs text-white/60 tracking-[0.2em] uppercase">
               Loading client stories...
             </span>
           </div>
-        ) : displayTestimonials.length === 0 ? (
-          <div className="py-16 text-center space-y-3">
-            <p className="text-sm font-mono text-white/50">No video testimonials published yet.</p>
+        ) : total === 0 ? (
+          <div className="py-16 text-center">
+            <p className="font-poppins text-sm text-white/60">
+              No video testimonials published yet.
+            </p>
           </div>
         ) : (
           <>
-            <div className="space-y-16 sm:space-y-24 4xl:space-y-36">
-              <AnimatePresence>
-                {displayTestimonials.map((item, idx) => {
-                  const authorName = item.name || item.clientName || "Client";
-                  const authorRole = item.role || item.clientRole || "";
-                  const quoteText = item.quote || item.testimonial || "";
-                  const avatarSrc = item.avatar || item.clientImage || avatarMarc;
-                  const vidId =
-                    item.videoId ||
-                    (item.videoUrl
-                      ? item.videoUrl.match(
-                        /(?:youtu\.be\/|youtube\.com\/(?:embed\/|v\/|watch\?v=|watch\?.+&v=|shorts\/))([\w-]{11})/
-                      )?.[1]
-                      : "");
-                  const isVideoFirst =
-                    item.videoFirst !== undefined ? item.videoFirst : idx % 2 === 0;
+            {/* Interactive Fanned Split-Card Deck */}
+            <div className="relative mx-auto max-w-[1160px] flex items-center justify-center">
+              {/* Desktop Left Swap Button */}
+              {total > 1 && (
+                <button
+                  type="button"
+                  onClick={() => stepCard(-1)}
+                  aria-label="Previous testimonial"
+                  className="hidden lg:flex group absolute -left-5 xl:-left-7 top-1/2 -translate-y-1/2 z-40 w-14 h-14 rounded-full border border-white/15 bg-white/[0.06] backdrop-blur-md text-white items-center justify-center hover:bg-white hover:text-[#000A0A] hover:border-white transition-all duration-300 cursor-pointer shadow-[0_14px_30px_-10px_rgba(0,0,0,0.35)]"
+                >
+                  <ArrowLeft size={20} className="group-hover:-translate-x-0.5 transition-transform" />
+                </button>
+              )}
 
-                  return (
-                    /* Video Testimonial Row with Left & Right Viewport Fade-In */
-                    <div
-                      key={item._id || item.id || idx}
-                      className={`flex flex-col lg:flex-row items-center justify-between gap-8 lg:gap-14 4xl:gap-20 ${isVideoFirst ? "" : "lg:flex-row-reverse"
-                        }`}
-                    >
-                      {/* Left Column (Video) - Viewport Fade In from Left/Right */}
-                      <motion.div
-                        initial={{ opacity: 0, x: isVideoFirst ? -45 : 45 }}
-                        whileInView={{ opacity: 1, x: 0 }}
-                        viewport={{ once: true, margin: "-50px" }}
-                        transition={{ duration: 0.85, delay: 0.05, ease: [0.25, 1, 0.5, 1] }}
-                        style={{ isolation: "isolate" }}
-                        className="w-full lg:w-1/2 aspect-video rounded-3xl overflow-hidden border border-white/10 bg-[#111111] shadow-[0_20px_60px_rgba(0,0,0,0.8)] group relative isolate"
-                      >
-                        <TestimonialVideoEmbed
-                          vidId={vidId}
-                          title={`${authorName} Testimonial`}
-                        />
-                      </motion.div>
+              {/* Desktop Right Swap Button */}
+              {total > 1 && (
+                <button
+                  type="button"
+                  onClick={() => stepCard(1)}
+                  aria-label="Next testimonial"
+                  className="hidden lg:flex group absolute -right-5 xl:-right-7 top-1/2 -translate-y-1/2 z-40 w-14 h-14 rounded-full border border-white/15 bg-white/[0.06] backdrop-blur-md text-white items-center justify-center hover:bg-white hover:text-[#000A0A] hover:border-white transition-all duration-300 cursor-pointer shadow-[0_14px_30px_-10px_rgba(0,0,0,0.35)]"
+                >
+                  <ArrowRight size={20} className="group-hover:translate-x-0.5 transition-transform" />
+                </button>
+              )}
 
-                      {/* Right Column (Testimonial Quote) - Viewport Fade In from Right/Left */}
+              {/* Card Stack Container */}
+              <div className="relative w-full max-w-[1040px] h-[610px] sm:h-[580px] lg:h-[420px] flex items-center justify-center">
+                <AnimatePresence initial={false} mode="popLayout">
+                  {cards.map((item, idx) => {
+                    const offset = getOffsetSlot(idx);
+                    if (Math.abs(offset) > 2) return null;
+
+                    const isFront = offset === 0;
+                    const authorName = item.name || item.clientName || "Client";
+                    const authorRole = item.role || item.clientRole || "";
+                    const quoteText = (item.quote || item.testimonial || "").split("\n")[0];
+                    const avatarSrc = getDistinctAvatar(item, idx);
+                    const vidId = extractVideoId(item);
+
+                    const xShift = offset * 44;
+                    const rotDeg = offset * 3;
+                    const scale = 1 - Math.abs(offset) * 0.05;
+                    const zIdx = 30 - Math.abs(offset) * 10;
+                    const cardBackground =
+                      offset === 0
+                        ? "linear-gradient(210deg, #00554B 0%, #00302B 45%, #000A0A 100%)"
+                        : Math.abs(offset) === 1
+                          ? "linear-gradient(210deg, #00302B 0%, #000A0A 100%)"
+                          : "#000A0A";
+
+                    return (
                       <motion.div
-                        initial={{ opacity: 0, x: isVideoFirst ? 45 : -45 }}
-                        whileInView={{ opacity: 1, x: 0 }}
-                        viewport={{ once: true, margin: "-50px" }}
-                        transition={{ duration: 0.85, delay: 0.12, ease: [0.25, 1, 0.5, 1] }}
-                        style={{ willChange: "transform, opacity" }}
-                        className="w-full lg:w-1/2 transform-gpu"
+                        key={item._id || item.id || authorName}
+                        style={{ zIndex: zIdx, background: cardBackground }}
+                        initial={{
+                          scale: 0.92,
+                          opacity: 0,
+                          x: direction * 90,
+                          rotate: direction * 4,
+                        }}
+                        animate={{
+                          scale,
+                          opacity: isFront ? 1 : 0.72,
+                          x: xShift,
+                          rotate: rotDeg,
+                        }}
+                        exit={{
+                          scale: 0.9,
+                          opacity: 0,
+                          x: -direction * 110,
+                          rotate: -direction * 5,
+                        }}
+                        transition={{
+                          type: "spring",
+                          stiffness: 260,
+                          damping: 26,
+                        }}
+                        drag={isFront && total > 1 ? "x" : false}
+                        dragConstraints={{ left: 0, right: 0 }}
+                        dragElastic={0.35}
+                        onDragEnd={(_, info) => {
+                          if (info.offset.x < -70 || info.velocity.x < -300) {
+                            stepCard(1);
+                          } else if (info.offset.x > 70 || info.velocity.x > 300) {
+                            stepCard(-1);
+                          }
+                        }}
+                        onClick={() => {
+                          if (!isFront) {
+                            stepCard(offset > 0 ? 1 : -1);
+                          }
+                        }}
+                        className={`absolute inset-0 rounded-2xl border p-5 sm:p-8 lg:p-10 shadow-[0_30px_70px_-20px_rgba(0,0,0,0.7)] overflow-hidden ${isFront
+                          ? "border-white/20 cursor-grab active:cursor-grabbing"
+                          : "border-white/10 cursor-pointer"
+                          }`}
                       >
-                        <HomeSpotlightCard className="p-6 sm:p-8 md:p-11 4xl:p-14 flex flex-col justify-between space-y-6 4xl:space-y-8">
-                          <div className="flex items-center justify-between">
-                            <div className="flex items-center gap-1.5">
-                              <div className="flex text-[#B3FFC9]">
-                                {[...Array(item.rating || 5)].map((_, sIdx) => (
+                        {/* Two Divided Sections: Left/Top = Text, Right/Bottom = Video */}
+                        <div
+                          className={`h-full grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center transition-opacity duration-300 ${isFront ? "opacity-100" : "opacity-0 sm:opacity-20 pointer-events-none"
+                            }`}
+                        >
+                          {/* SECTION 1: TEXT (Rating + Editorial Quote + Author) */}
+                          <div className="lg:col-span-6 h-full flex flex-col justify-between text-left lg:pr-4 lg:border-r lg:border-white/10">
+                            <div className="flex items-center gap-2.5">
+                              <span className="font-poppins text-xs sm:text-sm font-medium text-white">
+                                5.0
+                              </span>
+                              <div className="flex items-center gap-1">
+                                {[0, 1, 2, 3, 4].map((s) => (
                                   <Star
-                                    key={sIdx}
-                                    size={15}
-                                    className="text-[#B3FFC9] fill-[#B3FFC9]"
+                                    key={s}
+                                    size={14}
+                                    className="text-white fill-white"
                                   />
                                 ))}
                               </div>
-                              {item.metric && (
-                                <span className="text-[11px] font-mono text-[#B3FFC9] bg-[#B3FFC9]/10 border border-[#B3FFC9]/20 px-2.5 py-0.5 rounded-full font-bold ml-2">
-                                  {item.metric}
-                                </span>
+                            </div>
+
+                            <blockquote
+                              className="my-4 lg:my-0 font-poppins text-white font-light leading-[1.5] tracking-[-0.01em]"
+                              style={{
+                                fontSize: "clamp(15px, 1.35vw, 19px)",
+                              }}
+                            >
+                              &ldquo;{quoteText}&rdquo;
+                            </blockquote>
+
+                            <div className="pt-4 border-t border-white/10 flex items-center gap-3.5">
+                              <img
+                                src={cldImage(avatarSrc, 240)}
+                                alt={authorName}
+                                loading="lazy"
+                                decoding="async"
+                                className="w-11 h-11 sm:w-12 sm:h-12 rounded-full object-cover border border-white/30 bg-[#000A0A] p-0.5 shrink-0"
+                              />
+                              <div className="min-w-0">
+                                <div className="flex items-center gap-2 flex-wrap">
+                                  <span
+                                    className="text-base sm:text-lg text-white font-normal truncate"
+                                    style={{ fontFamily: "'Syne', 'Benzin', sans-serif" }}
+                                  >
+                                    {authorName}
+                                  </span>
+                                  <span className="inline-flex items-center gap-1 text-[10px] font-poppins uppercase tracking-[0.12em] text-white bg-white/10 px-2 py-0.5 rounded-full shrink-0">
+                                    <CheckCircle2 size={10} /> Verified
+                                  </span>
+                                </div>
+                                <p className="font-poppins text-xs text-white/60 m-0 mt-0.5 truncate">
+                                  {authorRole}
+                                </p>
+                              </div>
+                            </div>
+                          </div>
+
+                          {/* SECTION 2: VIDEO SHOWING DIRECTLY */}
+                          <div className="lg:col-span-6 w-full">
+                            <div className="relative w-full aspect-video rounded-xl overflow-hidden border border-white/15 bg-[#000A0A] shadow-[0_18px_40px_-14px_rgba(0,0,0,0.45)]">
+                              {vidId ? (
+                                isFront && playingId === vidId ? (
+                                  <iframe
+                                    src={`https://www.youtube.com/embed/${vidId}?autoplay=1&controls=1&rel=0&playsinline=1&enablejsapi=1${originParam}`}
+                                    title={`${authorName} Testimonial`}
+                                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                                    allowFullScreen
+                                    frameBorder="0"
+                                    className="w-full h-full border-none block"
+                                  />
+                                ) : (
+                                  <button
+                                    type="button"
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      if (isFront) setPlayingId(vidId);
+                                    }}
+                                    aria-label={`Play ${authorName} testimonial video`}
+                                    className="group/play relative w-full h-full block cursor-pointer border-0 p-0 bg-[#000A0A]"
+                                  >
+                                    <img
+                                      src={`https://img.youtube.com/vi/${vidId}/hqdefault.jpg`}
+                                      alt={`${authorName} Testimonial`}
+                                      loading="lazy"
+                                      decoding="async"
+                                      className={`w-full h-full object-cover transition-transform duration-500 ${isFront ? "opacity-90 group-hover/play:scale-105" : "opacity-70"}`}
+                                    />
+                                    {isFront && (
+                                      <span className="absolute inset-0 flex items-center justify-center bg-black/25 group-hover/play:bg-black/10 transition-colors">
+                                        <span className="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-white text-[#000A0A] flex items-center justify-center pl-1 shadow-[0_14px_34px_-8px_rgba(0,0,0,0.75)] transition-transform duration-300 group-hover/play:scale-110">
+                                          <svg width="20" height="22" viewBox="0 0 20 22" fill="currentColor" aria-hidden="true">
+                                            <path d="M18.5 9.27a2 2 0 0 1 0 3.46L4 21.1A2 2 0 0 1 1 19.37V2.63A2 2 0 0 1 4 .9l14.5 8.37Z" />
+                                          </svg>
+                                        </span>
+                                      </span>
+                                    )}
+                                  </button>
+                                )
+                              ) : (
+                                <div className="w-full h-full flex items-center justify-center font-poppins text-xs text-white/60 uppercase tracking-widest">
+                                  Client Story
+                                </div>
                               )}
                             </div>
-                            <Quote
-                              size={28}
-                              className="text-white/10 hover:text-[#B3FFC9]/30 transition-colors duration-300"
-                            />
                           </div>
-
-                          <p
-                            className="text-gray-200 text-sm sm:text-base 4xl:text-[19px] leading-relaxed 4xl:leading-[1.8] whitespace-pre-line m-0"
-                            style={{
-                              fontFamily: "'benzine', sans-serif",
-                              fontSize: "clamp(14px, 1.1vw, 16px)",
-                              fontWeight: 300,
-                              lineHeight: 1.75,
-                              color: "rgba(255, 255, 255, 0.88)",
-                            }}
-                          >
-                            "{quoteText}"
-                          </p>
-
-                          <div className="flex items-center gap-4 pt-4 border-t border-white/10">
-                            <img
-                              src={avatarSrc}
-                              alt={authorName}
-                              className="w-14 h-14 4xl:w-18 4xl:h-18 rounded-full object-cover border border-white/15 bg-white/5 p-0.5 shadow-md shrink-0"
-                              onError={(e) => {
-                                e.target.src = avatarMarc;
-                              }}
-                            />
-                            <div className="min-w-0">
-                              <div className="flex items-center gap-2">
-                                <h4
-                                  className="text-base sm:text-lg 4xl:text-xl font-bold text-white tracking-wide truncate m-0"
-                                  style={{ fontFamily: "'Syne', sans-serif" }}
-                                >
-                                  {authorName}
-                                </h4>
-                                <span className="inline-flex items-center gap-1 text-[11px] font-mono text-[#B3FFC9] bg-[#B3FFC9]/10 px-2 py-0.5 rounded-full shrink-0">
-                                  <CheckCircle2 size={11} /> Verified
-                                </span>
-                              </div>
-                              <p
-                                className="text-xs 4xl:text-sm text-gray-400 font-mono tracking-wide mt-1 truncate m-0"
-                                style={{ fontFamily: "'benzine', 'Syne', sans-serif" }}
-                              >
-                                {authorRole}
-                              </p>
-                            </div>
-                          </div>
-                        </HomeSpotlightCard>
+                        </div>
                       </motion.div>
-                    </div>
-                  );
-                })}
-              </AnimatePresence>
+                    );
+                  })}
+                </AnimatePresence>
+              </div>
             </div>
 
-            {/* =========================================================================
-                BOTTOM REDIRECT CALL TO ACTION: SEE MORE TESTIMONIALS
-               ========================================================================= */}
-            <div className="mt-16 sm:mt-24 4xl:mt-32 pt-10 border-t border-white/10 flex items-center justify-center">
+            {/* Mobile/Tablet Controls + Counter + See More Link */}
+            <div className="mt-8 sm:mt-10 flex flex-col sm:flex-row items-center justify-center gap-5">
+              {total > 1 && (
+                <div className="flex items-center gap-3">
+                  <button
+                    type="button"
+                    onClick={() => stepCard(-1)}
+                    aria-label="Previous testimonial"
+                    className="lg:hidden w-11 h-11 rounded-full border border-white/15 bg-white/[0.06] text-white flex items-center justify-center hover:bg-white hover:text-[#000A0A] transition-colors cursor-pointer"
+                  >
+                    <ArrowLeft size={17} />
+                  </button>
+
+
+
+                  <button
+                    type="button"
+                    onClick={() => stepCard(1)}
+                    aria-label="Next testimonial"
+                    className="lg:hidden w-11 h-11 rounded-full border border-white/15 bg-white/[0.06] text-white flex items-center justify-center hover:bg-white hover:text-[#000A0A] transition-colors cursor-pointer"
+                  >
+                    <ArrowRight size={17} />
+                  </button>
+                </div>
+              )}
+
               <Link
                 to="/testimonials"
                 onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-                className="group inline-flex items-center gap-3 px-8 4xl:px-11 py-3.5 4xl:py-4.5 rounded-full border border-white/20 text-white hover:bg-[#B3FFC9] hover:text-black hover:border-[#B3FFC9] text-xs 4xl:text-sm font-bold uppercase tracking-wider transition-all duration-300 hover:shadow-[0_0_30px_rgba(179,255,201,0.35)] hover:scale-105"
-                style={{ fontFamily: "'Syne', sans-serif" }}
+                className="group inline-flex items-center gap-2.5 px-7 py-3 rounded-full border border-white/20 bg-white/[0.04] text-white hover:bg-white hover:text-[#000A0A] hover:border-white font-poppins text-[11px] font-medium uppercase tracking-[0.16em] transition-all duration-300"
               >
                 <span>See More Testimonials</span>
-                <ArrowRight
-                  size={15}
-                  className="transform group-hover:translate-x-1.5 transition-transform duration-300 text-white group-hover:text-black"
-                />
+                <ArrowRight size={14} className="group-hover:translate-x-1 transition-transform" />
               </Link>
             </div>
           </>

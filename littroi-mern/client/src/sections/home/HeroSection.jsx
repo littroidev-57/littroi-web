@@ -1,6 +1,6 @@
 import React from "react";
 import { motion } from "framer-motion";
-import heroBannerImg from "../../assets/littroi-hero-page.png";
+import heroBannerImg from "../../assets/littroi-wordmark.png";
 
 export function HeroSection() {
   const scrollToVideo = () => {
@@ -12,7 +12,7 @@ export function HeroSection() {
     <>
       {/* ── elementor-element-7938d47: Hero Full 100vh Viewport Container ── */}
       <section
-        className="elementor-element elementor-element-7938d47 e-con-full e-flex wpr-particle-no wpr-jarallax-no wpr-parallax-no wpr-sticky-section-no wpr-column-slider-no wpr-equal-height-no e-con e-parent e-lazyloaded relative bg-[#000000] overflow-hidden flex flex-col items-center justify-between w-full select-none min-h-[100svh] h-[100svh] py-6 sm:py-8 lg:py-10"
+        className="elementor-element elementor-element-7938d47 e-con-full e-flex wpr-particle-no wpr-jarallax-no wpr-parallax-no wpr-sticky-section-no wpr-column-slider-no wpr-equal-height-no e-con e-parent e-lazyloaded relative bg-[#080808] overflow-hidden flex flex-col items-center justify-between w-full select-none min-h-[100svh] h-[100svh] py-6 sm:py-8 lg:py-10"
         data-id="7938d47"
         data-element_type="container"
         data-e-type="container"
@@ -42,11 +42,11 @@ export function HeroSection() {
             transition={{ duration: 0.9, ease: "easeOut" }}
             fetchPriority="high"
             decoding="async"
-            width={2048}
-            height={423}
+            width={2400}
+            height={404}
             src={heroBannerImg}
-            srcSet={`${heroBannerImg} 2048w`}
-            sizes="(max-width: 2048px) 100vw, 2048px"
+            srcSet={`${heroBannerImg} 2400w`}
+            sizes="(max-width: 2400px) 100vw, 2400px"
             alt="Littroi"
             className="attachment-full size-full wp-image-4133 w-full max-w-full h-auto object-contain block mx-auto opacity-100 visible"
             style={{
@@ -75,11 +75,12 @@ export function HeroSection() {
             <h2
               className="elementor-heading-title elementor-size-default m-0 4xl:text-[25px]"
               style={{
-                fontFamily: "'Syne', 'benzine', sans-serif",
+                fontFamily: "'DM Sans', sans-serif",
                 fontSize: "clamp(14px, 1.25vw, 19px)",
-                fontWeight: 600,
-                color: "#B3FFC9",
-                letterSpacing: "0.01em",
+                fontWeight: 500,
+                color: "#C7A878",
+                letterSpacing: "0.06em",
+                textTransform: "uppercase",
                 lineHeight: 1.3,
               }}
             >
@@ -97,11 +98,11 @@ export function HeroSection() {
             <h2
               className="elementor-heading-title elementor-size-default m-0 4xl:text-[25px]"
               style={{
-                fontFamily: "'Syne', 'benzine', sans-serif",
+                fontFamily: "'DM Sans', sans-serif",
                 fontSize: "clamp(13px, 1.25vw, 19px)",
-                fontWeight: 600,
-                color: "#B3FFC9",
-                letterSpacing: "0.01em",
+                fontWeight: 400,
+                color: "#C7A878",
+                letterSpacing: "0.02em",
                 lineHeight: 1.35,
               }}
             >
@@ -114,7 +115,7 @@ export function HeroSection() {
 
       {/* ── elementor-element-40b85c9: The Next Wave of Content Creation ── */}
       <section
-        className="elementor-element elementor-element-40b85c9 e-con-full e-flex wpr-particle-no wpr-jarallax-no wpr-parallax-no wpr-sticky-section-no wpr-column-slider-no wpr-equal-height-no e-con e-parent e-lazyloaded bg-[#000000] min-h-[50vh] sm:min-h-[70vh] lg:min-h-screen flex flex-col items-center justify-center text-center px-4 w-full relative overflow-hidden py-14 sm:py-24 lg:py-36 4xl:py-48"
+        className="elementor-element elementor-element-40b85c9 e-con-full e-flex wpr-particle-no wpr-jarallax-no wpr-parallax-no wpr-sticky-section-no wpr-column-slider-no wpr-equal-height-no e-con e-parent e-lazyloaded bg-[#080808] min-h-[50vh] sm:min-h-[70vh] lg:min-h-screen flex flex-col items-center justify-center text-center px-4 w-full relative overflow-hidden py-14 sm:py-24 lg:py-36 4xl:py-48"
         data-id="40b85c9"
         data-element_type="container"
         data-e-type="container"
@@ -130,17 +131,18 @@ export function HeroSection() {
             className="w-full text-center"
           >
             <h2
-              className="elementor-heading-title elementor-size-default m-0 text-center font-extrabold tracking-tight 4xl:text-[96px]"
+              className="elementor-heading-title elementor-size-default m-0 text-center uppercase tracking-tight 4xl:text-[108px]"
               style={{
-                fontFamily: "'Syne', sans-serif",
-                fontSize: "clamp(22px, 5.6vw, 75px)",
-                lineHeight: 1.16,
-                color: "#FFFFFF",
-                letterSpacing: "-0.01em",
+                fontFamily: "'Cormorant Garamond', Georgia, serif",
+                fontSize: "clamp(28px, 6.4vw, 88px)",
+                fontWeight: 500,
+                lineHeight: 1.06,
+                color: "#F5F1E8",
+                letterSpacing: "-0.015em",
               }}
             >
               <span className="block whitespace-nowrap">
-                The <span style={{ color: "#B3FFC9" }}>Next Wave</span> of
+                The <span style={{ color: "#C7A878" }}>Next Wave</span> of
               </span>
               <span className="block whitespace-nowrap mt-1 sm:mt-2.5">
                 Content Creation
@@ -159,12 +161,12 @@ export function HeroSection() {
             <p
               className="m-0 text-center mx-auto max-w-2xl 4xl:max-w-4xl px-2 4xl:text-[26px]"
               style={{
-                fontFamily: "'benzine', 'Syne', sans-serif",
-                fontSize: "clamp(12px, 1.4vw, 22px)",
-                fontWeight: 400,
-                color: "rgba(255, 255, 255, 0.85)",
+                fontFamily: "'DM Sans', sans-serif",
+                fontSize: "clamp(13px, 1.3vw, 19px)",
+                fontWeight: 300,
+                color: "#A5A5A5",
                 letterSpacing: "0.01em",
-                lineHeight: 1.4,
+                lineHeight: 1.6,
               }}
             >
               Smart strategy backed by precise execution.

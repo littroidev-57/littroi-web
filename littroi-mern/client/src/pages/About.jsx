@@ -1,6 +1,17 @@
 import React, { useEffect, useState, useRef } from "react";
 import { motion } from "framer-motion";
 import { SEO } from "../utils/seo";
+import { cldImage, cldSrcSet } from "../utils/cloudinary";
+import { PondRipple } from "../components/animations/PondRipple";
+
+const HEADING_FONT = "'Syne', 'Benzin', sans-serif";
+const sectionHeading = {
+  fontFamily: HEADING_FONT,
+  fontSize: "clamp(34px, 4.6vw, 64px)",
+  fontWeight: 500,
+  lineHeight: 1,
+  letterSpacing: "-0.03em",
+};
 
 // Animated counter card component for Proven Results with reload and scroll animation
 function StatCounterCard({ label, value, suffix, delay = 0 }) {
@@ -72,28 +83,27 @@ function StatCounterCard({ label, value, suffix, delay = 0 }) {
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: false, margin: "-40px" }}
       transition={{ duration: 1.1, delay, ease: [0.16, 1, 0.3, 1] }}
-      className="elementor-counter p-4 sm:p-5 md:p-6 lg:p-7 rounded-2xl bg-[#0c0c0c] border border-white/10 flex flex-col justify-between overflow-hidden min-w-0"
+      className="elementor-counter p-4 sm:p-5 md:p-6 lg:p-7 rounded-2xl bg-[#000A0A]/55 backdrop-blur-sm border border-white/12 flex flex-col justify-between overflow-hidden min-w-0"
     >
-      <div
-        className="elementor-counter-title text-white/60 text-xs sm:text-sm font-semibold uppercase tracking-wider mb-3 sm:mb-4 truncate"
-        style={{ fontFamily: "'Syne', sans-serif" }}
-      >
+      <div className="elementor-counter-title font-poppins text-white/60 text-[10.5px] sm:text-xs font-medium uppercase tracking-[0.2em] mb-3 sm:mb-4 truncate">
         {label}
       </div>
       <div
-        className="elementor-counter-number-wrapper text-white font-extrabold tracking-tight min-w-0"
+        className="elementor-counter-number-wrapper font-poppins tabular-nums text-white tracking-tight min-w-0"
         style={{
-          fontFamily: "'Syne', sans-serif",
           fontSize: "clamp(26px, 3.2vw, 48px)",
-          fontWeight: 800,
+          fontWeight: 600,
           lineHeight: 1.05,
         }}
       >
         <span className="elementor-counter-number inline-flex items-baseline flex-nowrap min-w-0">
-          <span>{count}</span>
-          <span className="elementor-counter-number-suffix ml-0.5 flex-shrink-0" style={{ color: "#B3FFC9" }}>
-            {suffix}
+          <span>
+            {count.toLocaleString("en-US")}
+            {suffix.replace("+", "")}
           </span>
+          {suffix.includes("+") && (
+            <span className="elementor-counter-number-suffix ml-0.5 shrink-0 text-white/55">+</span>
+          )}
         </span>
       </div>
     </motion.div>
@@ -184,17 +194,21 @@ function BlurHoverBeliefText() {
       className="relative cursor-default select-none py-2"
     >
 
-
+      <div className="mb-8 ">
+        <h2 className="text-white/85 font-poppins text-xl lg:text-2xl">
+          Our belief
+        </h2>
+      </div>
       {/* Text Container with Dual Layer Mask Effect */}
       <div className="relative">
         {/* BASE LAYER: Always frosted & blurred across entire statement */}
         <h2
-          className="elementor-heading-title elementor-size-default m-0 font-bold leading-[1.22] text-white"
+          className="elementor-heading-title elementor-size-default m-0 leading-[1.22] text-white"
           style={{
-            fontFamily: "'Syne', sans-serif",
+            fontFamily: HEADING_FONT,
             fontSize: "clamp(26px, 3.8vw, 54px)",
-            fontWeight: 700,
-            letterSpacing: "-0.01em",
+            fontWeight: 500,
+            letterSpacing: "-0.02em",
             filter: "blur(9px)",
             opacity: 0.25,
             transition: "opacity 0.4s ease",
@@ -207,12 +221,12 @@ function BlurHoverBeliefText() {
 
         {/* SHARP LAYER: Revealed ONLY in circular radius directly around cursor arrow */}
         <h2
-          className="elementor-heading-title elementor-size-default m-0 font-bold leading-[1.22] text-white absolute inset-0 pointer-events-none"
+          className="elementor-heading-title elementor-size-default m-0 leading-[1.22] text-white absolute inset-0 pointer-events-none"
           style={{
-            fontFamily: "'Syne', sans-serif",
+            fontFamily: HEADING_FONT,
             fontSize: "clamp(26px, 3.8vw, 54px)",
-            fontWeight: 700,
-            letterSpacing: "-0.01em",
+            fontWeight: 500,
+            letterSpacing: "-0.02em",
             filter: "none",
             opacity: isHovered ? 1 : 0,
             transition: "opacity 0.25s ease",
@@ -224,14 +238,14 @@ function BlurHoverBeliefText() {
           {statement}
         </h2>
 
-        {/* Subtle mint aura halo following the mouse arrow */}
+        {/* Subtle white aura halo following the mouse arrow */}
         {isHovered && mousePos.x > -100 && (
           <div
             className="pointer-events-none absolute w-[360px] h-[360px] -translate-x-1/2 -translate-y-1/2 rounded-full transition-opacity duration-300"
             style={{
               left: `${mousePos.x}px`,
               top: `${mousePos.y}px`,
-              background: "radial-gradient(circle, rgba(179,255,201,0.14) 0%, rgba(179,255,201,0.03) 50%, transparent 70%)",
+              background: "radial-gradient(circle, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0.02) 50%, transparent 70%)",
             }}
           />
         )}
@@ -247,12 +261,12 @@ function CtaBuildHeading() {
 
   return (
     <h2
-      className="elementor-heading-title elementor-size-default m-0 text-white font-extrabold leading-tight relative z-10 select-none"
+      className="elementor-heading-title elementor-size-default m-0 text-white uppercase leading-[1.02] relative z-10 select-none"
       style={{
-        fontFamily: "'Syne', sans-serif",
-        fontSize: "clamp(32px, 4.5vw, 68px)",
-        fontWeight: 800,
-        letterSpacing: "-0.02em",
+        fontFamily: HEADING_FONT,
+        fontSize: "clamp(32px, 4.8vw, 72px)",
+        fontWeight: 500,
+        letterSpacing: "-0.03em",
       }}
     >
       <span className="block text-white">Let's build</span>
@@ -269,17 +283,13 @@ function CtaBuildHeading() {
           onMouseLeave={() => setHoveredLine(null)}
           className="block transition-all duration-300 ease-out"
           style={{
-            color:
-              hoveredLine === 2
-                ? "#B3FFC9"
-                : isBlockHovered
-                  ? "#ffffff"
-                  : "rgba(255, 255, 255, 0.4)",
+            color: hoveredLine === 2 || isBlockHovered ? "#ffffff" : "rgba(255, 255, 255, 0.4)",
+            fontStyle: "normal",
             textShadow:
               hoveredLine === 2
-                ? "0 0 35px rgba(179, 255, 201, 0.65), 0 0 10px rgba(179, 255, 201, 0.3)"
+                ? "0 0 35px rgba(255, 255, 255, 0.5), 0 0 10px rgba(255, 255, 255, 0.25)"
                 : isBlockHovered
-                  ? "0 0 20px rgba(255, 255, 255, 0.35)"
+                  ? "0 0 20px rgba(255, 255, 255, 0.25)"
                   : "none",
             transform:
               hoveredLine === 2 ? "scale(1.02) translateY(-2px)" : "none",
@@ -292,17 +302,13 @@ function CtaBuildHeading() {
           onMouseLeave={() => setHoveredLine(null)}
           className="block transition-all duration-300 ease-out"
           style={{
-            color:
-              hoveredLine === 3
-                ? "#B3FFC9"
-                : isBlockHovered
-                  ? "#ffffff"
-                  : "rgba(255, 255, 255, 0.4)",
+            color: hoveredLine === 3 || isBlockHovered ? "#ffffff" : "rgba(255, 255, 255, 0.4)",
+            fontStyle: "normal",
             textShadow:
               hoveredLine === 3
-                ? "0 0 35px rgba(179, 255, 201, 0.65), 0 0 10px rgba(179, 255, 201, 0.3)"
+                ? "0 0 35px rgba(255, 255, 255, 0.5), 0 0 10px rgba(255, 255, 255, 0.25)"
                 : isBlockHovered
-                  ? "0 0 20px rgba(255, 255, 255, 0.35)"
+                  ? "0 0 20px rgba(255, 255, 255, 0.25)"
                   : "none",
             transform:
               hoveredLine === 3 ? "scale(1.02) translateY(-2px)" : "none",
@@ -315,140 +321,76 @@ function CtaBuildHeading() {
   );
 }
 
-// 1-Image-at-a-Time Auto-Moving Carousel Row for mobile team section
-function SingleSlideTeamRow({ members, interval = 3000, initialDelay = 0 }) {
-  const [currentIndex, setCurrentIndex] = useState(0);
-  const [isPaused, setIsPaused] = useState(false);
-  const touchStartX = useRef(0);
-  const touchEndX = useRef(0);
-
-  // Auto-move carousel: advance 1 image at a time with configurable interval and initial stagger
-  useEffect(() => {
-    if (isPaused || members.length <= 1) return;
-
-    let timer;
-    const startTimeout = setTimeout(() => {
-      setCurrentIndex((prev) => (prev + 1) % members.length);
-      timer = setInterval(() => {
-        setCurrentIndex((prev) => (prev + 1) % members.length);
-      }, interval);
-    }, initialDelay || interval);
-
-    return () => {
-      clearTimeout(startTimeout);
-      if (timer) clearInterval(timer);
-    };
-  }, [isPaused, members.length, interval, initialDelay]);
-
-  const handleNext = () => {
-    setCurrentIndex((prev) => (prev + 1) % members.length);
-  };
-
-  const handlePrev = () => {
-    setCurrentIndex((prev) => (prev - 1 + members.length) % members.length);
-  };
-
-  const handleTouchStart = (e) => {
-    touchStartX.current = e.touches[0].clientX;
-    touchEndX.current = 0;
-    setIsPaused(true);
-  };
-
-  const handleTouchMove = (e) => {
-    touchEndX.current = e.touches[0].clientX;
-  };
-
-  const handleTouchEnd = () => {
-    if (touchEndX.current !== 0) {
-      const diff = touchStartX.current - touchEndX.current;
-      if (diff > 40) {
-        handleNext();
-      } else if (diff < -40) {
-        handlePrev();
-      }
-    }
-    touchStartX.current = 0;
-    touchEndX.current = 0;
-    setTimeout(() => setIsPaused(false), 2200);
-  };
-
+// Continuous Dual-Row Auto-Running Team Carousel
+function TeamCarouselRow({ members, reverse = false, speed = "32s" }) {
   return (
     <div
-      className="relative w-full max-w-[280px] xs:max-w-[300px] mx-auto select-none"
-      onMouseEnter={() => setIsPaused(true)}
-      onMouseLeave={() => setIsPaused(false)}
-      onTouchStart={handleTouchStart}
-      onTouchMove={handleTouchMove}
-      onTouchEnd={handleTouchEnd}
+      className="relative w-full overflow-hidden select-none"
+      style={{ contain: "layout style paint" }}
     >
-      {/* Viewport showing EXACTLY 1 card at a time */}
-      <div className="overflow-hidden rounded-2xl w-full">
-        <div
-          className="flex transition-transform duration-500 ease-out"
-          style={{ transform: `translateX(-${currentIndex * 100}%)` }}
-        >
-          {members.map((member, idx) => (
-            <div key={`${member.name}-${idx}`} className="w-full shrink-0 flex flex-col items-center">
-              <div className="w-full aspect-[3/4] rounded-2xl overflow-hidden border border-white/10 bg-[#0d0d0d] shadow-xl relative flex items-center justify-center">
-                {member.image ? (
-                  <img
-                    src={member.image}
-                    alt={member.name}
-                    className="w-full h-full object-cover pointer-events-none select-none"
-                    loading={idx === 0 ? "eager" : "lazy"}
-                    decoding="async"
-                    onError={(e) => {
-                      e.target.style.display = "none";
-                    }}
-                  />
-                ) : (
-                  <div className="w-full h-full flex flex-col items-center justify-center p-5 text-center bg-gradient-to-b from-white/[0.06] via-transparent to-transparent">
-                    <div
-                      className="w-16 h-16 rounded-2xl bg-[#B3FFC9]/10 border border-[#B3FFC9]/30 flex items-center justify-center text-[#B3FFC9] text-xl font-extrabold shadow-[0_0_25px_rgba(179,255,201,0.12)] mb-2"
-                      style={{ fontFamily: "'Syne', sans-serif" }}
-                    >
-                      {member.name
-                        .trim()
-                        .split(/\s+/)
-                        .map((n) => n[0])
-                        .join("")}
+      <div
+        className={`flex w-max ${reverse ? "animate-marquee-reverse" : "animate-marquee"}`}
+        style={{ "--marquee-speed": speed }}
+      >
+        {[0, 1].map((copyIdx) => (
+          <div
+            key={copyIdx}
+            aria-hidden={copyIdx === 1 ? "true" : undefined}
+            className="flex shrink-0 items-start gap-5 sm:gap-6 lg:gap-8 pr-5 sm:pr-6 lg:pr-8"
+          >
+            {members.map((member, idx) => (
+              <div
+                key={`${member.name}-${copyIdx}-${idx}`}
+                className="group w-[195px] sm:w-[235px] md:w-[260px] lg:w-[285px] 2xl:w-[320px] 4xl:w-[350px] shrink-0 flex flex-col items-start space-y-2.5 sm:space-y-3"
+              >
+                <div className="w-full aspect-[3/4] rounded-2xl overflow-hidden border border-white/12 bg-[#000A0A] relative flex items-center justify-center transition-colors duration-200 group-hover:border-white/45">
+                  {member.image ? (
+                    <div className="w-full h-full">
+                      <img
+                        src={cldImage(member.image, 640)}
+                        alt={copyIdx === 0 ? member.name : ""}
+                        style={member.imageStyle}
+                        className="w-full h-full object-cover pointer-events-none select-none transition-transform duration-300 ease-out group-hover:scale-[1.03]"
+                        loading="eager"
+                        decoding="async"
+                        onError={(e) => {
+                          e.target.style.display = "none";
+                        }}
+                      />
                     </div>
-                    <span className="text-[10px] text-[#B3FFC9]/70 font-mono tracking-wider uppercase">
-                      Littroi Studio
-                    </span>
-                  </div>
-                )}
-              </div>
+                  ) : (
+                    <div className="w-full h-full flex flex-col items-center justify-center p-5 text-center bg-gradient-to-b from-white/[0.06] via-transparent to-transparent">
+                      <div
+                        className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-white/[0.06] border border-white/25 flex items-center justify-center text-white text-xl sm:text-2xl mb-2.5"
+                        style={{ fontFamily: HEADING_FONT, fontWeight: 500 }}
+                      >
+                        {member.name
+                          .trim()
+                          .split(/\s+/)
+                          .map((n) => n[0])
+                          .join("")}
+                      </div>
+                      <span className="font-poppins text-[10px] sm:text-[11px] text-white/55 tracking-[0.2em] uppercase">
+                        Littroi Studio
+                      </span>
+                    </div>
+                  )}
+                </div>
 
-              {/* Member details */}
-              <div className="w-full text-center pt-2.5">
-                <h3
-                  className="m-0 text-lg font-bold text-white tracking-tight"
-                  style={{ fontFamily: "'Syne', sans-serif", fontWeight: 700 }}
-                >
-                  {member.name}
-                </h3>
-                <p className="m-0 text-xs font-semibold text-white/50 uppercase tracking-wider mt-0.5">
-                  {member.role}
-                </p>
+                <div className="w-full pt-0.5">
+                  <h3
+                    className="m-0 text-lg sm:text-xl text-white tracking-[-0.01em]"
+                    style={{ fontFamily: HEADING_FONT, fontWeight: 500 }}
+                  >
+                    {member.name}
+                  </h3>
+                  <p className="m-0 font-poppins text-[10px] sm:text-[11px] font-medium text-white/55 uppercase tracking-[0.2em] mt-1">
+                    {member.role}
+                  </p>
+                </div>
               </div>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {/* Indicator dots */}
-      <div className="flex items-center justify-center gap-1.5 pt-3">
-        {members.map((_, i) => (
-          <button
-            key={i}
-            onClick={() => setCurrentIndex(i)}
-            aria-label={`Go to slide ${i + 1}`}
-            className={`h-1.5 rounded-full transition-all duration-300 cursor-pointer ${i === currentIndex
-              ? "w-4 bg-[#B3FFC9]"
-              : "w-1.5 bg-white/20 hover:bg-white/40"
-              }`}
-          />
+            ))}
+          </div>
         ))}
       </div>
     </div>
@@ -457,10 +399,10 @@ function SingleSlideTeamRow({ members, interval = 3000, initialDelay = 0 }) {
 
 export function About() {
   const stats = [
-    { label: "Views", value: 100, suffix: "M+", delay: 0.05 },
+    { label: "Views", value: 200, suffix: "M+", delay: 0.05 },
     { label: "Years", value: 5, suffix: "+", delay: 0.1 },
-    { label: "Channel Helped", value: 40, suffix: "+", delay: 0.15 },
-    { label: "Videos", value: 1200, suffix: "+", delay: 0.2 },
+    { label: "Channel Helped", value: 100, suffix: "+", delay: 0.15 },
+    { label: "Videos", value: 10, suffix: "k+", delay: 0.2 },
   ];
 
   const team = [
@@ -533,6 +475,7 @@ export function About() {
       name: "Arpit Kumar",
       role: "Video Editor",
       image: "https://res.cloudinary.com/eikgki2a/image/upload/v1795684683/MY_PIC_02.png",
+      imageStyle: { transform: "scale(1.18)", transformOrigin: "50% 14%" },
     },
     {
       name: "Mayank Saxena",
@@ -543,7 +486,7 @@ export function About() {
 
   ];
 
-  // Divide team into 2 rows for mobile dual carousel rows
+  // Divide team into 2 rows for dual running carousels
   const teamRow1 = team.slice(0, 7);
   const teamRow2 = team.slice(7);
 
@@ -558,27 +501,19 @@ export function About() {
     <>
       <SEO
         title="About us"
-        description="A media and brand studio built for the era of attention scarcity — where every word, frame, and idea earns its place."
+        description="Built for businesses that have something worth saying. LITTROI turns your industry expertise into content that earns attention, builds authority and makes your business known."
         canonical="/about-us"
       />
 
-      <div className="bg-black text-white min-h-screen select-none overflow-hidden">
+      {/* Same fixed teal gradient as the home page; the positioned wrapper below paints over it */}
+      <div aria-hidden="true" className="home-teal-bg" />
+      <PondRipple />
+
+      <div className="home-editorial relative text-white min-h-screen select-none overflow-hidden">
         {/* 1. Page Header (elementor-element-ed9e992) */}
         <section className="pt-32 sm:pt-44 pb-12 sm:pb-16 max-w-[1400px] 3xl:max-w-[1720px] 4xl:max-w-[2160px] mx-auto px-6 sm:px-10 lg:px-16 4xl:px-20">
-          {/* Eyebrow */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-            className="mb-6 sm:mb-8"
-          >
-            <span
-              className="text-xs sm:text-[13px] font-bold tracking-[0.16em] uppercase text-white hover:text-[#B3FFC9] transition-colors duration-300 cursor-pointer select-none inline-block"
-              style={{ fontFamily: "'Syne', sans-serif" }}
-            >
-              — ABOUT US
-            </span>
-          </motion.div>
+
+
 
           <div className="elementor-element elementor-element-ed9e992 flex flex-col md:flex-row md:items-center justify-between gap-8 sm:gap-14">
             {/* Left: About Us Heading (elementor-element-cbfa4ce) */}
@@ -589,15 +524,16 @@ export function About() {
               className="elementor-element elementor-element-cbfa4ce shrink-0"
             >
               <h2
-                className="elementor-heading-title elementor-size-default m-0 text-white tracking-tight"
+                className="elementor-heading-title elementor-size-default m-0 text-white uppercase"
                 style={{
-                  fontFamily: "'benzine', 'Benzin', sans-serif",
-                  fontSize: "clamp(34px, 4.4vw, 56px)",
-                  fontWeight: 900,
-                  lineHeight: 1.1,
+                  fontFamily: HEADING_FONT,
+                  fontSize: "clamp(44px, 6.4vw, 100px)",
+                  fontWeight: 500,
+                  lineHeight: 0.98,
+                  letterSpacing: "-0.035em",
                 }}
               >
-                About <span style={{ color: "#B3FFC9" }}>Us</span>
+                About <span className="font-syne">Us</span>
               </h2>
             </motion.div>
 
@@ -609,18 +545,8 @@ export function About() {
               className="elementor-element elementor-element-cb57ad8 w-full max-w-[680px]"
             >
               <div className="page-header">
-                <p
-                  className="sec-sub fade in m-0"
-                  style={{
-                    fontFamily: "'benzine', 'Benzin', sans-serif",
-                    fontSize: "13px",
-                    fontWeight: 200,
-                    lineHeight: "22px",
-                    color: "#FFFFFF94",
-                  }}
-                >
-                  A media and brand studio built for the era of attention scarcity — where every word,<br className="hidden md:block" />
-                  frame, and idea earns its place.
+                <p className="sec-sub fade in m-0 font-poppins font-light text-white/70 text-[15px] sm:text-[17px] leading-[1.7] text-pretty">
+                  Built for businesses that have something worth saying. LITTROI turns your industry expertise into content that earns attention, builds authority and makes your business known.
                 </p>
               </div>
             </motion.div>
@@ -634,14 +560,16 @@ export function About() {
             whileInView={{ opacity: 1, scale: 1 }}
             viewport={{ once: true, margin: "-60px" }}
             transition={{ duration: 1.3, ease: [0.16, 1, 0.3, 1] }}
-            className="w-full rounded-2xl sm:rounded-3xl overflow-hidden border border-white/10 shadow-2xl bg-[#0d0d0d]"
+            className="w-full rounded-2xl sm:rounded-3xl overflow-hidden border border-white/12 shadow-[0_40px_80px_-30px_rgba(0,0,0,0.8)] bg-[#000A0A]"
           >
             <img
               fetchPriority="high"
               decoding="async"
               width={2560}
               height={1588}
-              src="https://res.cloudinary.com/eikgki2a/image/upload/v1788583870/Team-Picture-scaled.png"
+              src={cldImage("https://res.cloudinary.com/eikgki2a/image/upload/v1788583870/Team-Picture-scaled.png", 2000)}
+              srcSet={cldSrcSet("https://res.cloudinary.com/eikgki2a/image/upload/v1788583870/Team-Picture-scaled.png", 2000)}
+              sizes="100vw"
               alt="Littroi Team"
               className="w-full h-auto object-cover block"
               onError={(e) => {
@@ -651,21 +579,12 @@ export function About() {
           </motion.div>
         </section>
 
-        {/* 3. Our Belief Section (elementor-element-d74a0bf & e4f0fdc) */}
-        <section className="max-w-[1400px] 3xl:max-w-[1720px] 4xl:max-w-[2160px] mx-auto px-5 sm:px-8 lg:px-16 4xl:px-20 mb-16 sm:mb-24 md:mb-32 lg:mb-40">
+        {/* 3. Our Belief Section (elementor-element-d74a0bf & e4f0fdc). No pond ripple here: it shows
+            through the blurred belief text and fights the cursor reveal. */}
+        <section data-no-ripple className="max-w-[1400px] 3xl:max-w-[1720px] 4xl:max-w-[2160px] mx-auto px-5 sm:px-8 lg:px-16 4xl:px-20 mb-16 sm:mb-24 md:mb-32 lg:mb-40">
           <div className="flex flex-col space-y-8 sm:space-y-12 md:space-y-16 lg:space-y-20">
             {/* Top Belief Statement */}
             <div className="space-y-4 sm:space-y-6 max-w-[1340px]">
-              {/* Category label: Our belief */}
-              <motion.div {...smoothFadeInUp}>
-                <h2
-                  className="elementor-heading-title elementor-size-default m-0 text-white/60 text-xs sm:text-sm md:text-base font-semibold uppercase tracking-wider"
-                  style={{ fontFamily: "'Syne', sans-serif" }}
-                >
-                  Our belief
-                </h2>
-              </motion.div>
-
               {/* Big Belief statement: Responsive Dual Mode */}
               <motion.div
                 {...smoothFadeInUp}
@@ -674,13 +593,13 @@ export function About() {
                 {/* MOBILE VIEW (< md): Simple, normal readable text without highlights or box */}
                 <div className="block md:hidden">
                   <h2
-                    className="elementor-heading-title elementor-size-default m-0 font-bold text-white"
+                    className="elementor-heading-title elementor-size-default m-0 text-white"
                     style={{
-                      fontFamily: "'Syne', sans-serif",
+                      fontFamily: HEADING_FONT,
                       fontSize: "clamp(22px, 5.5vw, 36px)",
-                      fontWeight: 700,
+                      fontWeight: 500,
                       lineHeight: 1.32,
-                      letterSpacing: "-0.01em",
+                      letterSpacing: "-0.02em",
                     }}
                   >
                     Most brands look the same because most studios play it safe. We don't. We believe the best brand work is specific, honest, and a little uncomfortable — the kind that makes people stop and actually look.
@@ -702,18 +621,17 @@ export function About() {
                 transition={{ duration: 1, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
                 className="flex flex-col items-start space-y-3 sm:space-y-4 group"
               >
-                <div className="w-10 h-[3px] bg-[#B3FFC9] rounded-full mb-1 group-hover:w-14 transition-all duration-300" />
+                <div className="w-10 h-px bg-white/60 mb-2 group-hover:w-16 group-hover:bg-white transition-all duration-300" />
                 <h3
-                  className="elementor-icon-box-title m-0 text-xl sm:text-2xl font-bold text-white group-hover:text-[#B3FFC9] transition-colors"
-                  style={{ fontFamily: "'Syne', sans-serif", fontWeight: 700 }}
+                  className="elementor-icon-box-title m-0 text-xl sm:text-2xl uppercase text-white tracking-[-0.02em] transition-transform duration-300 group-hover:translate-x-1"
+                  style={{ fontFamily: HEADING_FONT, fontWeight: 500 }}
                 >
                   Strategy first
                 </h3>
                 <p
-                  className="elementor-icon-box-description m-0 pt-1 sm:pt-2 text-white/60 text-sm sm:text-base leading-relaxed max-w-sm"
-                  style={{ fontFamily: "'Syne', sans-serif", fontWeight: 400 }}
+                  className="elementor-icon-box-description m-0 pt-1 sm:pt-2 font-poppins font-light text-white/65 text-sm sm:text-[15px] leading-[1.7] max-w-sm"
                 >
-                  We don't open Illustrator before we understand your business. Every visual decision is backed by a reason.
+                  Before we edit a single frame, we understand your business, your audience and what you want to be known for.
                 </p>
               </motion.div>
 
@@ -723,18 +641,17 @@ export function About() {
                 transition={{ duration: 1, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
                 className="flex flex-col items-start space-y-3 sm:space-y-4 group"
               >
-                <div className="w-10 h-[3px] bg-[#B3FFC9] rounded-full mb-1 group-hover:w-14 transition-all duration-300" />
+                <div className="w-10 h-px bg-white/60 mb-2 group-hover:w-16 group-hover:bg-white transition-all duration-300" />
                 <h3
-                  className="elementor-icon-box-title m-0 text-xl sm:text-2xl font-bold text-white group-hover:text-[#B3FFC9] transition-colors"
-                  style={{ fontFamily: "'Syne', sans-serif", fontWeight: 700 }}
+                  className="elementor-icon-box-title m-0 text-xl sm:text-2xl uppercase text-white tracking-[-0.02em] transition-transform duration-300 group-hover:translate-x-1"
+                  style={{ fontFamily: HEADING_FONT, fontWeight: 500 }}
                 >
                   Craft over speed
                 </h3>
                 <p
-                  className="elementor-icon-box-description m-0 pt-1 sm:pt-2 text-white/60 text-sm sm:text-base leading-relaxed max-w-sm"
-                  style={{ fontFamily: "'Syne', sans-serif", fontWeight: 400 }}
+                  className="elementor-icon-box-description m-0 pt-1 sm:pt-2 font-poppins font-light text-white/65 text-sm sm:text-[15px] leading-[1.7] max-w-sm"
                 >
-                  Fast and forgettable isn't a win. We'd rather take the time to make &quot;Something that actually holds up&quot;.
+                  Your content should reflect the standard of your business. Every cut, every frame and every creative decision must serve a purpose.
                 </p>
               </motion.div>
 
@@ -744,16 +661,15 @@ export function About() {
                 transition={{ duration: 1, delay: 0.3, ease: [0.16, 1, 0.3, 1] }}
                 className="flex flex-col items-start space-y-3 sm:space-y-4 group"
               >
-                <div className="w-10 h-[3px] bg-[#B3FFC9] rounded-full mb-1 group-hover:w-14 transition-all duration-300" />
+                <div className="w-10 h-px bg-white/60 mb-2 group-hover:w-16 group-hover:bg-white transition-all duration-300" />
                 <h3
-                  className="elementor-icon-box-title m-0 text-xl sm:text-2xl font-bold text-white group-hover:text-[#B3FFC9] transition-colors"
-                  style={{ fontFamily: "'Syne', sans-serif", fontWeight: 700 }}
+                  className="elementor-icon-box-title m-0 text-xl sm:text-2xl uppercase text-white tracking-[-0.02em] transition-transform duration-300 group-hover:translate-x-1"
+                  style={{ fontFamily: HEADING_FONT, fontWeight: 500 }}
                 >
                   Honest partnership
                 </h3>
                 <p
-                  className="elementor-icon-box-description m-0 pt-1 sm:pt-2 text-white/60 text-sm sm:text-base leading-relaxed max-w-sm"
-                  style={{ fontFamily: "'Syne', sans-serif", fontWeight: 400 }}
+                  className="elementor-icon-box-description m-0 pt-1 sm:pt-2 font-poppins font-light text-white/65 text-sm sm:text-[15px] leading-[1.7] max-w-sm"
                 >
                   We tell you when an idea isn't working. You're paying for perspective, not just execution.
                 </p>
@@ -766,15 +682,10 @@ export function About() {
         <section className="max-w-[1400px] 3xl:max-w-[1720px] 4xl:max-w-[2160px] mx-auto px-6 sm:px-10 lg:px-16 4xl:px-20 mb-28 sm:mb-40">
           <motion.div {...smoothFadeInUp} className="mb-12">
             <h2
-              className="elementor-heading-title elementor-size-default m-0 text-white font-extrabold"
-              style={{
-                fontFamily: "'Syne', sans-serif",
-                fontSize: "clamp(34px, 4.2vw, 60px)",
-                fontWeight: 800,
-                letterSpacing: "-0.01em",
-              }}
+              className="elementor-heading-title elementor-size-default m-0 text-white uppercase"
+              style={sectionHeading}
             >
-              Our Proven <span style={{ color: "#B3FFC9" }}>Result</span>
+              Our Proven <span className="font-syne">Result</span>
             </h2>
           </motion.div>
 
@@ -795,16 +706,10 @@ export function About() {
         <section className="max-w-[1400px] 3xl:max-w-[1720px] 4xl:max-w-[2160px] mx-auto px-6 sm:px-10 lg:px-16 4xl:px-20 mb-28 sm:mb-40">
           <motion.div {...smoothFadeInUp} className="mb-12">
             <h2
-              className="elementor-heading-title elementor-size-default m-0 font-extrabold"
-              style={{
-                fontFamily: "'Syne', sans-serif",
-                fontSize: "clamp(34px, 4.2vw, 60px)",
-                fontWeight: 800,
-                color: "#B3FFC9",
-                letterSpacing: "-0.01em",
-              }}
+              className="elementor-heading-title elementor-size-default m-0 text-white uppercase"
+              style={sectionHeading}
             >
-              Our Founder
+              Our <span className="font-syne">Founder</span>
             </h2>
           </motion.div>
 
@@ -815,14 +720,22 @@ export function About() {
               whileInView={{ opacity: 1, x: 0 }}
               viewport={{ once: true, margin: "-50px" }}
               transition={{ duration: 1.1, ease: [0.16, 1, 0.3, 1] }}
-              className="lg:col-span-5 rounded-2xl overflow-hidden border border-white/10 bg-[#0d0d0d]"
+              className="lg:col-span-5 rounded-2xl overflow-hidden border border-white/12 bg-[#000A0A] shadow-[0_40px_80px_-30px_rgba(0,0,0,0.8)]"
             >
               <img
-                src="https://res.cloudinary.com/eikgki2a/image/upload/v1788583992/Vishal-Singh-Mahar-Founder-scaled.png"
+                src={cldImage("https://res.cloudinary.com/eikgki2a/image/upload/v1788583992/Vishal-Singh-Mahar-Founder-scaled.png", 1200)}
+                srcSet={cldSrcSet("https://res.cloudinary.com/eikgki2a/image/upload/v1788583992/Vishal-Singh-Mahar-Founder-scaled.png", 1200)}
+                sizes="(min-width: 1024px) 40vw, 100vw"
                 alt="Vishal Singh Mahar"
+                loading="lazy"
+                decoding="async"
                 className="w-full h-auto object-cover block"
                 onError={(e) => {
-                  e.target.src = "https://res.cloudinary.com/eikgki2a/image/upload/v1788584201/Vishal-Singh-Mahar-Founder-685x1024_1.png";
+                  e.target.onerror = null;
+                  // srcset wins over src, so swap both to the fallback picture
+                  const fallback = "https://res.cloudinary.com/eikgki2a/image/upload/v1788584201/Vishal-Singh-Mahar-Founder-685x1024_1.png";
+                  e.target.srcset = cldSrcSet(fallback, 1200);
+                  e.target.src = cldImage(fallback, 1200);
                 }}
               />
             </motion.div>
@@ -835,21 +748,18 @@ export function About() {
               transition={{ duration: 1.1, ease: [0.16, 1, 0.3, 1] }}
               className="lg:col-span-7 flex flex-col items-start space-y-6"
             >
-              <h3
-                className="m-0 text-white/90 font-normal leading-relaxed text-base sm:text-xl"
-                style={{ fontFamily: "'Syne', sans-serif" }}
-              >
+              <p className="m-0 font-poppins font-light text-white/80 leading-[1.75] text-base sm:text-[19px]">
                 I got addicted to great content. The problem was, I couldn't find enough of it. Everywhere I looked, businesses with incredible products were posting content nobody cared about. Bad hooks. No story. Zero personality. After watching the same mistakes over and over again, I stopped complaining and started LITTROI. Now we're on a mission to make content so good people choose to watch it instead of scrolling past it.
-              </h3>
+              </p>
 
               <div className="pt-2">
                 <h4
-                  className="m-0 text-2xl sm:text-3xl font-extrabold text-white"
-                  style={{ fontFamily: "'Syne', sans-serif" }}
+                  className="m-0 text-2xl sm:text-3xl uppercase text-white tracking-[-0.02em]"
+                  style={{ fontFamily: HEADING_FONT, fontWeight: 500 }}
                 >
                   Vishal Singh Mahar
                 </h4>
-                <p className="m-0 text-sm sm:text-base font-semibold text-[#B3FFC9] mt-1">
+                <p className="m-0 font-poppins text-[11px] font-medium uppercase tracking-[0.24em] text-white/60 mt-2">
                   Founder &amp; CEO
                 </p>
               </div>
@@ -861,13 +771,10 @@ export function About() {
                   href="https://www.instagram.com/littroi/"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="w-8 h-8 rounded-[8px] text-white flex items-center justify-center hover:scale-110 hover:shadow-[0_0_18px_rgba(225,48,108,0.6)] transition-all duration-300 shadow-md"
-                  style={{
-                    background: "radial-gradient(circle at 30% 107%, #fdf497 0%, #fdf497 5%, #fd5949 45%, #d6249f 60%, #285AEB 90%)",
-                  }}
+                  className="w-10 h-10 rounded-full border border-white/25 bg-white/[0.04] text-white flex items-center justify-center hover:bg-white hover:text-[#000A0A] hover:border-white transition-all duration-300"
                   aria-label="Instagram"
                 >
-                  <svg className="w-4 h-4 fill-white" viewBox="0 0 448 512">
+                  <svg className="w-4 h-4 fill-current" viewBox="0 0 448 512">
                     <path d="M224.1 141c-63.6 0-114.9 51.3-114.9 114.9s51.3 114.9 114.9 114.9S339 319.5 339 255.9 287.7 141 224.1 141zm0 189.6c-41.1 0-74.7-33.5-74.7-74.7s33.5-74.7 74.7-74.7 74.7 33.5 74.7 74.7-33.6 74.7-74.7 74.7zm146.4-194.3c0 14.9-12 26.8-26.8 26.8-14.9 0-26.8-12-26.8-26.8s12-26.8 26.8-26.8 26.8 12 26.8 26.8zm76.1 27.2c-1.7-35.9-9.9-67.7-36.2-93.9-26.2-26.2-58-34.4-93.9-36.2-37-2.1-147.9-2.1-184.9 0-35.8 1.7-67.6 9.9-93.9 36.1s-34.4 58-36.2 93.9c-2.1 37-2.1 147.9 0 184.9 1.7 35.9 9.9 67.7 36.2 93.9s58 34.4 93.9 36.2c37 2.1 147.9 2.1 184.9 0 35.9-1.7 67.7-9.9 93.9-36.2 26.2-26.2 34.4-58 36.2-93.9 2.1-37 2.1-147.8 0-184.8zM398.8 388c-7.8 19.6-22.9 34.7-42.6 42.6-29.5 11.7-99.5 9-132.1 9s-102.7 2.6-132.1-9c-19.6-7.8-34.7-22.9-42.6-42.6-11.7-29.5-9-99.5-9-132.1s-2.6-102.7 9-132.1c7.8-19.6 22.9-34.7 42.6-42.6 29.5-11.7 99.5-9 132.1-9s102.7-2.6 132.1 9c19.6 7.8 34.7 22.9 42.6 42.6 11.7 29.5 9 99.5 9 132.1s2.7 102.7-9 132.1z" />
                   </svg>
                 </a>
@@ -879,10 +786,10 @@ export function About() {
                   href="https://www.linkedin.com/company/littroi"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="w-8 h-8 rounded-[8px] bg-[#0A66C2] text-white flex items-center justify-center hover:bg-[#095196] hover:scale-110 hover:shadow-[0_0_18px_rgba(10,102,194,0.6)] transition-all duration-300 shadow-md"
+                  className="w-10 h-10 rounded-full border border-white/25 bg-white/[0.04] text-white flex items-center justify-center hover:bg-white hover:text-[#000A0A] hover:border-white transition-all duration-300"
                   aria-label="Linkedin"
                 >
-                  <svg className="w-4 h-4 fill-white" viewBox="0 0 448 512">
+                  <svg className="w-4 h-4 fill-current" viewBox="0 0 448 512">
                     <path d="M416 32H31.9C14.3 32 0 46.5 0 64.3v383.4C0 465.5 14.3 480 31.9 480H416c17.6 0 32-14.5 32-32.3V64.3c0-17.8-14.4-32.3-32-32.3zM135.4 416H69V202.2h66.5V416zm-33.2-243c-21.3 0-38.5-17.3-38.5-38.5S80.9 96 102.2 96c21.2 0 38.5 17.3 38.5 38.5 0 21.3-17.2 38.5-38.5 38.5zm282.1 243h-66.4V312c0-24.8-.5-56.7-34.5-56.7-34.6 0-39.9 27-39.9 54.9V416h-66.4V202.2h63.7v29.2h.9c8.9-16.8 30.6-34.5 62.9-34.5 67.2 0 79.7 44.3 79.7 101.9V416z" />
                   </svg>
                 </a>
@@ -891,87 +798,32 @@ export function About() {
           </div>
         </section>
 
-        {/* 6. Team Grid Section (elementor-element-c92ad94) */}
-        <section className="max-w-[1400px] 3xl:max-w-[1720px] 4xl:max-w-[2160px] mx-auto px-6 sm:px-10 lg:px-16 4xl:px-20 mb-28 sm:mb-40">
-          <motion.div {...smoothFadeInUp} className="mb-12">
-            <h2
-              className="elementor-heading-title elementor-size-default m-0 font-extrabold"
-              style={{
-                fontFamily: "'Syne', sans-serif",
-                fontSize: "clamp(34px, 4.2vw, 60px)",
-                fontWeight: 800,
-                color: "#B3FFC9",
-                letterSpacing: "-0.01em",
-              }}
-            >
-              Team
-            </h2>
-          </motion.div>
 
-          {/* MOBILE VIEW (< md): 2 Carousel Rows, each showing 1 image at a time */}
-          <div className="block md:hidden space-y-7">
-            {/* Carousel Row 1 */}
-            <SingleSlideTeamRow members={teamRow1} interval={3000} initialDelay={0} />
-
-            {/* Subtle Divider between Row 1 and Row 2 */}
-            <div className="w-20 h-px bg-white/10 mx-auto" />
-
-            {/* Carousel Row 2 */}
-            <SingleSlideTeamRow members={teamRow2} interval={3000} initialDelay={1500} />
+        {/* 6. Team Dual-Row Running Carousel Section */}
+        <section className="mb-28 sm:mb-40">
+          <div className="max-w-[1400px] 3xl:max-w-[1720px] 4xl:max-w-[2160px] mx-auto px-6 sm:px-10 lg:px-16 4xl:px-20 mb-10 sm:mb-12">
+            <motion.div {...smoothFadeInUp}>
+              <h2
+                className="elementor-heading-title elementor-size-default m-0 text-white uppercase"
+                style={sectionHeading}
+              >
+                <span className="font-syne">Team</span>
+              </h2>
+            </motion.div>
           </div>
 
-          {/* DESKTOP VIEW (>= md): Full 4-Column Grid */}
-          <div className="hidden md:grid md:grid-cols-2 lg:grid-cols-4 gap-8">
-            {team.map((member, idx) => (
-              <motion.div
-                key={member.name}
-                initial={{ opacity: 0, y: 40 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: "-40px" }}
-                transition={{ duration: 1.1, delay: (idx % 4) * 0.1, ease: [0.16, 1, 0.3, 1] }}
-                className="group flex flex-col items-start space-y-3"
-              >
-                <div className="w-full aspect-[3/4] rounded-2xl overflow-hidden border border-white/10 bg-[#0d0d0d] shadow-lg relative flex items-center justify-center">
-                  {member.image ? (
-                    <img
-                      src={member.image}
-                      alt={member.name}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                      loading="lazy"
-                      decoding="async"
-                      onError={(e) => {
-                        e.target.style.display = "none";
-                      }}
-                    />
-                  ) : (
-                    <div className="w-full h-full flex flex-col items-center justify-center p-6 text-center bg-gradient-to-b from-white/[0.06] via-transparent to-transparent">
-                      <div
-                        className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-[#B3FFC9]/10 border border-[#B3FFC9]/30 flex items-center justify-center text-[#B3FFC9] text-2xl sm:text-3xl font-extrabold shadow-[0_0_35px_rgba(179,255,201,0.12)] mb-3 group-hover:scale-110 transition-transform duration-300"
-                        style={{ fontFamily: "'Syne', sans-serif" }}
-                      >
-                        {member.name
-                          .trim()
-                          .split(/\s+/)
-                          .map((n) => n[0])
-                          .join("")}
-                      </div>
-                      <span className="text-[11px] text-[#B3FFC9]/70 font-mono tracking-wider uppercase">
-                        Littroi Studio
-                      </span>
-                    </div>
-                  )}
-                </div>
-                <h3
-                  className="m-0 text-xl font-bold text-white pt-1 group-hover:text-[#B3FFC9] transition-colors"
-                  style={{ fontFamily: "'Syne', sans-serif", fontWeight: 700 }}
-                >
-                  {member.name}
-                </h3>
-                <p className="m-0 text-xs sm:text-sm font-semibold text-white/50 uppercase tracking-wider">
-                  {member.role}
-                </p>
-              </motion.div>
-            ))}
+          <div data-no-ripple className="space-y-8 sm:space-y-10">
+            <TeamCarouselRow
+              members={teamRow1}
+              reverse={false}
+              speed="54s"
+            />
+
+            <TeamCarouselRow
+              members={teamRow2}
+              reverse={true}
+              speed="60s"
+            />
           </div>
         </section>
 
@@ -979,9 +831,10 @@ export function About() {
         <section className="max-w-[1400px] 3xl:max-w-[1720px] 4xl:max-w-[2160px] mx-auto px-6 sm:px-10 lg:px-16 4xl:px-20 pb-28 sm:pb-40 text-center">
           <motion.div
             {...smoothFadeInUp}
-            className="p-10 sm:p-20 rounded-3xl bg-[#080808] border border-white/10 flex flex-col items-center justify-center space-y-10 sm:space-y-14 shadow-2xl relative overflow-hidden"
+            className="px-6 py-12 sm:p-20 rounded-3xl border border-white/12 flex flex-col items-center justify-center gap-10 sm:gap-12 shadow-[0_40px_80px_-30px_rgba(0,0,0,0.8)] relative overflow-hidden"
+            style={{ background: "linear-gradient(210deg, #00554B 0%, #00302B 45%, #000A0A 100%)" }}
           >
-            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-[#B3FFC9]/5 rounded-full blur-3xl pointer-events-none" />
+            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-white/[0.04] rounded-full blur-3xl pointer-events-none" />
 
             <CtaBuildHeading />
 
@@ -989,8 +842,7 @@ export function About() {
               href="https://calendly.com/littroi-info/strategy-call"
               target="_blank"
               rel="noopener noreferrer"
-              className="elementor-button elementor-button-link relative z-10 mt-2 sm:mt-4 px-8 sm:px-10 py-4 sm:py-5 rounded-full bg-[#B3FFC9] text-black font-bold text-base uppercase tracking-wider hover:bg-[#9effba] hover:scale-105 hover:shadow-[0_0_30px_rgba(179,255,201,0.4)] transition-all duration-300"
-              style={{ fontFamily: "'Syne', sans-serif" }}
+              className="elementor-button elementor-button-link relative z-10 whitespace-nowrap px-7 sm:px-10 py-4 sm:py-4.5 rounded-full bg-white text-[#000A0A] font-poppins font-semibold text-[11px] sm:text-[12px] uppercase tracking-[0.14em] sm:tracking-[0.18em] hover:bg-white/85 hover:scale-105 shadow-[0_12px_30px_-8px_rgba(0,0,0,0.45)] transition-all duration-300"
             >
               <span className="elementor-button-content-wrapper">
                 <span className="elementor-button-text">Start The Conversation</span>

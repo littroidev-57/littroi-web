@@ -1,53 +1,45 @@
-import React from "react";
+import React, { useRef } from "react";
 import { SEO } from "../utils/seo";
-import { HeroSection } from "../sections/home/HeroSection";
+import { ImmersiveExperience } from "../sections/home/ImmersiveExperience";
 import { ClientsSection } from "../sections/home/ClientsSection";
-import { VideoPinSection } from "../sections/home/VideoPinSection";
-import { ProjectsSection } from "../sections/home/ProjectsSection";
-import { PodcastClipsSection } from "../sections/home/PodcastClipsSection";
-import { ShortFormSection } from "../sections/home/ShortFormSection";
-import { SaasVideoSection } from "../sections/home/SaasVideoSection";
+import { TabbedShowcaseSection } from "../sections/home/TabbedShowcaseSection";
 import { ServicesSection } from "../sections/home/ServicesSection";
 import { TestimonialsSection } from "../sections/home/TestimonialsSection";
 import { CtaMarqueeSection } from "../sections/home/CtaMarqueeSection";
-import { CtaSection } from "../sections/home/CtaSection";
+import { PondRipple } from "../components/animations/PondRipple";
 
 export function Home() {
-  return (
-    <main>
-      <SEO title="Home" canonical="/" />
-      {/* 1. Hero — Big LITTROI text, Think. Create. Dominate. */}
-      <HeroSection />
+  // Marks the end of the pinned immersive intro; the ripple switches on from here
+  const rippleStartRef = useRef(null);
 
-      {/* 2. Our Clients — Masscie dual-row marquee */}
+  return (
+    <main className="home-editorial text-white">
+      <SEO title="Home" canonical="/" />
+
+      {/* Pond ripple on the teal background (starts after the immersive intro; every teal page has one) */}
+      <PondRipple startRef={rippleStartRef} />
+
+      {/* 0. Entrance — Snappy 3D Scroll Experience & Podcast Agency Hero */}
+      <ImmersiveExperience />
+      <div ref={rippleStartRef} aria-hidden="true" />
+
+      {/* 1. Our Clients & Proof Metrics */}
       <ClientsSection />
 
-      {/* 3. Showreel — Scroll-pinned full-screen video shrinking to bottom left with side text */}
-      <VideoPinSection />
+      {/* 2. Showreel — Scroll-pinned full-screen video shrinking to bottom left with side text */}
+      {/* <VideoPinSection /> */}
 
-      {/* 4. Our Projects — Landscape 16:9 Video Slider */}
-      <ProjectsSection />
+      {/* 3. Tabbed Video Showcase — Podcast Clips, Our Projects, Short Form, SaaS Video */}
+      <TabbedShowcaseSection />
 
-      {/* 5. Podcast Clips — 9:16 Reels Video Slider */}
-      <PodcastClipsSection />
-
-      {/* 6. Short Form Content — 9:16 Reels Video Slider */}
-      <ShortFormSection />
-
-      {/* 7. Saas Video — Large 16:9 Showcase */}
-      <SaasVideoSection />
-
-      {/* 8. Our Services — 8-Card Floating Grid */}
+      {/* 4. Our Services — scroll-stacking service cards with animated scenes */}
       <ServicesSection />
 
-      {/* 9. Testimonials */}
+      {/* 5. Client Testimonials */}
       <TestimonialsSection />
 
-      {/* 10. Gradient CTA Marquee Banner */}
+      {/* 6. Closing CTA Marquee */}
       <CtaMarqueeSection />
-
-      {/* 11. CTA */}
-      {/* <CtaSection /> */}
     </main>
   );
 }

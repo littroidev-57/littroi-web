@@ -1,4 +1,5 @@
 import jwt from "jsonwebtoken";
+import { getJwtSecret } from "../utils/helpers.js";
 
 export const authenticate = async (req, res, next) => {
   try {
@@ -19,10 +20,7 @@ export const authenticate = async (req, res, next) => {
     }
 
     // Verify real cryptographic JWT token
-    const decoded = jwt.verify(
-      token,
-      process.env.JWT_SECRET || "littroi_super_secret_jwt_key_2026_production_ready"
-    );
+    const decoded = jwt.verify(token, getJwtSecret());
     req.user = decoded;
     next();
   } catch {

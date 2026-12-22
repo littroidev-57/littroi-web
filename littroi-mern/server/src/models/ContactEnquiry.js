@@ -14,4 +14,6 @@ const contactEnquirySchema = new mongoose.Schema(
   { timestamps: true }
 );
 
+contactEnquirySchema.index({ status: 1, createdAt: -1 });
+
 export const ContactEnquiry = mongoose.model("ContactEnquiry", contactEnquirySchema);

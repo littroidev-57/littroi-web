@@ -6,20 +6,29 @@
   --breakpoint-4xl: 2560px;
 }
 
+/* Benzin: WOFF2 (38 KB) first, the original TTF (106 KB) as a fallback for old browsers.
+   unicode-range lists only the characters Benzin has, so symbols such as ▶ and → no longer
+   download the whole font just to find it lacks them. */
 @font-face {
   font-family: 'benzine';
-  src: url('/fonts/Benzin-Regular.ttf') format('truetype');
+  src: url('/fonts/Benzin-Regular.woff2') format('woff2'),
+    url('/fonts/Benzin-Regular.ttf') format('truetype');
   font-weight: 100 900;
   font-style: normal;
   font-display: swap;
+  unicode-range: U+0020-017E, U+0218-021B, U+02BC-02DD, U+0300-0328, U+0386, U+0400-0527,
+    U+1E80-1EF3, U+2013-2044, U+20AC, U+20BD, U+2122, U+2202-2265, U+25CA;
 }
 
 @font-face {
   font-family: 'Benzin';
-  src: url('/fonts/Benzin-Regular.ttf') format('truetype');
+  src: url('/fonts/Benzin-Regular.woff2') format('woff2'),
+    url('/fonts/Benzin-Regular.ttf') format('truetype');
   font-weight: 100 900;
   font-style: normal;
   font-display: swap;
+  unicode-range: U+0020-017E, U+0218-021B, U+02BC-02DD, U+0300-0328, U+0386, U+0400-0527,
+    U+1E80-1EF3, U+2013-2044, U+20AC, U+20BD, U+2122, U+2202-2265, U+25CA;
 }
 
 @layer base {
@@ -27,34 +36,59 @@
     border-color: rgba(255, 255, 255, 0.08);
     font-family: 'Syne', 'benzine', sans-serif;
   }
-  body, html {
+
+  body,
+  html {
     background-color: #000000;
     color: #F8FAFC;
     font-family: 'Syne', 'benzine', sans-serif;
+    /* clip, not hidden: hidden on both html and body turns body into its own scroll box,
+       which stops position: sticky from working. hidden stays as a fallback for older browsers. */
     overflow-x: hidden;
+    overflow-x: clip;
     width: 100%;
     max-width: 100vw;
   }
-  
-  h1, h2, h3, h4, h5, h6 {
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
     font-family: 'Syne', 'benzine', sans-serif;
   }
 
-  p, span, a, button, input, textarea, select {
+  p,
+  span,
+  a,
+  button,
+  input,
+  textarea,
+  select {
     font-family: 'Syne', 'benzine', sans-serif;
   }
-  
+
+  ::selection {
+    background-color: #FFFFFF;
+    color: #000A0A;
+    -webkit-text-fill-color: #000A0A;
+  }
+
   /* Custom scrollbar */
   ::-webkit-scrollbar {
     width: 8px;
   }
+
   ::-webkit-scrollbar-track {
     background: #08090C;
   }
+
   ::-webkit-scrollbar-thumb {
     background: #1E293B;
     border-radius: 4px;
   }
+
   ::-webkit-scrollbar-thumb:hover {
     background: #046BD2;
   }
@@ -101,7 +135,7 @@
   .mask-radial {
     mask-image: radial-gradient(circle at center, black 40%, transparent 100%);
   }
-  
+
   .mask-marquee {
     mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
     -webkit-mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
@@ -116,18 +150,21 @@
     padding-left: 1.5rem;
     padding-right: 1.5rem;
   }
+
   @media (min-width: 640px) {
     .site-container {
       padding-left: 2.5rem;
       padding-right: 2.5rem;
     }
   }
+
   @media (min-width: 1024px) {
     .site-container {
       padding-left: 3.5rem;
       padding-right: 3.5rem;
     }
   }
+
   @media (min-width: 1920px) {
     .site-container {
       max-width: 1720px;
@@ -135,6 +172,7 @@
       padding-right: 4.5rem;
     }
   }
+
   @media (min-width: 2560px) {
     .site-container {
       max-width: 2160px;
@@ -185,6 +223,7 @@
   0% {
     transform: translateX(0%);
   }
+
   100% {
     transform: translateX(calc(-100% - var(--masscie-gap, 60px)));
   }
@@ -194,6 +233,7 @@
   0% {
     transform: translateX(calc(-100% - var(--masscie-gap, 60px)));
   }
+
   100% {
     transform: translateX(0%);
   }
@@ -220,12 +260,6 @@
   background: #111111;
   border-radius: 22px;
   overflow: hidden;
-  transition: transform 0.35s cubic-bezier(0.25, 1, 0.5, 1);
-  cursor: pointer;
-}
-
-.masscie-team-member-image:hover {
-  transform: scale(1.08) translateY(-4px);
 }
 
 .masscie-team-member-image img {
@@ -247,6 +281,7 @@
 }
 
 @media (min-width: 2560px) {
+
   .masscie-team-member-image,
   .masscie-team-member-image img {
     width: 130px;
@@ -259,10 +294,13 @@
 
 /* ── Elementor Hero Image Widget — subtle gentle float & mild fade ── */
 @keyframes floatUpDown {
-  0%, 100% {
+
+  0%,
+  100% {
     transform: translateY(0);
     opacity: 1;
   }
+
   50% {
     transform: translateY(-6px);
     opacity: 0.93;
@@ -270,18 +308,24 @@
 }
 
 @keyframes floatUp {
-  0%, 100% {
+
+  0%,
+  100% {
     transform: translateY(0);
   }
+
   50% {
     transform: translateY(-18px);
   }
 }
 
 @keyframes floatDown {
-  0%, 100% {
+
+  0%,
+  100% {
     transform: translateY(0);
   }
+
   50% {
     transform: translateY(18px);
   }
@@ -289,18 +333,24 @@
 
 /* ── 9:16 Podcast Reels Floating Animations ── */
 @keyframes rUp {
-  0%, 100% {
+
+  0%,
+  100% {
     transform: translateY(0);
   }
+
   50% {
     transform: translateY(-15px);
   }
 }
 
 @keyframes rDown {
-  0%, 100% {
+
+  0%,
+  100% {
     transform: translateY(0);
   }
+
   50% {
     transform: translateY(15px);
   }
@@ -308,18 +358,24 @@
 
 /* ── Short Form Content Floating Animations ── */
 @keyframes littroi-rUp {
-  0%, 100% {
+
+  0%,
+  100% {
     transform: translateY(0);
   }
+
   50% {
     transform: translateY(-10px);
   }
 }
 
 @keyframes littroi-rDown {
-  0%, 100% {
+
+  0%,
+  100% {
     transform: translateY(0);
   }
+
   50% {
     transform: translateY(10px);
   }
@@ -330,9 +386,11 @@
   0% {
     transform: translateY(0px);
   }
+
   50% {
     transform: translateY(-12px);
   }
+
   100% {
     transform: translateY(0px);
   }
@@ -341,28 +399,34 @@
 /* ── Infinite Text & Team Carousel Marquee ── */
 @keyframes marquee {
   0% {
-    transform: translateX(0);
+    transform: translate3d(0, 0, 0);
   }
+
   100% {
-    transform: translateX(-50%);
+    transform: translate3d(-50%, 0, 0);
   }
 }
 
 @keyframes marquee-reverse {
   0% {
-    transform: translateX(-50%);
+    transform: translate3d(-50%, 0, 0);
   }
+
   100% {
-    transform: translateX(0);
+    transform: translate3d(0, 0, 0);
   }
 }
 
 .animate-marquee {
   animation: marquee var(--marquee-speed, 25s) linear infinite;
+  will-change: transform;
+  backface-visibility: hidden;
 }
 
 .animate-marquee-reverse {
   animation: marquee-reverse var(--marquee-speed, 25s) linear infinite;
+  will-change: transform;
+  backface-visibility: hidden;
 }
 
 .animate-marquee:hover,
@@ -401,6 +465,7 @@
 }
 
 @media (min-width: 1920px) {
+
   .elementor-widget-image.fronttextt img,
   .elementor-widget-image.fronttextt .wp-image-4133 {
     max-height: 480px !important;
@@ -408,6 +473,7 @@
 }
 
 @media (min-width: 2560px) {
+
   .elementor-widget-image.fronttextt img,
   .elementor-widget-image.fronttextt .wp-image-4133 {
     max-height: 580px !important;
@@ -416,6 +482,7 @@
 
 /* ── Mobile Performance & Smooth Scrolling Optimizations ── */
 @media (max-width: 768px) {
+
   /* Disable heavy continuous oscillating float animations on mobile to guarantee smooth 60fps scrolling */
   .video-card,
   .reel,
@@ -440,8 +507,13 @@
 
 /* ── Video Player Buffering Spinner ── */
 @keyframes videoSpinner {
-  0% { transform: rotate(0deg); }
-  100% { transform: rotate(360deg); }
+  0% {
+    transform: rotate(0deg);
+  }
+
+  100% {
+    transform: rotate(360deg);
+  }
 }
 
 .video-loading-spinner {
@@ -526,7 +598,7 @@
   margin: 1.5rem 0 !important;
   background: rgba(179, 255, 201, 0.04) !important;
   border-radius: 0 14px 14px 0 !important;
-  font-style: italic !important;
+  font-style: normal !important;
   color: #FFFFFF !important;
 }
 
@@ -570,5 +642,824 @@
   display: block;
 }
 
+/* ── Scoped Editorial Typography & Gold Accents for Home Page Only ── */
+.font-cinzel {
+  font-family: 'Cinzel', Georgia, serif !important;
+}
 
+.font-cormorant {
+  font-family: 'Cormorant Garamond', Georgia, serif !important;
+}
 
+.font-dm {
+  font-family: 'DM Sans', system-ui, sans-serif !important;
+}
+
+.home-editorial h1 span,
+.home-editorial h2 span,
+.home-editorial h3 span,
+.home-editorial h4 span,
+.home-editorial h5 span,
+.home-editorial h6 span,
+.home-editorial #brand-marquee p span,
+.home-editorial #brand-marquee .letter {
+  font-family: 'Syne', 'Benzin', sans-serif !important;
+}
+
+.home-editorial .masscie-team-member-image:hover img {
+  box-shadow: 0px 8px 25px 0px rgba(255, 255, 255, 0.16);
+}
+
+.home-editorial .video-loading-spinner {
+  border: 3px solid rgba(255, 255, 255, 0.18);
+  border-top-color: #FFFFFF;
+}
+
+.home-editorial .carousel-loading-label {
+  color: #FFFFFF !important;
+}
+
+.home-editorial .carousel-close-btn:hover {
+  background: #FFFFFF !important;
+  border-color: #FFFFFF !important;
+  color: #000A0A !important;
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   Home Teal Gradient Theme
+   One viewport-sized radial gradient sits behind the whole home page
+   (sections are transparent), so every screen matches the reference:
+   #00554B 0% → #00302B 37% → #000A0A 92%, lit from the top right.
+   Text is white only; headings and emphasis use normal Syne font.
+   ══════════════════════════════════════════════════════════════════ */
+.home-teal-bg {
+  /* z-index 0, not -1: <body> paints its own bg-brand-bg colour, which would cover a
+     negative layer. As the first child of <main>, every positioned section after it
+     still paints on top. */
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse 87% 117% at 71% 0%, #00554B 0%, #00302B 37%, #000A0A 92%);
+}
+
+/* Fonts: Syne + Benzine for headlines, Poppins for body */
+.font-inria {
+  font-family: 'Syne', 'Benzin', sans-serif !important;
+}
+
+.font-syne {
+  font-family: 'Syne', 'Benzin', sans-serif !important;
+}
+
+.font-poppins {
+  font-family: 'Poppins', system-ui, sans-serif !important;
+}
+
+.home-editorial {
+  font-family: 'Poppins', system-ui, sans-serif;
+}
+
+/* Headings on home page use Syne + Benzine */
+.home-editorial h1,
+.home-editorial h2,
+.home-editorial h3,
+.home-editorial h4,
+.home-editorial h5,
+.home-editorial h6 {
+  font-family: 'Syne', 'Benzin', sans-serif;
+}
+
+/* Override the global Syne base font so everything on home inherits Poppins
+   unless it opts into the display font via heading tags or font-inria/font-syne class */
+.home-editorial * {
+  font-family: inherit;
+}
+
+/* Emphasised words in headings: normal Syne font */
+.accent-italic {
+  font-style: normal;
+  font-family: 'Syne', 'Benzin', sans-serif;
+}
+
+.home-editorial .article-body em,
+.home-editorial .article-body i,
+.home-editorial .blog-rich-content em,
+.home-editorial .blog-rich-content i {
+  font-style: normal;
+}
+
+/* Client logo tiles: darkest palette stop instead of neutral grey */
+.home-editorial .masscie-team-member-image {
+  background: #000A0A;
+}
+
+.home-editorial .masscie-team-member-image img {
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+}
+
+/* Blog article text on the teal theme: white only, Syne/Benzin headings, Poppins body.
+   Scoped to .home-editorial so the admin blog editor keeps its own look. */
+.home-editorial .article-body {
+  color: rgba(255, 255, 255, 0.82);
+}
+
+.home-editorial .article-body h2 {
+  font-family: 'Syne', 'Benzin', sans-serif !important;
+  font-weight: 500 !important;
+  font-size: clamp(24px, 2.6vw, 34px) !important;
+  margin-top: 3rem !important;
+  margin-bottom: 1rem !important;
+  letter-spacing: -0.025em !important;
+}
+
+.home-editorial .article-body h3 {
+  font-family: 'Syne', 'Benzin', sans-serif !important;
+  font-weight: 500 !important;
+  color: #FFFFFF !important;
+  margin-top: 2rem !important;
+}
+
+.home-editorial .article-body p,
+.home-editorial .article-body li {
+  font-weight: 300;
+  color: rgba(255, 255, 255, 0.8) !important;
+}
+
+.home-editorial .article-body p {
+  font-size: clamp(16px, 1.15vw, 18px) !important;
+  line-height: 1.85 !important;
+}
+
+.home-editorial .article-body li::marker {
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.home-editorial .article-body strong {
+  font-weight: 600 !important;
+}
+
+.home-editorial .article-body blockquote {
+  border-left: 2px solid rgba(255, 255, 255, 0.6) !important;
+  background: rgba(0, 10, 10, 0.35) !important;
+}
+
+.home-editorial .article-body a {
+  color: #FFFFFF !important;
+  text-decoration-color: rgba(255, 255, 255, 0.4) !important;
+}
+
+.home-editorial .article-body a:hover {
+  opacity: 1 !important;
+  text-decoration-color: #FFFFFF !important;
+}
+
+.home-editorial .article-body hr {
+  background: rgba(255, 255, 255, 0.12) !important;
+  margin: 2.75rem 0 !important;
+}
+
+/* Callout boxes made by the blog formatter use mint utility classes; show them in white here */
+.home-editorial .article-body [class*="text-[#B3FFC9]"] {
+  color: #FFFFFF !important;
+}
+
+.home-editorial .article-body [class*="border-[#B3FFC9]"] {
+  border-color: rgba(255, 255, 255, 0.25) !important;
+}
+
+.home-editorial .article-body [class*="bg-[#B3FFC9]"] {
+  background-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+.home-editorial .article-body ::selection {
+  background: #FFFFFF;
+  color: #000A0A;
+}
+
+/* Lenis (SmoothScrollProvider) animates the scroll itself. The scroll-smooth class on <html>
+   would smooth every one of its per-frame jumps again and make scrolling lag, so turn it off
+   while Lenis runs. Without Lenis (reduced motion) the class keeps working as before. */
+html.lenis {
+  scroll-behavior: auto;
+}
+
+/* ----- Loading skeletons (components/skeletons/PageSkeletons.jsx) -----
+   A faint white block with a slow light sweep; the sweep stops under reduced motion. */
+.skel {
+  position: relative;
+  overflow: hidden;
+  background-color: rgba(255, 255, 255, 0.085);
+}
+
+.skel::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.09) 50%, transparent 100%);
+  animation: skel-sweep 1.8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+@keyframes skel-sweep {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skel::after {
+    animation: none;
+  }
+}
+
+/* ----- Services section (sections/home/ServicesSection.jsx) -----
+   Looping scenes inside each service card. A card's loops pause while it is
+   off-screen (.svc-paused) and stop entirely under reduced motion. */
+.svc-wave {
+  transform-origin: center;
+  animation: svc-wave 1.15s ease-in-out infinite;
+}
+
+@keyframes svc-wave {
+
+  0%,
+  100% {
+    transform: scaleY(0.3);
+  }
+
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+.svc-blink {
+  animation: svc-blink 1.4s ease-in-out infinite;
+}
+
+@keyframes svc-blink {
+
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0.2;
+  }
+}
+
+.svc-cam {
+  animation: svc-cam 5s ease infinite;
+}
+
+@keyframes svc-cam {
+
+  0%,
+  46%,
+  100% {
+    border-color: rgba(255, 255, 255, 0.85);
+    box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.08);
+  }
+
+  50%,
+  96% {
+    border-color: rgba(255, 255, 255, 0.15);
+    box-shadow: 0 0 0 0 rgba(255, 255, 255, 0);
+  }
+}
+
+.svc-live {
+  animation: svc-live 5s ease infinite;
+}
+
+@keyframes svc-live {
+
+  0%,
+  46%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  50%,
+  96% {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+}
+
+.svc-chip {
+  animation: svc-chip 4.5s cubic-bezier(0.22, 1, 0.36, 1) infinite both;
+}
+
+@keyframes svc-chip {
+  0% {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+
+  12%,
+  80% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  92%,
+  100% {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+.svc-reel {
+  animation: svc-reel 4.5s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+
+@keyframes svc-reel {
+
+  0%,
+  22% {
+    transform: translateY(0);
+  }
+
+  33%,
+  55% {
+    transform: translateY(-25%);
+  }
+
+  66%,
+  88% {
+    transform: translateY(-50%);
+  }
+
+  100% {
+    transform: translateY(-75%);
+  }
+}
+
+.svc-word {
+  animation: svc-word 3.2s cubic-bezier(0.34, 1.56, 0.64, 1) infinite both;
+}
+
+@keyframes svc-word {
+  0% {
+    opacity: 0;
+    transform: translateY(8px) scale(0.6);
+  }
+
+  10% {
+    opacity: 1;
+    transform: translateY(0) scale(1.08);
+  }
+
+  16%,
+  82% {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  92%,
+  100% {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+
+.svc-float {
+  animation: svc-float 2.4s ease-out infinite;
+}
+
+@keyframes svc-float {
+  0% {
+    transform: translateY(8px) scale(0.6);
+    opacity: 0;
+  }
+
+  20% {
+    opacity: 1;
+  }
+
+  100% {
+    transform: translateY(calc(var(--rise, 34px) * -1)) scale(1);
+    opacity: 0;
+  }
+}
+
+.svc-bob {
+  animation: svc-bob 4s ease-in-out infinite;
+}
+
+@keyframes svc-bob {
+
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+.svc-progress {
+  animation: svc-progress 6s linear infinite;
+}
+
+@keyframes svc-progress {
+  0% {
+    transform: scaleX(0);
+  }
+
+  92% {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+
+  100% {
+    transform: scaleX(1);
+    opacity: 0;
+  }
+}
+
+.svc-draw {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: svc-draw 5s cubic-bezier(0.65, 0, 0.35, 1) infinite both;
+}
+
+@keyframes svc-draw {
+  0% {
+    stroke-dashoffset: 1;
+    opacity: 1;
+  }
+
+  45%,
+  85% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+
+  95%,
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+}
+
+.svc-saas-cursor {
+  animation: svc-saas-cursor 4s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+
+@keyframes svc-saas-cursor {
+
+  0%,
+  12% {
+    transform: translate(230px, 205px);
+  }
+
+  48% {
+    transform: translate(365px, 305px);
+  }
+
+  53% {
+    transform: translate(365px, 305px) scale(0.82);
+  }
+
+  58%,
+  78% {
+    transform: translate(365px, 305px) scale(1);
+  }
+
+  100% {
+    transform: translate(230px, 205px);
+  }
+}
+
+.svc-press {
+  animation: svc-press 4s ease infinite;
+}
+
+@keyframes svc-press {
+
+  0%,
+  50% {
+    background-color: rgba(255, 255, 255, 0.08);
+    color: #fff;
+  }
+
+  53%,
+  76% {
+    background-color: #fff;
+    color: #000a0a;
+  }
+
+  84%,
+  100% {
+    background-color: rgba(255, 255, 255, 0.08);
+    color: #fff;
+  }
+}
+
+.svc-toast {
+  animation: svc-toast 4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+@keyframes svc-toast {
+
+  0%,
+  56% {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.96);
+  }
+
+  62%,
+  88% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+
+  96%,
+  100% {
+    opacity: 0;
+    transform: translateY(-4px) scale(1);
+  }
+}
+
+.svc-cube {
+  animation: svc-cube 10s linear infinite;
+}
+
+@keyframes svc-cube {
+  from {
+    transform: rotateX(-22deg) rotateY(0deg);
+  }
+
+  to {
+    transform: rotateX(-22deg) rotateY(360deg);
+  }
+}
+
+.svc-orbit-x {
+  animation: svc-orbit-x 3s ease-in-out infinite alternate;
+}
+
+@keyframes svc-orbit-x {
+  from {
+    transform: translateX(-170px);
+  }
+
+  to {
+    transform: translateX(170px);
+  }
+}
+
+.svc-orbit-y {
+  animation: svc-orbit-y 3s ease-in-out -1.5s infinite alternate;
+}
+
+@keyframes svc-orbit-y {
+  from {
+    transform: translateY(-50px);
+  }
+
+  to {
+    transform: translateY(50px);
+  }
+}
+
+.svc-playhead {
+  animation: svc-playhead 4s linear infinite;
+}
+
+@keyframes svc-playhead {
+  from {
+    transform: translateX(0);
+  }
+
+  to {
+    transform: translateX(var(--dist, 100px));
+  }
+}
+
+.svc-ctr {
+  animation: svc-ctr 4.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+@keyframes svc-ctr {
+
+  0%,
+  10% {
+    transform: scaleX(0);
+  }
+
+  50%,
+  90% {
+    transform: scaleX(var(--to, 1));
+  }
+
+  100% {
+    transform: scaleX(0);
+  }
+}
+
+.svc-pop {
+  animation: svc-pop 4.2s cubic-bezier(0.34, 1.56, 0.64, 1) infinite;
+}
+
+@keyframes svc-pop {
+
+  0%,
+  48% {
+    transform: scale(0);
+  }
+
+  58%,
+  90% {
+    transform: scale(1);
+  }
+
+  100% {
+    transform: scale(0);
+  }
+}
+
+.svc-ripple {
+  animation: svc-ripple 4.2s ease-out infinite;
+}
+
+@keyframes svc-ripple {
+
+  0%,
+  38% {
+    transform: scale(0);
+    opacity: 0;
+  }
+
+  42% {
+    opacity: 0.8;
+  }
+
+  70%,
+  100% {
+    transform: scale(2.6);
+    opacity: 0;
+  }
+}
+
+.svc-stack {
+  animation: svc-stack 4.8s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+
+@keyframes svc-stack {
+
+  0%,
+  25% {
+    transform: translateX(0) scale(1) rotate(-4deg);
+    opacity: 1;
+    z-index: 3;
+  }
+
+  31% {
+    transform: translateX(-55%) scale(1) rotate(-12deg);
+    opacity: 0;
+    z-index: 3;
+  }
+
+  32% {
+    transform: translateX(30%) scale(0.78) rotate(4deg);
+    opacity: 0;
+    z-index: 1;
+  }
+
+  36%,
+  58% {
+    transform: translateX(28%) scale(0.8) rotate(5deg);
+    opacity: 0.4;
+    z-index: 1;
+  }
+
+  69%,
+  91% {
+    transform: translateX(14%) scale(0.9) rotate(1deg);
+    opacity: 0.7;
+    z-index: 2;
+  }
+
+  100% {
+    transform: translateX(0) scale(1) rotate(-4deg);
+    opacity: 1;
+    z-index: 3;
+  }
+}
+
+.svc-dots {
+  animation: svc-dots 4.8s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+
+@keyframes svc-dots {
+
+  0%,
+  25% {
+    transform: translateX(0);
+  }
+
+  33%,
+  58% {
+    transform: translateX(12px);
+  }
+
+  66%,
+  91% {
+    transform: translateX(24px);
+  }
+
+  100% {
+    transform: translateX(0);
+  }
+}
+
+.svc-rise {
+  transform-origin: bottom;
+  animation: svc-rise 5s cubic-bezier(0.22, 1, 0.36, 1) infinite both;
+}
+
+@keyframes svc-rise {
+  0% {
+    transform: scaleY(0);
+  }
+
+  18%,
+  86% {
+    transform: scaleY(1);
+  }
+
+  100% {
+    transform: scaleY(0);
+  }
+}
+
+.svc-scroll {
+  animation: svc-scroll 1.8s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+
+@keyframes svc-scroll {
+  from {
+    transform: translateY(-100%);
+  }
+
+  to {
+    transform: translateY(200%);
+  }
+}
+
+.svc-cta-sheen {
+  animation: svc-cta-sheen 4.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+@keyframes svc-cta-sheen {
+
+  0%,
+  58% {
+    transform: translateX(-160%) skewX(-22deg);
+    opacity: 0;
+  }
+
+  65% {
+    opacity: 0.9;
+  }
+
+  88%,
+  100% {
+    transform: translateX(360%) skewX(-22deg);
+    opacity: 0;
+  }
+}
+
+.svc-paused .svc-visual *,
+.svc-paused .svc-cta-sheen {
+  animation-play-state: paused !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .svc-visual *,
+  .svc-scroll,
+  .svc-cta-sheen {
+    animation: none !important;
+  }
+}
+
+/* Immersive finale: THINK. CREATE. DOMINATE. across the top behind the statue (sections/home/ImmersiveExperience.jsx). */
+.finale-line {
+  font-size: clamp(24px, 5.5vw, 48px);
+  font-weight: 700;
+  transform: scaleY(1.3);
+  transform-origin: center;
+}
+
+@media (min-width: 768px) {
+  .finale-line {
+    font-size: min(5.15vw, 96px);
+  }
+}
