@@ -7,7 +7,9 @@
     "dev": "vite",
     "client": "vite",
     "start": "vite",
-    "build": "vite build",
+    "build": "node scripts/generate-sitemap.mjs && vite build && node scripts/prerender-meta.mjs",
+    "sitemap": "node scripts/generate-sitemap.mjs",
+    "prerender": "node scripts/prerender-meta.mjs",
     "lint": "oxlint",
     "preview": "vite preview"
   },

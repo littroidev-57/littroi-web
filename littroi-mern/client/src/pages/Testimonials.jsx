@@ -17,6 +17,7 @@ import {
   Loader2,
 } from "lucide-react";
 import { SEO } from "../utils/seo";
+import { buildBreadcrumbSchema } from "../utils/structuredData";
 import { cldImage } from "../utils/cloudinary";
 import { youtubeThumbCandidates, isYoutubePlaceholder } from "../utils/youtube";
 import { testimonialsAPI } from "../services/api";
@@ -444,9 +445,13 @@ export function Testimonials() {
   return (
     <MotionConfig reducedMotion="user">
       <SEO
-        title="Client Testimonials & Stories | Littroi"
-        description="Discover how founders, creators, and podcasters scale their channels and content retention with Littroi. Watch client video reviews and read verified testimonials."
+        title="Client Testimonials & Stories"
+        description="Discover how founders, creators, and podcasters scale their channels with Littroi. Watch client video reviews and read verified testimonials."
         canonical="/testimonials"
+        structuredData={buildBreadcrumbSchema([
+          { name: "Home", path: "/" },
+          { name: "Testimonials", path: "/testimonials" },
+        ])}
       />
 
       <style>{`

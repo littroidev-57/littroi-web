@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useRef } from "react";
 import { motion } from "framer-motion";
 import { SEO } from "../utils/seo";
+import { buildBreadcrumbSchema, ORGANIZATION_ID, SITE_URL } from "../utils/structuredData";
 import { cldImage, cldSrcSet } from "../utils/cloudinary";
 import { PondRipple } from "../components/animations/PondRipple";
 
@@ -500,9 +501,22 @@ export function About() {
   return (
     <>
       <SEO
-        title="About us"
-        description="Built for businesses that have something worth saying. LITTROI turns your industry expertise into content that earns attention, builds authority and makes your business known."
+        title="About Us"
+        description="Built for businesses with something worth saying. Littroi turns your expertise into content that earns attention, builds authority, and drives growth."
         canonical="/about-us"
+        structuredData={[
+          {
+            "@context": "https://schema.org",
+            "@type": "AboutPage",
+            name: "About Us | Littroi",
+            url: `${SITE_URL}/about-us`,
+            about: { "@id": ORGANIZATION_ID },
+          },
+          buildBreadcrumbSchema([
+            { name: "Home", path: "/" },
+            { name: "About Us", path: "/about-us" },
+          ]),
+        ]}
       />
 
       {/* Same fixed teal gradient as the home page; the positioned wrapper below paints over it */}
@@ -523,7 +537,7 @@ export function About() {
               transition={{ duration: 1, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
               className="elementor-element elementor-element-cbfa4ce shrink-0"
             >
-              <h2
+              <h1
                 className="elementor-heading-title elementor-size-default m-0 text-white uppercase"
                 style={{
                   fontFamily: HEADING_FONT,
@@ -534,7 +548,7 @@ export function About() {
                 }}
               >
                 About <span className="font-syne">Us</span>
-              </h2>
+              </h1>
             </motion.div>
 
             {/* Right: Subtitle paragraph (elementor-element-cb57ad8) */}

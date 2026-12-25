@@ -13,7 +13,7 @@ export function Home() {
   const rippleStartRef = useRef(null);
 
   return (
-    <main className="home-editorial text-white">
+    <div className="home-editorial text-white">
       <SEO title="Home" canonical="/" />
 
       {/* Pond ripple on the teal background (starts after the immersive intro; every teal page has one) */}
@@ -40,6 +40,6 @@ export function Home() {
 
       {/* 6. Closing CTA Marquee */}
       <CtaMarqueeSection />
-    </main>
+    </div>
   );
 }

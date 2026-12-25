@@ -2,6 +2,7 @@ import React, { useState, useEffect, useMemo } from "react";
 import { motion, AnimatePresence, MotionConfig } from "framer-motion";
 import { ArrowUpRight, X } from "lucide-react";
 import { SEO } from "../utils/seo";
+import { buildBreadcrumbSchema } from "../utils/structuredData";
 import { cldImage, cldSrcSet } from "../utils/cloudinary";
 import { caseStudiesAPI } from "../services/api";
 import { caseStudies as fallbackCaseStudies } from "../data/caseStudies";
@@ -436,9 +437,13 @@ export function CaseStudies() {
   return (
     <MotionConfig reducedMotion="user">
       <SEO
-        title="Case studies"
-        description="Real clients, real challenges, real results — no fluff."
+        title="Case Studies"
+        description="Real clients, real challenges, real results — explore how Littroi grows podcasts, YouTube channels, and brand content without fluff."
         canonical="/case-studies"
+        structuredData={buildBreadcrumbSchema([
+          { name: "Home", path: "/" },
+          { name: "Case Studies", path: "/case-studies" },
+        ])}
       />
 
       <style>{`

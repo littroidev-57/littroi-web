@@ -1,8 +1,9 @@
 import React, { useState, useEffect, useRef } from "react";
-import { useParams, Link, Navigate } from "react-router-dom";
+import { useParams, Link } from "react-router-dom";
 import { motion, MotionConfig, useScroll, useTransform } from "framer-motion";
 import { ArrowLeft, ArrowUpRight, Check, ImageOff, Quote } from "lucide-react";
 import { SEO } from "../utils/seo";
+import { buildBreadcrumbSchema, buildCaseStudySchema } from "../utils/structuredData";
 import { SITE_CONFIG } from "../utils/constants";
 import { cldImage, cldSrcSet } from "../utils/cloudinary";
 import { RevealLine } from "../components/animations/EditorialText";
@@ -221,7 +222,33 @@ export function CaseStudyDetail() {
       : fallbackCaseStudies.find((s) => s.slug === slug) || null;
 
   if (!isLoading && !study) {
-    return <Navigate to="/case-studies" replace />;
+    return shell(
+      <div className="min-h-screen flex items-center justify-center pt-28 pb-20 px-5 text-center">
+        <SEO title="Case Study Not Found" noindex={true} />
+        <motion.div
+          initial={{ opacity: 0, y: 24 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.8, ease: EASE }}
+          className="max-w-md w-full flex flex-col items-center gap-5 p-8 sm:p-10 rounded-3xl bg-[#000A0A]/55 border border-white/12 backdrop-blur-sm"
+        >
+          <h1
+            className="m-0 text-white uppercase text-3xl"
+            style={{ fontFamily: HEADING_FONT, fontWeight: 500, letterSpacing: "-0.02em" }}
+          >
+            Case study <span className="font-syne">not found</span>
+          </h1>
+          <p className="m-0 font-poppins font-light text-sm text-white/65 leading-relaxed">
+            The case study you’re looking for may have been updated or moved.
+          </p>
+          <Link
+            to="/case-studies"
+            className="mt-2 inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-white text-[#000A0A] font-poppins font-semibold text-[11px] uppercase tracking-[0.18em] transition-all duration-300 hover:bg-white/85 hover:scale-105"
+          >
+            <ArrowLeft size={14} /> Back to case studies
+          </Link>
+        </motion.div>
+      </div>
+    );
   }
 
   const shell = (children) => (
@@ -245,7 +272,21 @@ export function CaseStudyDetail() {
 
   return shell(
     <>
-      <SEO title={`${study.title}`} description={study.shortDescription} ogImage={study.coverImage} canonical={`/case-studies/${study.slug}`} />
+      <SEO
+        title={study.title}
+        description={study.shortDescription}
+        ogImage={study.coverImage}
+        ogImageAlt={`${study.title} case study`}
+        canonical={`/case-studies/${study.slug}`}
+        structuredData={[
+          buildCaseStudySchema(study),
+          buildBreadcrumbSchema([
+            { name: "Home", path: "/" },
+            { name: "Case Studies", path: "/case-studies" },
+            { name: study.title, path: `/case-studies/${study.slug}` },
+          ]),
+        ]}
+      />
 
       {/* ============================== HERO ============================== */}
       <section className={`${CONTAINER} pt-32 sm:pt-40 pb-10 sm:pb-14`}>

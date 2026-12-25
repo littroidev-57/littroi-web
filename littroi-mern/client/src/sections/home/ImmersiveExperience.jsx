@@ -1,4 +1,5 @@
 import React, { Component, Suspense, lazy, useCallback, useEffect, useRef, useState } from "react";
+import { Link } from "react-router-dom";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useLenis } from "../../components/animations/smoothScrollStore";
@@ -394,13 +395,13 @@ export function ImmersiveExperience() {
                 <span aria-hidden="true">→</span>
               </a>
 
-              <a
-                href="/our-work"
+              <Link
+                to="/our-work"
                 className="inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-full border border-white/30 text-white font-poppins text-[12px] font-medium tracking-[0.16em] uppercase hover:border-white hover:bg-white/10 transition-colors duration-300"
               >
                 WATCH OUR WORK
                 <span aria-hidden="true">→</span>
-              </a>
+              </Link>
             </div>
           </div>
         </div>

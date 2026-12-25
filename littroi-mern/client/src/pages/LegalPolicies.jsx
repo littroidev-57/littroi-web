@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { motion, AnimatePresence, MotionConfig } from "framer-motion";
 import { ShieldCheck, Lock, RefreshCcw, MailCheck, Plus, ArrowUpRight, FileText, Mail } from "lucide-react";
 import { SEO } from "../utils/seo";
+import { buildBreadcrumbSchema } from "../utils/structuredData";
 import { RevealLine } from "../components/animations/EditorialText";
 import { PondRipple } from "../components/animations/PondRipple";
 
@@ -347,9 +348,13 @@ export function LegalPolicies() {
   return (
     <MotionConfig reducedMotion="user">
       <SEO
-        title="Legal Policies — Littroi Media"
+        title="Legal Policies"
         description="Official terms of service, privacy protections, retainer refund policy, and zero-tolerance anti-spam standards of Littroi Media."
         canonical="/legal-policies"
+        structuredData={buildBreadcrumbSchema([
+          { name: "Home", path: "/" },
+          { name: "Legal Policies", path: "/legal-policies" },
+        ])}
       />
 
       <PondRipple />
