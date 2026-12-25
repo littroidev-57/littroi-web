@@ -66,19 +66,6 @@ function unwrapArray(payload) {
   return null;
 }
 
-function mergeBySlug(primary, fallback, keyFn) {
-  const map = new Map();
-  for (const item of fallback || []) {
-    const key = keyFn(item);
-    if (key) map.set(key, item);
-  }
-  for (const item of primary || []) {
-    const key = keyFn(item);
-    if (key) map.set(key, { ...(map.get(key) || {}), ...item });
-  }
-  return Array.from(map.values());
-}
-
 export async function loadSeoEntities() {
   let liveBlogs = null;
   let liveStudies = null;
@@ -97,13 +84,14 @@ export async function loadSeoEntities() {
     liveJobs = unwrapArray(jobRes);
   }
 
-  const blogPosts = mergeBySlug(liveBlogs, fallbackBlogPosts, (p) => p?.slug || p?.id).filter(
+  // Use live API results as the source of truth when available; fall back to bundled data only if unreachable.
+  const blogPosts = (Array.isArray(liveBlogs) ? liveBlogs : fallbackBlogPosts).filter(
     (p) => p && (p.slug || p.id) && p.isPublished !== false && p.published !== false && p.status !== "draft",
   );
-  const caseStudies = mergeBySlug(liveStudies, fallbackCaseStudies, (s) => s?.slug || s?.id).filter(
+  const caseStudies = (Array.isArray(liveStudies) ? liveStudies : fallbackCaseStudies).filter(
     (s) => s && s.slug && s.isPublished !== false && s.published !== false && s.status !== "draft",
   );
-  const jobs = mergeBySlug(liveJobs, fallbackJobs, (j) => j?.id || j?._id || j?.title).filter(
+  const jobs = (Array.isArray(liveJobs) ? liveJobs : fallbackJobs).filter(
     (j) => j && j.title && j.isActive !== false && j.active !== false,
   );
 
