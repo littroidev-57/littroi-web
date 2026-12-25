@@ -271,6 +271,9 @@ export const blogAPI = {
       if (data.success && data.data) {
         return data.data;
       }
+      if (res.status === 404) {
+        return null;
+      }
     } catch {
       // fallback
     }

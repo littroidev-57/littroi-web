@@ -40,7 +40,7 @@ async function main() {
   const outPath = path.join(CLIENT_ROOT, "public", "sitemap.xml");
   fs.writeFileSync(outPath, xml, "utf8");
   console.log(
-    `[sitemap] Generated ${outPath} with ${routes.length} URLs (source: ${entities.usedRemoteApi ? "live API + fallback" : "bundled data"}).`,
+    `[sitemap] Generated ${outPath} with ${routes.length} URLs (source: ${entities.usedRemoteApi ? "live API" : "bundled data"}).`,
   );
 }
 
