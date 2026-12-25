@@ -3,6 +3,7 @@ import { useParams, Link } from "react-router-dom";
 import { motion, AnimatePresence, MotionConfig, useScroll, useSpring } from "framer-motion";
 import { ArrowLeft, Calendar, Clock, Share2, Check, Eye, ChevronUp, ArrowUpRight, Hash } from "lucide-react";
 import { SEO } from "../utils/seo";
+import { buildBlogPostingSchema, buildBreadcrumbSchema, toIsoDate } from "../utils/structuredData";
 import { SITE_CONFIG } from "../utils/constants";
 import { blogAPI } from "../services/api";
 import { autoFormatTextToHtml } from "../utils/blogFormatter";
@@ -106,6 +107,7 @@ export function BlogPost() {
   if (!post) {
     return (
       <ArticleShell>
+        <SEO title="Article Not Found" noindex={true} />
         <div className="min-h-screen flex items-center justify-center pt-28 pb-20 px-5 text-center">
           <motion.div
             initial={{ opacity: 0, y: 24 }}
@@ -140,14 +142,35 @@ export function BlogPost() {
       : ["Strategy", "Video", "Retention"];
   const dateLabel = post.date || new Date().toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
 
+  const postSlug = post.slug || post.id;
+  const publishedTime = toIsoDate(post.publishedAt || post.createdAt || post.date);
+  const modifiedTime = toIsoDate(post.updatedAt || post.publishedAt || post.createdAt || post.date);
+  const structuredData = [
+    buildBlogPostingSchema(post),
+    buildBreadcrumbSchema([
+      { name: "Home", path: "/" },
+      { name: "Blog", path: "/blog" },
+      { name: post.title, path: `/blog/${postSlug}` },
+    ]),
+  ];
+
   return (
     <MotionConfig reducedMotion="user">
       <SEO
-        title={`${post.title} — Littroi Insights`}
+        title={`${post.title} | Littroi`}
         description={post.excerpt}
         ogImage={coverImg}
-        canonical={`/blog/${post.slug || post.id}`}
+        ogImageAlt={post.title}
+        canonical={`/blog/${postSlug}`}
         ogType="article"
+        article={{
+          publishedTime,
+          modifiedTime,
+          author: authorName,
+          section: post.category,
+          tags: tagsList,
+        }}
+        structuredData={structuredData}
       />
 
       {/* Reading progress */}

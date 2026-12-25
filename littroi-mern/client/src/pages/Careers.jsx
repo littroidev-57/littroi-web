@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence, MotionConfig } from "framer-motion";
 import { Briefcase, MapPin, Clock, CheckCircle2, ChevronDown, X, Send, AlertCircle, ArrowUpRight } from "lucide-react";
 import { SEO } from "../utils/seo";
+import { buildBreadcrumbSchema, buildJobPostingsSchema } from "../utils/structuredData";
 import { jobsAPI, jobApplicationsAPI } from "../services/api";
 import { jobs as fallbackJobs } from "../data/jobs";
 import { PondRipple } from "../components/animations/PondRipple";
@@ -801,9 +802,16 @@ export function Careers() {
   return (
     <MotionConfig reducedMotion="user">
       <SEO
-        title="Careers — Join Littroi Media"
+        title="Careers | Littroi"
         description="Join the team behind the cut. We are hiring editors, designers, sales, and operations professionals who take their craft seriously."
         canonical="/careers"
+        structuredData={[
+          buildBreadcrumbSchema([
+            { name: "Home", path: "/" },
+            { name: "Careers", path: "/careers" },
+          ]),
+          ...buildJobPostingsSchema(jobList),
+        ]}
       />
 
       <style>{`

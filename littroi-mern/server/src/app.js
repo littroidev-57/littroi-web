@@ -99,7 +99,7 @@ app.get("/api/health", (req, res) => {
 
 // Legacy WordPress Sitemaps & Feeds redirect
 app.get(["/wp-sitemap.xml", "/wp-sitemap*"], (req, res) => {
-  res.redirect(301, "https://littroi.com/sitemap.xml");
+  res.redirect(301, "https://www.littroi.com/sitemap.xml");
 });
 
 // Request Parsers, Cookies & Rate Limiter

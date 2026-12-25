@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { motion, AnimatePresence, MotionConfig } from "framer-motion";
 import { Search, ArrowUpRight, ChevronDown, Eye, Clock, X, BookOpen, Flame } from "lucide-react";
 import { SEO } from "../utils/seo";
+import { buildBreadcrumbSchema } from "../utils/structuredData";
 import { blogAPI } from "../services/api";
 import { blogPosts as fallbackBlogs } from "../data/blogPosts";
 import { BlogImage, BlogCard, BlogCardSkeleton, Pill } from "../components/blog/blogShared";
@@ -219,9 +220,13 @@ export function Blog() {
   return (
     <MotionConfig reducedMotion="user">
       <SEO
-        title="Blog & Insights — Littroi Media"
+        title="Blog & Insights"
         description="Straight talk on SEO, branding, content & performance marketing — no fluff, no gatekeeping. Just what actually works."
         canonical="/blog"
+        structuredData={buildBreadcrumbSchema([
+          { name: "Home", path: "/" },
+          { name: "Blog", path: "/blog" },
+        ])}
       />
 
       <style>{`

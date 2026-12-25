@@ -17,6 +17,7 @@ import {
 import { useLenis, useScrollHold } from "../components/animations/smoothScrollStore";
 import { ArrowLeft, ArrowRight, Play } from "lucide-react";
 import { SEO } from "../utils/seo";
+import { buildBreadcrumbSchema, SITE_URL } from "../utils/structuredData";
 import { SITE_CONFIG } from "../utils/constants";
 import { projectsAPI } from "../services/api";
 import { CarouselVideoPlayer } from "../components/ui/CarouselVideoPlayer";
@@ -956,9 +957,22 @@ export function OurWork() {
     <MotionConfig reducedMotion="user">
       <div className="home-editorial text-white">
         <SEO
-          title="Our work"
+          title="Our Work"
           description="Podcast clips, short-form edits, long-form films and SaaS videos produced by Littroi for brands that refuse to blend in."
           canonical="/our-work"
+          structuredData={[
+            {
+              "@context": "https://schema.org",
+              "@type": "CollectionPage",
+              name: "Our Work | Littroi",
+              url: `${SITE_URL}/our-work`,
+              description: "Podcast clips, short-form edits, long-form films and SaaS videos produced by Littroi for brands that refuse to blend in.",
+            },
+            buildBreadcrumbSchema([
+              { name: "Home", path: "/" },
+              { name: "Our Work", path: "/our-work" },
+            ]),
+          ]}
         />
         <PondRipple />
 

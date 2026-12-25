@@ -1,4 +1,5 @@
 {
+  "trailingSlash": false,
   "redirects": [
     {
       "source": "/wp-sitemap.xml",
@@ -8,6 +9,11 @@
     {
       "source": "/wp-sitemap(.*)",
       "destination": "/sitemap.xml",
+      "permanent": true
+    },
+    {
+      "source": "/defining(.*)",
+      "destination": "/",
       "permanent": true
     },
     {
@@ -56,7 +62,17 @@
       "permanent": true
     },
     {
+      "source": "/boost-your-business(.*)",
+      "destination": "/blog",
+      "permanent": true
+    },
+    {
       "source": "/why-cro-is-key-to-maximizing-your-content-roi(.*)",
+      "destination": "/blog",
+      "permanent": true
+    },
+    {
+      "source": "/why-cro(.*)",
       "destination": "/blog",
       "permanent": true
     },
@@ -182,6 +198,51 @@
         {
           "key": "Cache-Control",
           "value": "public, max-age=3600, s-maxage=86400"
+        }
+      ]
+    },
+    {
+      "source": "/item/(.*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    },
+    {
+      "source": "/studio-hq",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    },
+    {
+      "source": "/studio-hq/(.*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    },
+    {
+      "source": "/admin",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    },
+    {
+      "source": "/admin/(.*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
         }
       ]
     }

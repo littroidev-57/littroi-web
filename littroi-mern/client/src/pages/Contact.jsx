@@ -13,6 +13,7 @@ import {
 } from "framer-motion";
 import { Mail, MapPin, ArrowUpRight, Plus, Copy, Check, Video, ShieldCheck, Sparkles, X, ExternalLink, Clock } from "lucide-react";
 import { SEO } from "../utils/seo";
+import { buildBreadcrumbSchema, ORGANIZATION_ID, SITE_URL } from "../utils/structuredData";
 import { CountUpNumber } from "../components/animations/CountUpNumber";
 import { RevealLine, SplitLetters } from "../components/animations/EditorialText";
 import { Magnetic } from "../components/animations/Magnetic";
@@ -378,9 +379,22 @@ export function Contact() {
   return (
     <MotionConfig reducedMotion="user">
       <SEO
-        title="Contact Us | Book a Strategy Call | Littroi"
+        title="Contact Us — Book a Strategy Call"
         description="Tell us about your project and we'll get back to you within 24 hours. Or book a 1-on-1 discovery call directly on our calendar."
         canonical="/contact-us"
+        structuredData={[
+          {
+            "@context": "https://schema.org",
+            "@type": "ContactPage",
+            name: "Contact Us — Book a Strategy Call | Littroi",
+            url: `${SITE_URL}/contact-us`,
+            about: { "@id": ORGANIZATION_ID },
+          },
+          buildBreadcrumbSchema([
+            { name: "Home", path: "/" },
+            { name: "Contact Us", path: "/contact-us" },
+          ]),
+        ]}
       />
 
       <style>{`
